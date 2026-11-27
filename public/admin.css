@@ -20,3 +20,35 @@ button{transition:background .16s,border-color .16s,opacity .16s,transform .16s}
 .pass-admin-grid :is(input, select) { margin-top: 6px; }
 .pass-admin-grid input[type="checkbox"] { display: block; width: 20px; min-height: 20px; accent-color: var(--crystal); }
 .pass-admin-row { margin: 10px 0; padding: 12px; border: 1px solid var(--ridge); border-radius: 12px; }
+#panel-quick section:last-child { grid-column: auto; }
+#panel-cases section { grid-column: 1 / -1; }
+.admin-panel > section { border-color: var(--ridge-2); }
+.admin-panel h2 { margin-bottom: 12px; }
+.admin-panel p.hint { margin: 0 0 12px; }
+#balanceNow { margin-bottom: 14px; color: var(--crystal-hi); }
+#panel-quick .quick-buttons { margin-top: 10px; }
+.admin-toggle { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
+.admin-toggle input { width: 18px; min-height: 18px; accent-color: var(--crystal); }
+.picker-filters { padding: 12px 20px 0; }
+.picker-title { margin-bottom: 0; }
+.catalog-gallery { margin-top: 12px; }
+.catalog-gallery .brain-card { min-height: 155px; }
+.case-content output { min-width: 56px; text-align: right; color: var(--crystal-hi); }
+.case-content span { min-width: 0; overflow-wrap: anywhere; }
+.edit-error:not(:empty) { padding: 0 20px; color: var(--ember); }
+#caseAdd { margin-top: 12px; }
+@media (max-width: 480px) {
+  .admin-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-tabs button { white-space: normal; }
+  .case-content { gap: 5px; }
+  .case-content input { width: 62px; }
+  .case-content output { min-width: 43px; font-size: 12px; }
+  .case-content img { width: 30px; height: 30px; }
+}
+
+.embedded body { padding: 0 14px 20px; }
+.embedded body > h1 { display: none; }
+.embedded body { background:var(--stone); }
+.admin-panel > section,.picker-dialog,.picker-head { background:var(--cave); }
+.admin-tabs { background:var(--stone); }
+.admin-tabs button[aria-pressed=true] { box-shadow:inset 0 -2px var(--crystal); }

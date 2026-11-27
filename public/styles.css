@@ -1763,8 +1763,17 @@ html.admin-concealed a[href="/admin"], html.admin-concealed a[href="#/admin"] { 
 @media(min-width:900px){.mines-bet-panels{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.mines-bet-tabs{display:none}}
 @media(max-width:899px){.mines-bet-panels[data-tab='mine'] .mines-shop-panel,.mines-bet-panels[data-tab='shop'] .mines-mine-panel{display:none}.mines-bet-panels .items{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-#view[hidden],#adminHost[hidden]{display:none!important}
-#adminHost{padding-top:16px;padding-bottom:0}.admin-frame{display:block;width:100%;height:calc(100dvh - var(--hdr,66px) - 16px);border:0;background:var(--cave);color-scheme:dark}
+#adminHost {
+  position: fixed; inset: 0; z-index: 1100; margin: auto;
+  width: min(1000px, calc(100% - 24px)); height: min(700px, calc(100dvh - 28px));
+  max-width: none; max-height: none; padding: 0; overflow: hidden;
+  border: 1px solid var(--ridge-2); border-radius: 20px;
+  background: var(--cave); color: var(--text); box-shadow: 0 24px 90px #000a;
+}
+#adminHost[open] { display: grid; grid-template-rows: auto minmax(0,1fr); }
+#adminHost::backdrop { background: #050907cc; }
+body:has(#adminHost[open]) { overflow: hidden; }
+.admin-frame { display: block; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--cave); color-scheme: dark; }
 
 .modded-welcome{width:min(480px,calc(100vw - 32px));padding:0;border:1px solid var(--ridge-2);border-radius:20px;background:var(--stone);color:var(--text);box-shadow:0 24px 80px #0008;max-height:90dvh;overflow:auto}.modded-welcome::backdrop{background:rgba(0,0,0,.78)}.mw-content{padding:28px}.mw-content h2{margin:0 0 16px;font:600 24px/1.3 var(--body)}.mw-content p{margin:0 0 28px;color:var(--muted);font:400 15px/1.65 var(--body)}.mw-content a{color:var(--crystal);font-weight:600;text-decoration:none;overflow-wrap:anywhere}.mw-content a:hover{text-decoration:underline}.mw-content .btn{width:100%;margin:0}.mw-content .btn:disabled{background:var(--stone-2);border:1px solid var(--ridge-2);color:var(--faint);opacity:1;cursor:default;box-shadow:none;transform:none}.modded-welcome[open]{animation:mw-enter .24s ease-out}@keyframes mw-enter{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}@media(prefers-reduced-motion:reduce){.modded-welcome[open]{animation:none}}@media(max-width:480px){.mw-content{padding:24px}.mw-content h2{font-size:22px}}
 
@@ -1989,19 +1998,47 @@ html.autumn h2::after { content: ' 🍂'; font-size: .8em; }
   .gp-fire .pf { animation: none; }
 }
 
-.owner-panel { display: grid; gap: 14px; max-width: 720px; margin: auto; }
+body:has(.owner-dialog[open]) { overflow: hidden; }
+.owner-dialog {
+  width: min(1000px, calc(100% - 24px)); height: min(700px, calc(100dvh - 28px));
+  max-width: none; max-height: none; padding: 0; overflow: hidden;
+  border: 1px solid var(--ridge-2); border-radius: 20px;
+  background: var(--cave); color: var(--text);
+  box-shadow: 0 24px 90px #000a;
+}
+.owner-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: owner-window-in .22s ease-out both; }
+.owner-dialog::backdrop { background: #050907cc; }
+@keyframes owner-window-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+.owner-dialog-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px; background: var(--stone); border-bottom: 1px solid var(--ridge);
+}
+.owner-dialog-head h2 { margin: 0; font: 700 20px/1.2 var(--body); }
+.owner-dialog-head button { flex: none; font-size: 22px; }
+.owner-dialog-scroll { overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 14px; }
+.owner-panel { display: grid; gap: 12px; align-items: stretch; }
 .owner-panel > * { min-width: 0; }
-@media (min-width: 900px) {
-  .owner-panel { max-width: 1080px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
-  .owner-panel > h1,
-  .owner-panel > :has(> [data-owner-stats]),
-  .owner-panel > :has(> [data-drop-form]) { grid-column: 1 / -1; }
+@media (min-width: 700px) {
+  .owner-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .owner-dashboard,
+  .owner-panel > :has([data-stop-screamer]),
+  .owner-panel > :has(> [data-drop-form], > [data-original-import]) { grid-column: 1 / -1; }
+  .owner-panel form:has([data-stop-screamer]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .owner-panel .owner-captions { grid-column: 1 / -1; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .owner-panel form:has([data-stop-screamer]) > :is(.btn-row, p) { grid-column: 1 / -1; }
   .owner-panel [data-drop-form] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .owner-panel [data-drop-form] > :is(fieldset, button, p, ul) { grid-column: 1 / -1; }
 }
-.owner-panel h1, .owner-panel h2 { margin: 0; }
-.owner-card { padding: 18px; border: 1px solid var(--ridge); border-radius: 16px; background: var(--stone); }
-.owner-card h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.owner-panel h2 { margin: 0; }
+.owner-card { padding: 14px; border: 1px solid var(--ridge); border-radius: 14px; background: var(--stone); }
+.owner-card h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font: 700 15px/1.3 var(--body); }
+.owner-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.owner-card-head h2 { margin: 0 0 10px; }
+.owner-captions { display: grid; gap: 12px; }
+.owner-history { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ridge); }
+.owner-panel .owner-search { grid-template-columns: minmax(0,1fr) auto; gap: 6px; margin-top: 12px; }
+.owner-search button { width: auto; padding-inline: 10px; }
+@media (prefers-reduced-motion: reduce) { .owner-dialog[open] { animation: none; } }
 .owner-card summary { cursor: pointer; font-weight: 700; }
 .owner-card ul { list-style: none; margin: 10px 0 0; padding: 0; max-height: 240px; overflow: auto; }
 .owner-card li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--ridge); }
@@ -2080,19 +2117,51 @@ html.autumn h2::after { content: ' 🍂'; font-size: .8em; }
 .mut-divine { background: linear-gradient(180deg, #fffbe0, #ffd86b); }
 .mut-skeleton { background: linear-gradient(180deg, #f4efe6, #c9bfae); }
 
-.modded-tour { position: fixed; inset: 0; z-index: 1200; overflow: hidden; }
-.tour-spot { position: absolute; border: 2px solid var(--crystal); border-radius: 14px; box-shadow: 0 0 0 200vmax #000c; }
-.tour-card {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  width: min(360px, calc(100% - 24px)); max-height: calc(100% - 16px); overflow: auto;
-  padding: 14px; border: 1px solid var(--ridge); border-radius: 14px;
-  background: var(--stone); color: var(--text);
+/* Interactive guide follows the control without intercepting its pointer events. */
+.modded-tour {
+  position: fixed; inset: 0; z-index: 1200; overflow: hidden; pointer-events: none;
+  visibility: hidden; --tour-motion: 220ms cubic-bezier(.2,.75,.25,1);
 }
-.tour-card h2 { margin: 6px 0; }
-.tour-card p { margin: 0 0 12px; }
+.tour-ready { visibility: visible; }
+.modded-tour [hidden] { display: none !important; }
+.tour-shade { position: absolute; inset: 0; background: #050a09c9; transition: clip-path var(--tour-motion); }
+.tour-anchored .tour-shade {
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    var(--tour-l) var(--tour-t), var(--tour-l) var(--tour-b), var(--tour-r) var(--tour-b),
+    var(--tour-r) var(--tour-t), var(--tour-l) var(--tour-t), 0 0);
+}
+.tour-spot {
+  position: absolute; top: 0; left: 0; opacity: 0; border: 2px solid var(--crystal); border-radius: 12px;
+  box-shadow: 0 0 16px #34e08a50;
+  transition: transform var(--tour-motion), width var(--tour-motion), height var(--tour-motion), opacity var(--tour-motion);
+}
+.tour-anchored .tour-spot { opacity: 1; }
+.tour-card {
+  position: absolute; top: 0; left: 0; width: min(390px, calc(100% - 24px));
+  max-height: min(48dvh, 320px); overflow: auto; pointer-events: auto;
+  padding: 12px; border: 1px solid var(--ridge-2); border-radius: 16px;
+  background: linear-gradient(145deg,var(--stone-2),var(--stone) 62%); color: var(--text);
+  box-shadow: inset 0 2px 0 var(--ridge-2), 0 12px 35px #0009;
+  transition: transform var(--tour-motion);
+}
+.tour-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+.tour-meta b { font: 700 19px/1.15 var(--pixel); color: var(--gold); }
+.tour-meta span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.tour-track { height: 6px; margin-top: 10px; }
+.tour-track i { transition: width var(--tour-motion); }
+.tour-message { display: flex; align-items: center; gap: 10px; }
+.tour-message img { flex: none; width: 82px; height: 82px; object-fit: contain; }
+.tour-copy { min-width: 0; flex: 1; }
+.tour-message p { margin: 0; font-size: 14px; line-height: 1.4; }
+.tour-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.tour-actions .btn { width: auto; min-height: 36px; padding: 7px 12px; font-size: 13px; }
+@media (max-width: 380px) { .tour-message img { width: 48px; height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .modded-tour { --tour-motion: 0ms; } }
 
-.owner-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 10px; }
-.owner-stat-grid > div { display: grid; gap: 4px; padding: 10px; background: var(--cave); border-radius: 10px; }
+.owner-stat-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+@media (min-width: 700px) { .owner-stat-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+.owner-stat-grid > div { display: grid; gap: 4px; padding: 10px; background: var(--cave); border: 1px solid var(--ridge); border-radius: 10px; }
+.owner-stat-grid b { color: var(--crystal-hi); font: 700 21px/1.2 var(--pixel); }
 .owner-stat-grid small { color: var(--muted); overflow-wrap: anywhere; min-width: 0; }
 .owner-card [data-drop-form] { margin-top: 12px; }
 .owner-card [data-original-import] { margin-top: 12px; }
@@ -2334,3 +2403,54 @@ html.autumn h2::after { content: ' 🍂'; font-size: .8em; }
   .up-square-field, .up-square-win, .up-square-line { transition: none; }
   .ring-wrap.tense .up-square, .ring-wrap.is-square .up-square-mark { animation: none; }
 }
+/* Local Grader release features */
+.lite .topbar,.lite .sheet,.lite .overlay,.lite .livebar,.lite .menu-panel{backdrop-filter:none!important}
+.lite .shine,.lite .result-card,.lite .lb-top-in,.lite .case-card,.lite .pass-banner,.lite .gp-fire{box-shadow:none!important;text-shadow:none!important}
+.lite .shine::after,.lite .au-glow,.lite .hw-fog{display:none!important}
+.release-limit{display:grid;gap:5px;margin-top:8px;color:var(--muted,#91a69e);font-size:.85rem}
+.release-limit progress{width:100%;height:6px;accent-color:var(--accent,#42d994)}
+#caseLimit:not(:empty){margin:0 0 14px}
+.release-cart{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px;background:#16231e;border:1px solid #335348;border-radius:12px}
+.release-shop-entry{position:relative;min-width:0}
+.release-shop-entry>.item{width:100%;height:100%}
+.release-minus{position:absolute;top:6px;right:6px;width:30px;height:30px;background:#14231d;color:#e4f0e9;border:1px solid #46675b;border-radius:8px;cursor:pointer}
+.release-dialog{width:min(460px,calc(100vw - 30px));max-height:calc(100dvh - 30px);padding:24px;color:#e8f4ee;background:#131d18;border:1px solid #365348;border-radius:18px}
+.release-dialog::backdrop{background:rgba(0,0,0,.76)}
+.release-dialog form,.release-legal{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.release-footer {
+  margin-top: 36px; padding: 18px 8px 4px; border-top: 1px solid var(--ridge);
+  color: var(--muted); font-size: 13px; text-align: center;
+}
+.release-footer-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 8px 20px; margin-bottom: 14px; }
+.release-footer .release-legal { display: contents; }
+.release-footer .link-btn { color: var(--muted); }
+.release-footer .link-btn:hover { color: var(--crystal-hi); }
+.release-footer p { margin: 4px 0; }
+.release-withdraw{display:grid;gap:12px}
+.release-withdraw>.row{display:flex;justify-content:space-between}
+.release-withdraw-list{max-height:220px;overflow:auto}
+.release-withdraw-list img,.release-withdraw-list .item-picture{width:36px;height:36px;object-fit:contain}
+.release-withdraw select{padding:8px;color:#e8f4ee;background:#14231d;border:1px solid #365348;border-radius:8px}
+.release-withdraw [data-withdraw-options]{display:grid;gap:8px}
+.release-profile .items{max-height:320px;overflow:auto}
+#bulkWithdraw{margin:0 0 12px}
+/* Shared Grader surfaces for the public profile and Modded dialogs. */
+.release-profile { display:grid; gap:12px; }
+.release-profile .stats { margin:0; }
+.release-profile .items { max-height:none; overflow:visible; }
+.profile-id { margin:0; padding:12px; border:1px solid var(--ridge); border-radius:12px; background:var(--stone-2); }
+.profile-best { display:grid; grid-template-columns:54px minmax(0,1fr) auto; align-items:center; gap:10px; padding:12px; background:var(--stone-2); border:1px solid var(--ridge-2); border-radius:14px; }
+.profile-best .grow { display:grid; gap:3px; min-width:0; }
+.profile-best-art img { width:54px; height:54px; object-fit:contain; }
+.profile-origin { grid-column:2/-1; justify-self:start; }
+.profile-bag { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:5px 12px; }
+.profile-bag h3 { margin:0; }
+.release-profile [data-profile-qty] { position:relative; }
+.release-profile [data-profile-qty]::after { content:attr(data-profile-qty); position:absolute; top:7px; right:7px; padding:2px 5px; border-radius:6px; background:var(--stone-2); color:var(--crystal-hi); font:700 12px var(--body); }
+#adminHost,.owner-dialog,.release-dialog,.tour-card { border-color:var(--ridge-2); background:var(--stone); box-shadow:0 22px 70px #0008; }
+.owner-dialog-head { background:var(--stone-2); }
+.owner-dialog-head h2,.tour-meta b { color:var(--text); }
+.owner-card { background:var(--cave); }
+.owner-stat-grid > div { background:var(--stone-2); }
+.release-cart { border-color:var(--ridge-2); background:var(--stone-2); }
+.release-minus,.release-withdraw select { background:var(--stone); border-color:var(--ridge-2); color:var(--text); }

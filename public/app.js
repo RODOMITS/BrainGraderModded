@@ -112,6 +112,7 @@
     return {
       count: [1, 3, 5].includes(p.count) ? p.count : 1,
       fast: !!p.fast,
+      lite: typeof p.lite === 'boolean' ? p.lite : null,
       showAdmin: p.showAdmin !== false,
       showOwnerAdmin: p.showOwnerAdmin !== false,
       customContent: p.customContent === true,
@@ -127,6 +128,18 @@
       },
     };
   })();
+  const liteMode = () => prefs.lite ?? Boolean(
+    navigator.deviceMemory && navigator.deviceMemory <= 2 ||
+    navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2 ||
+    navigator.connection?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const applyLite = () => {
+    document.documentElement.classList.toggle('lite', liteMode());
+    if (state.cfg) {
+      halloween(state.cfg.theme === 'halloween');
+      autumn(state.cfg.theme === 'autumn');
+    }
+  };
   const savePrefs = () => { try { localStorage.setItem('bg_prefs', JSON.stringify(prefs)); } catch {} };
   const applyAdminVisibility = () => document.documentElement.classList.toggle('admin-concealed', !prefs.showAdmin);
   applyAdminVisibility();
@@ -750,6 +763,10 @@
             <div class="grow"><b>Быстрая прокрутка</b><p>Кейсы и апгрейдер крутятся в несколько раз быстрее.</p></div>
             ${sw('fast', prefs.fast, 'Быстрая прокрутка')}
           </div>
+          <div class="set-row">
+            <div class="grow"><b>Лёгкий режим</b><p>Убирает падающие листья, размытие и свечение. По умолчанию может включаться автоматически.</p></div>
+            ${sw('lite', liteMode(), 'Лёгкий режим')}
+          </div>
         </section>
 
         <section class="set-group">
@@ -782,8 +799,10 @@
           <div class="set-row"><div class="grow"><b>Кастомный контент</b><p>Мины, Headless Horseman и кейс RODOMITS</p></div>${sw('customContent', prefs.customContent, 'Кастомный контент')}</div>
           <div class="set-row"><div class="grow"><b>Квадратный апгрейдер</b><p>Две зоны и метка с отскоками от стенок</p></div>${sw('squareUpgrade', prefs.squareUpgrade, 'Квадратный апгрейдер')}</div>
         </section>
+        ${legalLinks()}
       </div>`);
     openSheet('Настройки', body);
+    if (state.guideActive) dispatchEvent(new Event('bg-guide-settings'));
     const save = () => {
       savePrefs(); applyStreamer(); syncSpeedSound(); applyAdminVisibility(); drawTopnav();
       if (!prefs.showOwnerAdmin && currentSection() === 'owner') location.hash = '#/';
@@ -793,6 +812,7 @@
       let on;
       if (k === 'sound') { on = prefs.sound = !prefs.sound; $('.set-vol', body).classList.toggle('off', !on); }
       else if (k === 'fast') on = prefs.fast = !prefs.fast;
+      else if (k === 'lite') { on = prefs.lite = !liteMode(); applyLite(); }
       else if (k === 'showOwnerAdmin') on = prefs.showOwnerAdmin = !prefs.showOwnerAdmin;
       else if (k === 'showAdmin') on = prefs.showAdmin = !prefs.showAdmin;
       else if (k === 'squareUpgrade') on = prefs.squareUpgrade = !prefs.squareUpgrade;
@@ -808,6 +828,7 @@
         $('.ring-wrap', view)?.classList.toggle('is-square', on);
       }
       if (k === 'customContent') {
+        if (state.guideActive) dispatchEvent(new Event('bg-guide-custom'));
         adminHost?.remove();
         adminHost = null;
         if (!prefs.customContent && ['mines', 'crash'].includes(currentSection())) location.hash = '#/';
@@ -834,17 +855,47 @@
   }
 
   // ---------- Маршруты ----------
-  let adminHost=null;
-  function prepareAdmin(){
-    if(adminHost)return;
-    adminHost=document.createElement('main');adminHost.id='adminHost';adminHost.hidden=true;
-    const frame=document.createElement('iframe');frame.title='Управление моддедом';
-    frame.src='/admin?embed=1';frame.className='admin-frame';adminHost.append(frame);view.after(adminHost);
+  let adminHost = null;
+  function openAdmin() {
+    if (!adminHost) {
+      adminHost = h(`<dialog id="adminHost" aria-labelledby="adminTitle">
+        <header class="owner-dialog-head"><h2 id="adminTitle">Админка</h2>
+        <button id="adminBack" class="icon-btn" type="button" aria-label="Закрыть админку">×</button></header>
+        <iframe class="admin-frame" title="Управление моддедом"></iframe>
+      </dialog>`);
+      const dialog = adminHost;
+      const frame = $('iframe', dialog);
+      frame.src = '/admin?embed=1' + (state.guideActive ? '&guide=1' : '');
+      $('#adminBack', dialog).onclick = () => dialog.close();
+      dialog.onclick = event => {
+        if (event.target !== dialog || state.guideActive) return;
+        const rect = dialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+      };
+      dialog.onclose = () => {
+        if (!dialog.open && state.currentHash === '#/') TG?.BackButton?.hide();
+      };
+      document.body.append(dialog);
+    }
+    if (adminHost.open) return;
+    ownerDialog?.close();
+    closeMenu();
+    closeSheet();
+    if (state.guideActive) adminHost.show();
+    else adminHost.showModal();
+    $('iframe', adminHost).contentWindow?.postMessage(
+      {type:'bg-admin-open', guide:Boolean(state.guideActive)}, location.origin
+    );
+    TG?.BackButton?.show();
   }
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin||event.source!==adminHost?.querySelector('iframe')?.contentWindow)return;
-    if(event.data?.type==='bg-admin-streak')streakCheckin();
-    if(event.data?.type==='bg-admin-balance'&&Number.isFinite(event.data.balance))setBalance(event.data.balance);
+    if (event.data?.type === 'bg-admin-balance' && Number.isFinite(event.data.balance)) {
+      setBalance(event.data.balance);
+      if (state.guideActive) dispatchEvent(new CustomEvent('bg-guide-balance', {detail:event.data.balance}));
+    }
+    if (state.guideActive && event.data?.type === 'bg-admin-preset') document.dispatchEvent(new Event('bg-guide-preset'));
+    if (!state.guideActive && event.data?.type === 'bg-admin-close' && adminHost.open) adminHost.close();
   });
   let presencePending = false;
 
@@ -948,6 +999,8 @@
     };
   }
 
+  let ownerDialog = null;
+
   function renderOwner() {
     if (!state.me?.isOwner) {
       view.innerHTML = '<div class="empty">Доступ только владельцу</div>';
@@ -957,8 +1010,15 @@
       location.replace('#/');
       return;
     }
+    if (ownerDialog?.open) return;
+    const dialog = h(`<dialog class="owner-dialog" aria-labelledby="ownerTitle">
+      <header class="owner-dialog-head">
+        <h2 id="ownerTitle">Овнерская админка</h2>
+        <button class="icon-btn" type="button" data-owner-close aria-label="Закрыть">×</button>
+      </header>
+      <div class="owner-dialog-scroll"></div>
+    </dialog>`);
     const page = h(`<section class="owner-panel">
-      <h1>Овнерская админка</h1>
       <details class="owner-card" data-screamer-history>
         <summary>История скримеров</summary>
         <p data-history-status role="status"></p>
@@ -976,8 +1036,8 @@
           <ul data-reminder-list></ul>
         </form>
       </details>
-      <section class="owner-card">
-        <h2>Статистика</h2>
+      <section class="owner-card owner-dashboard">
+        <div class="owner-card-head"><h2>Статистика</h2><button type="button" class="link-btn" data-refresh-stats>Обновить</button></div>
         <div data-owner-stats role="status">Загрузка…</div>
       </section>
       <details class="owner-card">
@@ -1026,6 +1086,10 @@
       </section>
       <details class="owner-card owner-roster">
         <summary>Все игроки</summary>
+        <form data-roster-search class="owner-search">
+          <input type="search" name="query" aria-label="Ник или Telegram ID" placeholder="Ник или Telegram ID" maxlength="80">
+          <button type="submit" class="btn ghost small">Найти</button>
+        </form>
         <ul data-roster></ul>
         <p data-roster-status role="status"></p>
         <button type="button" class="btn ghost" data-roster-more hidden>Показать ещё</button>
@@ -1035,9 +1099,11 @@
       <form>
         <label>Игрок онлайн<select name="username" required><option value="">Выбери игрока</option></select></label>
         <label>Видео до 8 МБ<input name="video" type="file" accept="video/mp4,video/webm" required></label>
-        <label>Надпись 1 <input name="caption1" maxlength="80" placeholder="Необязательно"></label>
-        <label>Надпись 2 <input name="caption2" maxlength="80" placeholder="Необязательно"></label>
-        <label>Надпись 3 <input name="caption3" maxlength="80" placeholder="Необязательно"></label>
+        <div class="owner-captions">
+          <label>Надпись 1 <input name="caption1" maxlength="80" placeholder="Необязательно"></label>
+          <label>Надпись 2 <input name="caption2" maxlength="80" placeholder="Необязательно"></label>
+          <label>Надпись 3 <input name="caption3" maxlength="80" placeholder="Необязательно"></label>
+        </div>
         <div class="btn-row">
           <button type="submit" class="btn">Показать видео</button>
           <button type="button" class="btn ghost" data-stop-screamer>Выключить скример</button>
@@ -1046,8 +1112,33 @@
       </form>
       </section>
     </section>`);
-    view.replaceChildren(page);
     const screamerHistory = $('[data-screamer-history]', page);
+    const card = selector => $(selector, page).closest('.owner-card');
+    const videoCard = card('[data-stop-screamer]');
+    screamerHistory.className = 'owner-history';
+    videoCard.append(screamerHistory);
+    page.prepend(
+      $('.owner-dashboard', page), card('[data-maintenance]'), card('[data-online]'),
+      $('.owner-roster', page), card('[data-reminder]'), videoCard,
+      card('[data-drop-form]'), card('[data-original-import]'),
+    );
+    $('.owner-dialog-scroll', dialog).append(page);
+    document.body.append(dialog);
+    ownerDialog = dialog;
+    $('[data-owner-close]', dialog).onclick = () => dialog.close();
+    dialog.onclick = event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    };
+    dialog.onclose = () => {
+      if (ownerDialog === dialog) ownerDialog = null;
+      dialog.remove();
+      if (state.currentHash === '#/') TG?.BackButton?.hide();
+    };
+    dialog.showModal();
+    TG?.BackButton?.show();
+
     async function loadScreamerHistory() {
       const status = $('[data-history-status]', screamerHistory);
       const button = $('button', screamerHistory);
@@ -1192,6 +1283,9 @@
     const loadStats = async () => {
       if (!page.isConnected) return;
       const box = $('[data-owner-stats]', page);
+      const button = $('[data-refresh-stats]', page);
+      if (button.disabled) return;
+      button.disabled = true;
       try {
         const s = await api('/api/owner/stats');
         const subscriptionRows = s.channelMembers == null || !s.players ? [] : [
@@ -1207,8 +1301,11 @@
         ].map(([title, value]) => `<div><b>${esc(typeof value === 'number' ? fmt(value) : value)}</b><small>${esc(title)}</small></div>`).join('')}</div>`;
       } catch (error) {
         box.textContent = error.message;
+      } finally {
+        button.disabled = false;
       }
     };
+    $('[data-refresh-stats]', page).onclick = loadStats;
     loadStats();
     dropForm.onsubmit = async event => {
       event.preventDefault();
@@ -1317,7 +1414,9 @@
     const rosterList = $('[data-roster]', roster);
     const rosterStatus = $('[data-roster-status]', roster);
     const more = $('[data-roster-more]', roster);
+    const search = $('[data-roster-search]', roster);
     let nextPlayer = '';
+    let playerQuery = '';
     function playerRow(player, online) {
       const row = document.createElement('li');
       const link = document.createElement('a');
@@ -1342,9 +1441,11 @@
     async function loadPlayers() {
       if (more.disabled || nextPlayer === null) return;
       more.disabled = true;
+      const find = $('button', search);
+      find.disabled = true;
       rosterStatus.textContent = 'Загружаю…';
       try {
-        const data = await api('/api/owner/players?' + new URLSearchParams({ after: nextPlayer }));
+        const data = await api('/api/owner/players?' + new URLSearchParams({after:nextPlayer, query:playerQuery}));
         rosterList.append(...data.players.map(player => playerRow(player, player.online)));
         nextPlayer = data.next;
         more.textContent = 'Показать ещё';
@@ -1356,8 +1457,17 @@
         more.hidden = false;
       } finally {
         more.disabled = false;
+        find.disabled = false;
       }
     }
+    search.onsubmit = event => {
+      event.preventDefault();
+      if (more.disabled) return;
+      playerQuery = search.elements.query.value.trim();
+      nextPlayer = '';
+      rosterList.replaceChildren();
+      loadPlayers();
+    };
     roster.ontoggle = () => { if (roster.open && nextPlayer === '') loadPlayers(); };
     more.onclick = loadPlayers;
     async function refresh() {
@@ -1399,20 +1509,47 @@
     refresh();
   }
 
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href="#/admin"]');
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || state.locked) return;
+    event.preventDefault();
+    openAdmin();
+  });
+
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href="#/owner"]');
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey ||
+        state.locked || !state.me?.isOwner || !prefs.showOwnerAdmin) return;
+    event.preventDefault();
+    closeSheet();
+    renderOwner();
+  });
+
   function route() {
     if (state.locked) {
       history.replaceState(null, '', state.currentHash || '#/');
       lockedNotice();
       return;
     }
-    minesFx.clear();
-    state.currentHash = location.hash || '#/';
     const hash = location.hash.slice(1) || '/';
     const [path, qs] = hash.split('?');
-    const isAdmin=path==='/admin';
-    if(isAdmin)prepareAdmin();
-    if(adminHost)adminHost.hidden=!isAdmin;
-    view.hidden=isAdmin;
+    if (path === '/admin') {
+      history.replaceState(null, '', state.currentHash || '#/');
+      if (!state.currentHash) route();
+      return openAdmin();
+    }
+    if (path === '/owner' && state.me?.isOwner && prefs.showOwnerAdmin) {
+      const previous = state.currentHash || '#/';
+      history.replaceState(null, '', previous);
+      if (!state.currentHash) route();
+      closeMenu();
+      closeSheet();
+      return renderOwner();
+    }
+    ownerDialog?.close();
+    if (adminHost?.open) adminHost.close();
+    minesFx.clear();
+    state.currentHash = location.hash || '#/';
     closeSheet();
     closeMenu();
     stopTimers();
@@ -1432,7 +1569,6 @@
       view.dataset.page = 'owner';
       return renderOwner();
     }
-    if(isAdmin){adminHost.querySelector('iframe').contentWindow?.postMessage({type:'bg-admin-open'},location.origin);try{TG?.BackButton?.show();}catch{}return;}
     if (m) return renderCase(Number(m[1]));
     if (tab === 'upgrade') return renderUpgrade(new URLSearchParams(qs || ''));
     if (tab === 'mystery') return renderMystery(new URLSearchParams(qs || ''));
@@ -1489,13 +1625,50 @@
     if (location.hash === href) route();
     else location.hash = href;
   };
+  async function openDropPlayer(el) {
+    const drop = drops.get(el.dataset.drop);
+    if (!drop?.player) return goDrop(el);
+    const body = h('<div class="release-profile"><div class="skeleton"></div></div>');
+    const panel = openSheet('Профиль игрока', body);
+    try {
+      const player = await api('/api/player?id=' + encodeURIComponent(drop.id));
+      if (sheet !== panel) return;
+      const {best, inventory} = player;
+      const origin = best?.source;
+      const originText = origin?.kind === 'case' ? 'Кейс «' + (origin.caseName || 'Кейс') + '»'
+        : origin?.kind === 'upgrade' ? 'Апгрейдер' + (origin.chance != null ? ' · шанс ' + fmt(origin.chance) + '%' : '')
+        : ({mystery:'Мистери', dice:'Колор Дайс', mines:'Мины', crash:'Краш'})[origin?.kind] || '';
+      const href = best && dropHref(best);
+      const shown = inventory.items.reduce((sum,item) => sum + item.qty, 0);
+      body.innerHTML = `<div class="me profile-id"><div class="avatar" data-player-avatar>${esc(player.name?.[0]?.toUpperCase() || '?')}</div>
+        <div class="who"><b>${esc(player.name)}</b>${player.username ? `<div class="muted">@${esc(player.username)}</div>` : ''}</div></div>
+        ${best ? `<section class="profile-best rar-${esc(best.rarity)}"><div class="profile-best-art">${itemPicture(best)}</div>
+          <div class="grow"><small class="muted">🏆 Лучший дроп</small><b>${esc(nm(best))}</b>
+          <small class="muted">${esc(originText)}</small></div>${price(best.price)}
+          ${href ? `<a class="link-btn profile-origin" href="${esc(href)}">К источнику дропа ›</a>` : ''}</section>` : ''}
+        <div class="stats"><div class="stat"><b>${fmt(player.cases)}</b><span>Кейсы</span></div><div class="stat"><b>${fmt(player.upgrades)}</b><span>Апгрейды</span></div></div>
+        <div class="profile-bag"><h3>Инвентарь</h3><span class="muted">${fmt(inventory.count)} шт. · ${price(inventory.value)}</span></div>
+        ${inventory.items.length ? `<div class="items">${inventory.items.map(item => itemCard(item, item.qty > 1 ? `data-profile-qty="×${item.qty}"` : '')).join('')}</div>` : '<div class="empty">Инвентарь пуст</div>'}
+        ${inventory.count > shown ? '<p class="muted">Показаны самые дорогие предметы.</p>' : ''}`;
+      if (player.photo) {
+        const avatar = $('[data-player-avatar]', body);
+        tryImage(player.photo).then(url => {
+          if (url && sheet === panel) avatar.replaceChildren(h(`<img src="${esc(url)}" alt="" referrerpolicy="no-referrer">`));
+        });
+      }
+      const source = $('.profile-origin', body);
+      if (source) source.onclick = () => panel.close();
+    } catch (error) {
+      if (sheet === panel) { panel.close(); fail(error); }
+    }
+  }
   document.addEventListener('click', (e) => {
     const el = e.target.closest?.('[data-drop]');
-    if (el) goDrop(el);
+    if (el) openDropPlayer(el);
   });
   document.addEventListener('keydown', (e) => {
     const el = e.key === 'Enter' && e.target.closest?.('[data-drop]');
-    if (el) goDrop(el);
+    if (el) openDropPlayer(el);
   });
 
   const hms = (ms) => {
@@ -1556,7 +1729,8 @@
   }
 
   // Названия разделов кейсов на главной (новый раздел = новая строка здесь + category у кейса)
-  const CASE_SECTIONS = { free: 'Бесплатные кейсы', start: 'Лёгкий Старт', pixel: 'Пиксельный рай', standard: 'Стандартные кейсы', platina: 'Платиновые кейсы', allin: 'ALL-IN кейсы' };
+  const limitedBar = c => c.limit ? `<div class="release-limit"><span>${c.remaining ? `Осталось ${fmt(c.remaining)} из ${fmt(c.limit)}` : 'Кейс исчерпан'}</span><progress max="${c.limit}" value="${c.remaining}"></progress></div>` : '';
+  const CASE_SECTIONS = { limited: 'Лимитированные кейсы', free: 'Бесплатные кейсы', start: 'Лёгкий Старт', pixel: 'Пиксельный рай', standard: 'Стандартные кейсы', platina: 'Платиновые кейсы', allin: 'ALL-IN кейсы' };
 
   async function renderHome() {
     const t = state.render;
@@ -1568,7 +1742,8 @@
       </section>
       <section class="promo-card hidden" id="promoCard"></section>
       ${state.cfg?.pass?.enabled ? `<a class="pass-banner" href="#/pass"><span class="gp-fire small">${PASS_FIRE}<img src="/img/pass-griffin.webp" alt=""></span><span class="grow"><b>GRADER PASS</b><span>Осенний сезон · задания и награды</span></span><span class="pb-go">›</span></a>` : ''}
-      <div id="cases"><h2>Кейсы</h2><div class="case-grid">${'<div class="skeleton"></div>'.repeat(4)}</div></div>`;
+      <div id="cases"><h2>Кейсы</h2><div class="case-grid">${'<div class="skeleton"></div>'.repeat(4)}</div></div>
+      ${siteFooter()}`;
     const loadHome = async (animate) => {
       try {
         const home = await api('/api/home');
@@ -1608,8 +1783,9 @@
           <div class="row">${!c.itemsCount
             ? '<span class="muted">новинка</span><span class="soon-chip">Скоро</span>'
             : c.freeKind
-            ? `<span class="muted">${c.freeKind === 'ref' ? 'по ссылке партнёра' : 'раз в сутки'}</span><span class="free-chip">Бесплатно</span>`
+            ? `<span class="muted">${c.freeKind === 'ref' ? 'по ссылке партнёра' : c.freeKind === 'starter' ? 'новым игрокам' : 'раз в сутки'}</span><span class="free-chip">Бесплатно</span>`
             : `<span class="muted">${c.itemsCount} ${plural(c.itemsCount, 'брейнрот', 'брейнрота', 'брейнротов')}</span>${price(c.price)}`}</div>
+          ${limitedBar(c)}
         </a>`;
     const groups = new Map();
     for (const c of state.cases) {
@@ -1617,7 +1793,7 @@
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(c);
     }
-    const firstSections = ['free', 'start', 'pixel'];
+    const firstSections = ['free', 'limited', 'start', 'pixel'];
     const sections = [...firstSections.filter(key => groups.has(key)).map(key => [key, groups.get(key)]),
       ...[...groups].filter(([key]) => key !== 'named' && !firstSections.includes(key))];
     if (groups.has('named')) {
@@ -1626,7 +1802,7 @@
     }
     $('#cases').innerHTML = state.cases.length
       ? sections.map(([k, list]) => `${k === 'named'
-        ? '<div class="named-heading"><h2>Именные кейсы</h2><button type="button" id="namedCreate">Создать свой +</button></div>'
+        ? '<div class="named-heading" data-guide-named><h2>Именные кейсы</h2><button type="button" id="namedCreate">Создать свой +</button></div>'
         : `<h2>${esc(CASE_SECTIONS[k] || k)}</h2>`}<div class="case-grid">${list.map(card).join('')}</div>`).join('')
       : '<h2>Кейсы</h2><div class="empty">Кейсы скоро появятся</div>';
     const create = $('#namedCreate');
@@ -2257,13 +2433,14 @@
       <a class="back" href="#/">‹ Все кейсы</a>
       <div class="case-head">
         <div class="ch-art" id="caseArt"><img src="${esc(cs.image || '/img/chest.svg')}" alt=""><i class="ch-flash"></i></div>
-        <div><h1>${esc(cs.name)}</h1><div class="muted">${!cs.items.length ? 'Скоро откроется' : cs.freeKind === 'ref' ? 'Бесплатно, один раз — по ссылке партнёра' : cs.freeKind ? 'Бесплатно, раз в сутки' : `${cs.items.length} ${plural(cs.items.length, 'брейнрот', 'брейнрота', 'брейнротов')} внутри`}</div></div>
+        <div><h1>${esc(cs.name)}</h1><div class="muted">${!cs.items.length ? 'Скоро откроется' : cs.freeKind === 'ref' ? 'Бесплатно, один раз — по ссылке партнёра' : cs.freeKind === 'starter' ? 'Бесплатно, один раз — новым игрокам' : cs.freeKind ? 'Бесплатно, раз в сутки' : `${cs.items.length} ${plural(cs.items.length, 'брейнрот', 'брейнрота', 'брейнротов')} внутри`}</div></div>
       </div>`;
     if (!cs.items.length) {
       view.innerHTML = header + '<div class="empty">Брейнроты появятся скоро</div>';
       return;
     }
     view.innerHTML = `${header}
+      <div id="caseLimit">${limitedBar(cs)}</div>
       <div id="strips"></div>
       <div class="case-ctrl">
         ${cs.freeKind ? '<span></span>' : `<div class="count-seg" id="countSeg" role="group" aria-label="Сколько кейсов открыть">${[1, 3, 5].map((n) => `<button data-n="${n}" class="${prefs.count === n ? 'on' : ''}">×${n}</button>`).join('')}</div>`}
@@ -2305,6 +2482,7 @@
       if (box.dataset.sig === sig) return;
       box.dataset.sig = sig;
       if (free.broken) return void (box.innerHTML = '<p>Кейс скоро заработает — загляни чуть позже</p>');
+      if (free.kind === 'starter') { box.textContent = free.used ? 'Кейс уже открыт' : 'Доступно до первого открытия кейса'; return; }
       if (free.kind === 'ref') {
         box.innerHTML = free.used ? '' : '<p>Реферальный кейс доступен при входе по ссылке партнёра.</p>';
         if (free.used) box.classList.add('hidden');
@@ -2351,6 +2529,12 @@
         btn.onclick = (event) => openFlow(cs, update, null, true, pressedButtonSide(event));
         return;
       }
+      if (cs.limit) $('#caseLimit').innerHTML = limitedBar(cs);
+      if (cs.limit && cs.remaining < n) {
+        btn.disabled = true;
+        btn.textContent = cs.remaining ? 'Осталось меньше кейсов — выбери другое количество' : 'Кейс исчерпан';
+        return;
+      }
       if (cs.freeKind) {
         drawFree();
         const left = free?.nextAt ? new Date(free.nextAt) - Date.now() : 0;
@@ -2358,9 +2542,9 @@
         if (left > 0) { btn.disabled = true; btn.innerHTML = `Следующий через <span class="mono">${hms(left)}</span>`; return; }
         if (free.nextAt) { free.nextAt = null; loadFree(); }
         if (free.broken) { btn.disabled = true; btn.textContent = 'Скоро'; return; }
-        if (free.kind === 'ref') {
+        if (free.kind === 'ref' || free.kind === 'starter') {
           btn.disabled = state.busy || !free.ok;
-          btn.textContent = free.used ? 'Уже открыт' : free.ok ? 'Открыть бесплатно' : 'Только по ссылке партнёра';
+          btn.textContent = free.used ? 'Уже открыт' : free.ok ? 'Открыть бесплатно' : free.kind === 'starter' ? 'Только для новых игроков' : 'Только по ссылке партнёра';
           btn.onclick = free.ok ? event => openFlow(cs, update, null, false, pressedButtonSide(event)) : null;
           return;
         }
@@ -2500,10 +2684,19 @@
         haptic('success');
         if (!v2) sfx.win(bestRarity(r.drops.map((d) => d.item)));
       }
+      if (cs.limit && Number.isInteger(r.remaining)) {
+        cs.remaining = r.remaining;
+        $('#caseLimit').innerHTML = limitedBar(cs);
+      }
       showDrop(cs, r, update);
+      if (state.guideActive && !test) dispatchEvent(new CustomEvent('bg-guide-case-open', {detail:cs.id}));
       if (!test) setTimeout(() => liveTick(true), 400); // свой дроп сразу появляется в ленте слева (на компьютере)
     } catch (e) {
       ogFx.clear();
+      if (e.code === 'case_limit') {
+        const fresh = await api('/api/cases/' + cs.id).catch(() => null);
+        if (fresh) cs.remaining = fresh.remaining;
+      }
       fail(e);
     } finally {
       state.skip = null;
@@ -2524,6 +2717,7 @@
     const sellSum = items.reduce((a, d) => a + d.item.price, 0);
     const again = openCount(cs);
     const test = !!r.test;
+    const soldOut = !test && cs.limit && cs.remaining < again;
     const enough = (test ? state.me.testBalance : state.me.balance) >= cs.price * again;
     const body = h(`
       <div>
@@ -2540,7 +2734,7 @@
           <button class="btn ghost" data-a="sell">Продать за ${price(sellSum)}</button>
           <button class="btn ghost" data-a="upgrade">Апгрейд</button>
         </div>` : ''}
-        <button class="btn" data-a="again" style="margin-top:${items.length ? 8 : 18}px">${test ? (enough ? `Ещё${again > 1 ? ` ${again} шт.` : ''} за ${price(cs.price * again)}` : 'Готово') : cs.freeKind ? 'Готово' : enough ? `Открыть ещё${again > 1 ? ` ${again} шт.` : ''} за ${price(cs.price * again)}` : 'Пополнить баланс'}</button>
+        <button class="btn" data-a="again" style="margin-top:${items.length ? 8 : 18}px">${test ? (enough ? `Ещё${again > 1 ? ` ${again} шт.` : ''} за ${price(cs.price * again)}` : 'Готово') : cs.freeKind || soldOut ? 'Готово' : enough ? `Открыть ещё${again > 1 ? ` ${again} шт.` : ''} за ${price(cs.price * again)}` : 'Пополнить баланс'}</button>
         
       </div>`);
     const s = openSheet((n > 1 && !coins ? `Тебе выпало ${n} ${plural(n, 'брейнрот', 'брейнрота', 'брейнротов')}` : 'Тебе выпало'), body);
@@ -2575,7 +2769,7 @@
     $('[data-a=again]', body).onclick = () => {
       s.close();
       if (test) return enough ? openFlow(cs, update, null, true) : update();
-      if (cs.freeKind) return update();
+      if (cs.freeKind || soldOut) return update();
       if (enough) openFlow(cs, update);
       else openDeposit();
     };
@@ -2829,14 +3023,33 @@
       if (!up.shop.enabled) return void paint('shop-off', '<div class="empty">Выбери своего брейнрота слева — здесь появятся цели для апгрейда</div>');
       const list = up.shop.items.filter(item => item.price >= 10 && match(item))
         .sort((a, b) => a.price - b.price || a.id - b.id);
-      paint(`shop|${qy}`, `<div class="shop-warn">⚠️ <b>Брейнротов из магазина нельзя вывести.</b> Купленного можно поставить в апгрейд, сыграть в мистери или продать за ту же цену. А то, что выиграешь в апгрейде, выводится как обычно.</div>
-        <div class="items">${list
-          .map((it) => `<button class="item rar-${esc(it.rarity)}" data-id="${it.id}">${ogTag(it)}${itemPicture(it)}<div class="n">${esc(nm(it))}</div>${price(it.price)}<small class="buy-lbl">Купить</small></button>`)
-          .join('') || '<div class="empty">Ничего не нашлось</div>'}</div>`, (ev) => {
-        const b = ev.target.closest('.item[data-id]');
-        if (!b) return;
-        const item = up.shop.items.find(x => x.id === Number(b.dataset.id));
-        buyShop(item);
+      const byId = new Map(up.shop.items.map(item => [item.id, item]));
+      const count = [...shopCart.values()].reduce((sum, n) => sum + n, 0);
+      const total = [...shopCart].reduce((sum, [id, n]) => sum + (byId.get(id)?.price || 0) * n, 0);
+      const cart = count ? `<div class="release-cart"><span class="grow">${count} шт. · ${price(total)}</span><button type="button" class="link-btn" data-cart="clear" ${shopBuying ? 'disabled' : ''}>Очистить</button><button type="button" class="btn small" data-cart="buy" ${shopBuying ? 'disabled' : ''}>Купить</button></div>` : '';
+      paint(`shop|${qy}|${JSON.stringify([...shopCart])}|${shopBuying}`, `<div class="shop-warn">⚠️ <b>Брейнротов из магазина нельзя вывести.</b> Их можно поставить в игру или продать.</div>
+        <div class="items">${list.map(it => {
+          const n = shopCart.get(it.id);
+          return `<div class="release-shop-entry"><button class="item rar-${esc(it.rarity)}" data-id="${it.id}" ${shopBuying ? 'disabled' : ''}>${ogTag(it)}${itemPicture(it)}<div class="n">${esc(nm(it))}</div>${price(it.price)}<small class="buy-lbl">${n ? 'В корзине ×' + n : 'В корзину'}</small></button>${n ? `<button type="button" class="release-minus" data-minus="${it.id}" aria-label="Убрать одного" ${shopBuying ? 'disabled' : ''}>−</button>` : ''}</div>`;
+        }).join('') || '<div class="empty">Ничего не нашлось</div>'}</div>${cart}`, ev => {
+        if (shopBuying) return;
+        const action = ev.target.closest('[data-cart]')?.dataset.cart;
+        const minus = ev.target.closest('[data-minus]');
+        const item = ev.target.closest('.item[data-id]');
+        if (action === 'buy') return buyShopCart();
+        if (action === 'clear') shopCart.clear();
+        else if (minus) {
+          const id = Number(minus.dataset.minus);
+          const quantity = shopCart.get(id) - 1;
+          if (quantity) shopCart.set(id, quantity);
+          else shopCart.delete(id);
+        } else if (item && count < 100) {
+          const id = Number(item.dataset.id);
+          shopCart.set(id, (shopCart.get(id) || 0) + 1);
+        } else return;
+        shopOperationKey = null;
+        tick();
+        drawRight();
       });
       return;
     }
@@ -2871,33 +3084,34 @@
 
   function markRight() {
     const box = $('#upList');
-    if (!box) return;
+    if (!box || up.view === 'shop' || !up.selected.length) return;
     for (const button of box.querySelectorAll('.item[data-id]')) {
       button.classList.toggle('sel', Number(button.dataset.id) === up.target?.id);
     }
   }
 
-  async function buyShop(it) {
-    if (!it || up.spinning) return;
-    if ((state.me?.balance ?? 0) < it.price) {
-      toast('Недостаточно BG на балансе', 'err');
-      return openDeposit();
-    }
-    const ok = await confirmBox(`Купить «${nmt(it)}» за ${fmt(it.price)} BG?\n\nКупленного брейнрота вывести нельзя — его можно поставить в апгрейд, сыграть в мистери или продать за ту же цену.`, { ok: 'Купить' });
-    if (!ok) return;
+  const shopCart = new Map();
+  let shopBuying = false;
+  let shopOperationKey;
+  async function buyShopCart() {
+    if (shopBuying || up.spinning || !shopCart.size) return;
+    const items = [...shopCart].map(([itemId, count]) => ({itemId, count}));
+    shopBuying = true;
+    shopOperationKey ||= newKey();
+    drawRight();
     try {
-      const r = await api('/api/shop/buy', { method: 'POST', body: { itemId: it.id, key: newKey() } });
-      setBalance(r.balance);
+      const result = await api('/api/shop/buy', {method:'POST', body:{items, key:shopOperationKey}});
+      shopCart.clear();
+      shopOperationKey = null;
+      setBalance(result.balance);
+      toast(`Куплено предметов: ${result.items.length}`);
       haptic('success');
-      toast(`${r.item?.name || it.name} в инвентаре — выбран для апгрейда`);
-      up.inv = (await api('/api/inventory')).filter((i) => i.status === 'owned');
-      if (up.selected.length < state.cfg.upgrade.maxItems) up.selected.push(r.inventoryId);
-      up.view = 'targets';
-      await loadTargets();
-      drawUpgrade();
-    } catch (e) {
-      fail(e);
-    }
+      if ($('#upList')) {
+        up.inv = (await api('/api/inventory')).filter(item => item.status === 'owned');
+        drawUpgrade();
+      }
+    } catch (error) { fail(error); }
+    finally { shopBuying = false; drawRight(); }
   }
 
   // Зона выигрыша — внизу круга: дуга из «chance» процентов с серединой на 6 часах.
@@ -3876,6 +4090,7 @@
   }
   function halloween(on) {
     document.documentElement.classList.toggle('halloween', on);
+    on = on && !liteMode();
     if (!on) {
       hwObs?.disconnect();
       hwObs = null;
@@ -3967,6 +4182,7 @@
   }
   function autumn(on) {
     document.documentElement.classList.toggle('autumn', on);
+    on = on && !liteMode();
     if (!on) {
       auObs?.disconnect();
       auObs = null;
@@ -4902,6 +5118,7 @@
       </div>
       <div class="prof-right">
       <div class="section-head"><h2>Инвентарь</h2>${inv.some((i) => i.status === 'owned' && !i.test) ? '<button class="link-btn" id="sellAll">Продать всё</button>' : ''}</div>
+      ${inv.some(i => i.withdrawable) && !smHidden('pay') ? '<button class="btn ghost" id="bulkWithdraw">Вывести предметы</button>' : ''}
       <div id="invBox"></div>
       <div id="wdHistory"></div>
       </div></div>`;
@@ -4942,6 +5159,7 @@
     }
     drawInventory(inv);
     drawWdHistory(wd);
+    if ($('#bulkWithdraw')) $('#bulkWithdraw').onclick = () => withdrawSheet(inv);
     // Пока что-то на выводе — обновляем статусы сами
     if (inv.some((i) => i.withdraw)) {
       every(15000, async () => {
@@ -5106,11 +5324,12 @@
   }
 
   async function streakCheckin() {
+    if (state.guideActive || ownerDialog?.open || adminHost?.open) return;
     try {
       const r = await api('/api/streak/checkin', { method: 'POST', body: {} });
       state.streak = r;
       drawStreakPill();
-      if (!state.locked && r.enabled && r.fresh && r.pending.some((p) => !p.claimed)) openStreak();
+      if (!state.locked && !ownerDialog?.open && !adminHost?.open && r.enabled && r.fresh && r.pending.some((p) => !p.claimed)) openStreak();
     } catch {}
   }
   function drawStreakPill() {
@@ -5419,11 +5638,11 @@
 
   function drawWdHistory(wd) {
     const box = $('#wdHistory');
-    const done = wd.requests.filter((r) => !['queued', 'called', 'waiting'].includes(r.status)).slice(0, 10);
+    const done = wd.requests.slice(0, 10);
     if (!box || !done.length) return;
-    const label = { completed: 'Выведен', cancelled: 'Отменён', rejected: 'Отклонён' };
+    const label = { queued: 'На выводе', completed: 'Выведен', cancelled: 'Отменён', rejected: 'Отклонён' };
     box.innerHTML = `<div class="section-head"><h2>История выводов</h2></div>${done
-      .map((r) => `<div class="line">${itemPicture(r.item)}<div class="grow"><b>${esc(r.item.name)}</b><span class="muted">${r.status === 'queued' && r.mode === 'wait' ? 'Ожидание предмета' : label[r.status] || r.status}${r.note ? ': ' + esc(r.note) : ''}</span>${r.status === 'queued' && r.exchange ? `<span class="muted">Замена: ${r.exchange.qty} × ${nmi(r.exchange.item)}${r.exchange.change ? ' + ' + fmt(r.exchange.change) + ' BG' : ''}</span>` : ''}</div>${price(r.item.price)}</div>`)
+      .map((r) => `<div class="line">${itemPicture(r.item)}<div class="grow"><b>${esc(r.item.name)}</b><span class="muted">${r.status === 'queued' && r.mode === 'wait' ? 'Ожидание предмета' : label[r.status] || r.status}${r.slot ? ' · ' + withdrawalTime(r.slot) : ''}${r.note ? ': ' + esc(r.note) : ''}</span>${r.status === 'queued' && r.exchange ? `<span class="muted">Замена: ${r.exchange.qty} × ${nmi(r.exchange.item)}${r.exchange.change ? ' + ' + fmt(r.exchange.change) + ' BG' : ''}</span>` : ''}</div>${price(r.item.price)}</div>`)
       .join('')}`;
   }
 
@@ -5487,48 +5706,97 @@
     $('[data-a=withdraw]', body).onclick = () => withdrawSheet(it);
   }
 
-  async function withdrawSheet(it) {
-    if (payBlocked() || !it.withdrawable) return;
-    const form = h(`<form>
-      <div class="line">${itemPicture(it.item)}<div class="grow"><b>${nmi(it.item)}</b></div>${price(it.item.price)}</div>
-      <label class="field"><span>Твой ник в Roblox</span><input id="rbx" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Например, Player_123" required></label>
-      <button class="btn" type="submit" name="mode" value="direct">Поставить на вывод</button>
-      <div data-withdraw-options></div>
-    </form>`);
-    const sheet = openSheet('Вывод', form);
+  const withdrawalTime = value => value ? new Intl.DateTimeFormat('ru', {
+    day:'numeric', month:'long', hour:'2-digit', minute:'2-digit', timeZone:'Europe/Moscow'
+  }).format(new Date(value)) + ' МСК' : '';
+  async function withdrawSheet(inv, initialId) {
+    if (payBlocked()) return;
+    const items = (Array.isArray(inv) ? inv : [inv]).filter(item => item.withdrawable);
+    if (!items.length) return;
+    const chosen = new Set([initialId ?? items[0].id]);
+    const form = h(`<form class="release-withdraw"><p class="muted">Заявки симулируются. Предметы можно вернуть отменой вывода.</p>
+      <div class="row"><b data-wd-count></b><button class="link-btn" type="button" data-wd-all>Выбрать всех</button></div>
+      <div class="release-withdraw-list">${items.map(row => `<label class="line"><input type="checkbox" value="${row.id}" ${chosen.has(row.id) ? 'checked' : ''}>${itemPicture(row.item)}<span class="grow">${esc(nm(row.item))}</span>${price(row.item.price)}</label>`).join('')}</div>
+      <label class="field"><span>Твой ник в Roblox</span><input id="rbx" autocomplete="off" spellcheck="false" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required></label>
+      <div data-withdraw-options></div><p data-wd-slot></p>
+      <button class="btn" type="submit" disabled>Поставить на вывод</button></form>`);
+    const panel = openSheet('Вывод', form);
     const render = state.render;
-    let key = newKey();
+    const submit = $('button[type=submit]', form);
+    const optionsBox = $('[data-withdraw-options]', form);
+    const slotBox = $('[data-wd-slot]', form);
+    let version = 0, previewSlot, key = newKey(), sending = false;
+    const updateSlot = () => {
+      const planned = $$('select', optionsBox).some(select => select.value !== 'wait');
+      slotBox.textContent = planned && previewSlot ? 'Ближайшее время по симуляции: ' + withdrawalTime(previewSlot) : 'Время появится при наличии предмета';
+    };
+    const preview = async () => {
+      const request = ++version;
+      submit.disabled = true;
+      optionsBox.replaceChildren();
+      slotBox.textContent = '';
+      $('[data-wd-count]', form).textContent = `Выбрано ${chosen.size}`;
+      if (!chosen.size) return;
+      try {
+        const result = await api('/api/withdraw/options',{method:'POST', body:{ids:[...chosen]}});
+        if (request !== version || sheet !== panel) return;
+        previewSlot = result.slot;
+        const exchangeText = option => `${option.qty} × ${esc(nm(option.item))}${option.change ? ' + ' + fmt(option.change) + ' BG' : ''}`;
+        optionsBox.innerHTML = result.items.map(option => `<label class="field"><span>${esc(nm(items.find(item => item.id === option.inventoryId).item))}</span>
+          <select name="${option.inventoryId}">
+            ${option.inStock ? '<option value="direct">В наличии</option>' : ''}
+            ${option.color ? `<option value="color">Обычные: ${exchangeText(option.color)}</option>` : ''}
+            ${option.exchanges.map(entry => `<option value="replace:${entry.item.id}">Замена: ${exchangeText(entry)}</option>`).join('')}
+            <option value="wait">Ждать появления на складе</option>
+          </select></label>`).join('');
+        submit.disabled = false;
+        updateSlot();
+      } catch (error) { if (request === version && sheet === panel) fail(error); }
+    };
+    form.onchange = event => {
+      if (sending) return;
+      key = newKey();
+      if (event.target.matches('input[type=checkbox]')) {
+        const id = Number(event.target.value);
+        if (event.target.checked && chosen.size >= 100) { event.target.checked = false; return; }
+        if (event.target.checked) chosen.add(id);
+        else chosen.delete(id);
+        preview();
+      }
+      if (event.target.matches('select')) updateSlot();
+    };
+    $('[data-wd-all]', form).onclick = () => {
+      if (sending) return;
+      const all = $$('input[type=checkbox]', form);
+      const enable = chosen.size < Math.min(all.length, 100);
+      chosen.clear();
+      all.forEach((check, i) => {
+        check.checked = enable && i < 100;
+        if (check.checked) chosen.add(Number(check.value));
+      });
+      key = newKey();
+      preview();
+    };
     form.onsubmit = async event => {
       event.preventDefault();
-      const buttons = $$('button[type="submit"]', form);
-      if (buttons.some(button => button.disabled)) return;
-      buttons.forEach(button => button.disabled = true);
+      if (submit.disabled || sending) return;
+      sending = true;
+      const choices = Object.fromEntries($$('select', optionsBox).map(select => [select.name, select.value]));
+      const controls = $$('input, select, button', form);
+      controls.forEach(control => control.disabled = true);
       try {
-        const result = await api('/api/withdraw', { method: 'POST', body: {
-          ids: [it.id], robloxUsername: $('#rbx', form).value.trim(), mode: event.submitter?.value || 'direct', key,
-        } });
-        haptic('success');
-        toast(result.mode === 'wait' ? 'Предмет в ожидании' : 'Предмет на выводе');
-        if (!stale(render)) {
-          sheet.close();
-          renderProfile();
-        }
+        const result = await api('/api/withdraw', {method:'POST', body:{
+          ids:[...chosen], robloxUsername:$('#rbx',form).value.trim(), choices, key
+        }});
+        const slot = result.requests.find(row => row.slot)?.slot;
+        toast(slot ? 'Вывод поставлен на ' + withdrawalTime(slot) : 'Предметы в ожидании');
+        if (!stale(render)) { panel.close(); renderProfile(); }
       } catch (error) {
-        key = newKey();
         fail(error);
-        buttons.forEach(button => button.disabled = false);
-      }
+        controls.forEach(control => control.disabled = false);
+      } finally { sending = false; }
     };
-    const { exchange } = await api('/api/withdraw/options?id=' + it.id).catch(() => ({}));
-    if (!form.isConnected || $('button[value="direct"]', form).disabled) return;
-    $('[data-withdraw-options]', form).innerHTML = `${exchange ? `<div class="ex-card">
-      <b>Вывести с заменой</b>
-      <div class="line">${itemPicture(exchange.item)}<div class="grow"><b>${exchange.qty} × ${nmi(exchange.item)}</b>
-      ${exchange.change ? `<span class="muted">+ ${fmt(exchange.change)} BG</span>` : ''}</div></div>
-      <p class="muted">Замена сохраняется в заявке. Предмет снова станет доступен, если отменить вывод.</p>
-      <button class="btn ghost" type="submit" name="mode" value="exchange">Вывести с заменой</button>
-    </div>` : ''}
-    <button class="btn ghost" type="submit" name="mode" value="wait">Подождать «${esc(nm(it.item))}»</button>`;
+    preview();
   }
 
   async function cancelWithdraw(id) {
@@ -5852,8 +6120,45 @@
     try { if (!TG.isFullscreen) TG.requestFullscreen(); } catch {}
   }
 
+  const legalDocs = {
+    terms: ['Пользовательское соглашение', [
+      'Brainrot Grader Modded — игровая песочница.',
+      'BG и предметы используются внутри песочницы. Пополнения и вывод в Roblox не выполняются. Заявки на вывод можно отменить.',
+      'Админка позволяет менять свой баланс, инвентарь и результаты поддерживаемых игр. Не используй чужие аккаунты и не мешай работе приложения.',
+    ]],
+    privacy: ['Политика конфиденциальности', [
+      'Для входа приложение использует идентификатор и имя Telegram либо гостевой cookie. Сервер хранит игровые действия и инвентарь.',
+      'В профиле из ленты видны имя, юзернейм и аватар Telegram, количество открытых кейсов и апгрейдов, лучший дроп и часть инвентаря. Баланс и ник Roblox из заявки остаются закрыты.',
+      'По вопросам данных свяжись с @RODOMITS.',
+    ]],
+  };
+  const legalLinks = () => '<div class="release-legal"><button class="link-btn" type="button" data-release-legal="terms">Пользовательское соглашение</button><button class="link-btn" type="button" data-release-legal="privacy">Политика конфиденциальности</button></div>';
+  const siteFooter = () => `<footer class="release-footer" data-sm-skip>
+    <nav class="release-footer-links" aria-label="Информация о сайте">
+      ${legalLinks()}
+      <a class="link-btn" href="https://t.me/RODOMITS" target="_blank" rel="noopener noreferrer" data-release-support>Контакты и поддержка</a>
+    </nav>
+    <p>© ${new Date().getFullYear()} Brainrot Grader Modded</p>
+    <p>Неофициальная песочница по Steal a Brainrot. Roblox Corporation и авторы игры её не администрируют.</p>
+  </footer>`;
+  document.addEventListener('click', event => {
+    const support = event.target.closest('[data-release-support]');
+    if (support && TG?.initData && TG.openTelegramLink) {
+      try {
+        TG.openTelegramLink(support.href);
+        event.preventDefault();
+      } catch {}
+    }
+    const doc = legalDocs[event.target.closest('[data-release-legal]')?.dataset.releaseLegal];
+    if (!doc) return;
+    const dialog = h(`<dialog class="release-dialog"><h2>${esc(doc[0])}</h2>${doc[1].map(text => `<p>${esc(text)}</p>`).join('')}<form method="dialog"><button class="btn">Закрыть</button></form></dialog>`);
+    document.body.append(dialog);
+    dialog.onclose = () => dialog.remove();
+    dialog.showModal();
+  });
   async function boot() {
     applyStreamer();
+    applyLite();
     if (TG) {
       try {
         TG.ready();
@@ -5868,6 +6173,8 @@
         } else TG.onEvent?.('settingsButtonClicked', () => openSettings());
         setupFullscreen();
         TG.BackButton?.onClick(() => {
+          if (ownerDialog?.open) return ownerDialog.close();
+          if (adminHost?.open && !state.guideActive) return adminHost.close();
           if (state.locked) return lockedNotice();
           if (menu) return closeMenu();
           if (sheet) return closeSheet();
@@ -5891,8 +6198,7 @@
       return;
     }
     adminModeStrip();
-    halloween(state.cfg.theme === 'halloween');
-    autumn(state.cfg.theme === 'autumn');
+    applyLite();
     setInterval(()=>{if(!document.hidden&&!state.locked&&state.streak?.nextAt&&Date.now()>=new Date(state.streak.nextAt))streakCheckin();},60000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!state.locked)streakCheckin();});
     setInterval(pollPresence, 5000);
@@ -5905,79 +6211,301 @@
     setupDesktop();
     addEventListener('hashchange', route);
     route();
-    // Keep the admin document ready so opening it does not navigate away or reload its catalogue.
-    if(prefs.showAdmin)setTimeout(prepareAdmin,1500);
     if (welcome.returningShare) await showReturningShare();
     else if (welcome.show) await showModdedWelcome();
+    await startModdedTour();
     streakCheckin();
   }
 
   function startModdedTour() {
-    const key = 'bg_tour_mutations_v1';
-    try { if (localStorage.getItem(key)) return; } catch {}
-    const steps = [
-      ['#setBtn', 'Настройки', 'Здесь можно настроить звук, режим стримера и видимость админок.'],
-      ['#setBtn', 'Кастомный контент', 'Включи «Кастомный контент» в настройках, чтобы появились Мины, Headless Horseman и раздел «Именные кейсы».'],
-      ['#namedCreate, a[href="#/"], .logo', 'Именные кейсы', 'Открой главную. В разделе «Именные кейсы» можно покрутить RODOMITS или создать кейс со своей обложкой и дропами на неделю за 15 ⭐.'],
-      ['[href="#/upgrade"]', 'Мутации', 'В магазине и целях апгрейдера у вариантов с мутациями свои карточки. Быстрый подбор учитывает их автоматически.'],
-      ['[href="#/mines"]', 'Мины', 'Выбери брейнрота для ставки и количество мин. Открывай алмазы и забирай награду до попадания на мину.'],
-      ['[href="#/admin"], .admin-shortcut', 'Админка', 'Здесь можно пополнить свой игровой баланс, выдать себе предмет или настроить следующий дроп. Также можно настроить каталог, лайв-дропы, розыгрыши, рефералов, серию заходов и Grader Pass.'],
-      ['[href="#/owner"]', 'Овнерская админка', 'Здесь видны игроки онлайн, список аккаунтов и управление скримером.', true],
-      ['#streakPill, [href="#/pass"]', 'Награды', 'Огонёк в шапке открывает серию заходов. В Grader Pass можно выполнять задания, получать XP за игры и забирать награды за уровни.'],
-    ].filter(step => !step[3] || state.me?.isOwner);
+    const key = 'bg_guide_v3:' + state.me.id;
+    try { if (localStorage.getItem(key) === '1') return Promise.resolve(); } catch {}
+    ownerDialog?.close();
+    if (adminHost?.open) adminHost.close();
+    state.guideActive = true;
+    if (!prefs.showAdmin) document.documentElement.classList.remove('admin-concealed');
     const tour = h(`<div class="modded-tour">
-      <div class="tour-spot"></div>
-      <section class="tour-card" role="dialog" aria-label="Туториал">
-        <small></small><h2></h2><p></p>
-        <div class="btn-row"><button class="btn ghost" data-skip>Пропустить</button><button class="btn" data-next>Далее</button></div>
+      <div class="tour-shade"></div><div class="tour-spot"></div>
+      <section class="tour-card" role="dialog" aria-label="Обучение">
+        <div class="tour-message">
+          <img alt="" width="82" height="82">
+          <div class="tour-copy">
+            <div class="tour-meta"><b>Griffin</b><span data-counter></span></div>
+            <p aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="gp-bar tour-track" role="progressbar" aria-label="Прогресс обучения" aria-valuemin="0" aria-valuemax="9"><i></i></div>
+        <div class="tour-actions"><button class="btn ghost" data-skip>Пропустить</button><button class="btn" data-next>Начать</button></div>
       </section>
     </div>`);
-    const spot = $('.tour-spot', tour);
     const card = $('.tour-card', tour);
+    const spot = $('.tour-spot', tour);
+    const shade = $('.tour-shade', tour);
     const next = $('[data-next]', tour);
-    let index = 0;
-    let frame;
-    function position() {
-      const target = [...document.querySelectorAll(steps[index][0])]
-        .find(el => el.getClientRects().length && el.getBoundingClientRect().bottom > 0 &&
-          el.getBoundingClientRect().top < innerHeight);
-      const rect = (target || $('#menuBtn') || $('.topbar')).getBoundingClientRect();
-      const left = Math.max(4, rect.left - 5);
-      const top = Math.max(4, rect.top - 5);
-      const right = Math.min(innerWidth - 4, rect.right + 5);
-      const bottom = Math.min(innerHeight - 4, rect.bottom + 5);
-      Object.assign(spot.style, { left: left + 'px', top: top + 'px',
-        width: Math.max(0, right - left) + 'px', height: Math.max(0, bottom - top) + 'px' });
-      const below = bottom + 12;
-      card.style.top = (below + card.offsetHeight <= innerHeight - 8
-        ? below : Math.max(8, top - card.offsetHeight - 12)) + 'px';
+    const skip = $('[data-skip]', tour);
+    const progress = $('.tour-track', tour);
+    const counter = $('[data-counter]', tour);
+    const copy = $('p', tour);
+    const griffin = $('img', tour);
+    const controls = new AbortController();
+    const mobile = matchMedia('(max-width: 899px)');
+    const portraits = {welcome:'/img/sticker-bg.webp', think:'/img/giveaway-griffin.webp',
+      luck:'/img/pass-griffin.webp', celebrate:'/img/sticker-luck.webp'};
+    let step = 1, skips = 0, frame = 0, selectedCase, hasSetBalance = false;
+    let highlighted, allowed, nextAction, boundFrame, innerControls, innerObserver, innerSizes;
+    let needsGeometry = true;
+    let resolveDone;
+    const completion = new Promise(resolve => { resolveDone = resolve; });
+
+    const visible = element => Boolean(element?.getClientRects().length);
+    function navigation(selector) {
+      const desktop = $('#topnav ' + selector);
+      if (!mobile.matches && visible(desktop)) return desktop;
+      return menu ? $(selector, menu.el) : $('#menuBtn');
     }
-    function draw() {
-      closeMenu();
-      const selector = steps[index][0];
-      if (selector.includes('[href=') && ![...document.querySelectorAll(selector)].some(el => el.getClientRects().length)
-          && $('#menuBtn')?.getClientRects().length) openMenu();
-      $('small', card).textContent = `${index + 1} / ${steps.length}`;
-      $('h2', card).textContent = steps[index][1];
-      $('p', card).textContent = steps[index][2];
-      next.textContent = index === steps.length - 1 ? 'Готово' : 'Далее';
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(position);
+    function hint() {
+      const admin = adminHost?.open && adminHost.querySelector('iframe');
+      const adminDoc = admin?.contentDocument;
+      if (step === 1) return {
+        text:'Добро пожаловать на Brainrot Grader Modded! Тут есть бесплатный балик, админка и веселье без пополнений.',
+        emotion:'welcome', button:'Начать', action:() => {
+          if (state.currentHash !== '#/') location.hash = '#/';
+          advance(2);
+        },
+      };
+      if (step === 2) return {
+        text:'Сейчас покажу, как открыть админку.',
+        instruction:admin ? 'Загружаю админку…' : mobile.matches && !menu ? 'Нажми на меню, а затем на «Админка».' : 'Нажми «Админка».',
+        target:admin ? null : navigation('a[href="#/admin"]'),
+        emotion:'think',
+      };
+      if (step === 3) return {
+        text:hasSetBalance ? 'Нажимай „Сохранить баланс“.' : 'Теперь выдай себе 10 000 балика и запомни, как это делать.',
+        target:adminDoc?.getElementById(hasSetBalance ? 'balanceSave' : 'balancePreset'), emotion:'think',
+      };
+      if (step === 4) {
+        if (admin) return {text:'Теперь ты можешь открыть свой первый кейс.',
+          instruction:'Ты выдал себе 10 000 балика. Закрой админку.', target:$('#adminBack'), emotion:'celebrate'};
+        if (state.currentHash === selectedCase) {
+          if (state.busy) return {text:'Кейс открывается…', target:$('#strips .roulette'), locked:true, emotion:'luck'};
+          return {text:'Нажимай кнопку открытия кейса.', target:$('#open'), emotion:'luck'};
+        }
+        const usable = state.cases?.filter(cs => !cs.freeKind && !cs.limit && cs.itemsCount && cs.price > 0 && cs.price <= 10000);
+        if (!selectedCase && usable?.length) {
+          const first = usable.reduce((best, cs) => cs.price < best.price ? cs : best);
+          selectedCase = '#/case/' + first.id;
+        }
+        return {text:'Открой-ка этот кейс для теста.', target:selectedCase ? $(`.case-card[href="${selectedCase}"]`) : null,
+          button:state.currentHash !== '#/' ? 'К кейсам' : null, action:() => { location.hash = '#/'; schedule(); }, emotion:'luck'};
+      }
+      if (step === 5) {
+        const settings = $('#setBtn');
+        return {text:'Красава, марат. Теперь покажу, как включить кастомные режимы. Нажимай настройки.',
+          instruction:sheet ? 'Сначала закрой результат.' : visible(settings) ? '' : 'Открой меню и выбери «Настройки».',
+          target:sheet ? $('.sheet-head .x',sheet.sh) : visible(settings) ? settings : menu ? $('[data-id="settings"]',menu.el) : $('#menuBtn'),
+          emotion:'celebrate'};
+      }
+      if (step === 6) return {
+        text:'Теперь включай кастомный контент и пойдём глянем, что появилось.',
+        instruction:prefs.customContent ? 'У тебя он уже включён.' : '',
+        target:sheet ? $('[data-k="customContent"]',sheet.sh) : null,
+        locked:prefs.customContent, button:prefs.customContent ? 'Дальше' : null,
+        action:() => { closeSheet(); advance(7); }, emotion:'think',
+      };
+      if (step === 7) {
+        const board = $('#minesBoard');
+        return {text:'Вот тут теперь есть мины, которых ещё нет в оригинале.',
+          instruction:board ? '' : state.currentHash === '#/mines' ? 'Загружаю поле…' : 'Открой «Мины» в навигации.',
+          target:board || (state.currentHash === '#/mines' ? null : navigation('a[href="#/mines"]')), locked:Boolean(board),
+          button:board ? 'К именным кейсам' : null,
+          action:() => { location.hash = '#/'; advance(8); }, emotion:'luck'};
+      }
+      if (step === 8) {
+        const heading = $('[data-guide-named]');
+        return {text:'А вот именные кейсы. Кстати, ты можешь купить себе такой же за 15⭐, его увидят все.',
+          target:heading, locked:true, button:heading ? 'Дальше' : null, action:() => advance(9), emotion:'think'};
+      }
+      return {text:'Всё, теперь ты готов веселиться! В админке также есть ещё пару интересных штук, посмотри их тоже как-нибудь :)',
+        button:'Готово', action:finish, emotion:'celebrate'};
+    }
+    function advance(value) {
+      step = value;
+      schedule();
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    function guard(event) {
+      const fromCard = event.composedPath().includes(card);
+      const fromTarget = allowed && event.composedPath().includes(allowed);
+      if (event.type === 'keydown' && event.key === 'Tab') {
+        const stops = [allowed, skip, next].filter(node => node && !node.hidden && !node.disabled);
+        if (stops.length) {
+          const current = stops.indexOf(event.target);
+          const offset = event.shiftKey ? -1 : 1;
+          const index = current < 0 ? (event.shiftKey ? stops.length - 1 : 0) : (current + offset + stops.length) % stops.length;
+          stops[index].focus();
+        }
+      } else if (event.type === 'keydown' ? event.key !== 'Escape' && (fromCard || fromTarget) : fromCard || fromTarget) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    function bindDocument(doc, signal) {
+      for (const type of ['click','pointerdown','keydown','wheel','touchstart']) {
+        doc.addEventListener(type, guard, {capture:true, passive:false, signal});
+      }
+      doc.addEventListener('scroll', schedule, {capture:true, passive:true, signal});
+      doc.addEventListener('transitionend', schedule, {capture:true, signal});
+      doc.addEventListener('input', schedule, {capture:true, signal});
+      doc.addEventListener('change', schedule, {capture:true, signal});
+    }
+    function attachFrame(node) {
+      if (boundFrame === node) return;
+      boundFrame = node;
+      innerControls?.abort();
+      innerObserver?.disconnect();
+      innerSizes?.disconnect();
+      if (!node) return;
+      function watch() {
+        if (boundFrame !== node) return;
+        const doc = node.contentDocument;
+        if (!doc?.body) return;
+        innerControls?.abort();
+        innerObserver?.disconnect();
+        innerSizes?.disconnect();
+        innerControls = new AbortController();
+        bindDocument(doc, innerControls.signal);
+        innerObserver = new MutationObserver(schedule);
+        innerObserver.observe(doc.body, {subtree:true, childList:true, attributes:true, attributeFilter:['class','hidden','disabled']});
+        innerSizes = new ResizeObserver(schedule);
+        innerSizes.observe(doc.body);
+        schedule();
+      }
+      node.addEventListener('load', watch, {signal:controls.signal});
+      watch();
+    }
+    function targetRect(target) {
+      const rect = target.getBoundingClientRect();
+      if (target.ownerDocument === document) return rect;
+      const embed = boundFrame.getBoundingClientRect();
+      return {left:embed.left + rect.left, top:embed.top + rect.top,
+        right:embed.left + rect.right, bottom:embed.top + rect.bottom};
+    }
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    function place(target) {
+      const width = tour.clientWidth, height = tour.clientHeight;
+      const w = card.offsetWidth, h = card.offsetHeight, gap = 12;
+      let x = (width - w) / 2, y = (height - h) / 2;
+      let r = target && targetRect(target);
+      if (r && needsGeometry) {
+        const safeTop = $('.topbar').getBoundingClientRect().bottom;
+        if (r.bottom > height - 5 || r.top < 0 ||
+            (target.closest('#view') && r.top < safeTop) || target.closest('#topnav') &&
+            (r.left < $('#topnav').getBoundingClientRect().left || r.right > $('#topnav').getBoundingClientRect().right)) {
+          target.scrollIntoView({block:'center',inline:'nearest'});
+          r = targetRect(target);
+        }
+        needsGeometry = false;
+      }
+      const inView = r && r.left < width && r.right > 0 && r.top < height && r.bottom > 0;
+      if (inView) {
+        const [l,t,rt,b] = [Math.max(0,r.left-5), Math.max(0,r.top-5), Math.min(width,r.right+5), Math.min(height,r.bottom+5)].map(Math.round);
+        for (const [name,value] of [['l',l], ['t',t], ['r',rt], ['b',b]]) shade.style.setProperty('--tour-' + name, value + 'px');
+        spot.style.transform = `translate3d(${l}px,${t}px,0)`;
+        spot.style.width = rt-l + 'px';
+        spot.style.height = b-t + 'px';
+        x = (l+rt-w)/2;
+        y = b + gap;
+        if (y + h > height-gap && t-h-gap >= gap) y = t-h-gap;
+        else if (y + h > height-gap && rt+w+2*gap <= width) {
+          x = rt+gap;
+          y = (t+b-h)/2;
+        } else if (y + h > height-gap && l-w-2*gap >= 0) {
+          x = l-w-gap;
+          y = (t+b-h)/2;
+        }
+      }
+      const position = `translate3d(${Math.round(clamp(x,gap,width-w-gap))}px,${Math.round(clamp(y,gap,height-h-gap))}px,0)`;
+      if (card.style.transform !== position) card.style.transform = position;
+      tour.classList.toggle('tour-anchored', Boolean(inView));
+      tour.classList.add('tour-ready');
+    }
+    function update() {
+      frame = 0;
+      attachFrame(adminHost?.querySelector('iframe'));
+      const options = hint();
+      const target = visible(options.target) ? options.target : null;
+      if (target !== highlighted) {
+        highlighted = target;
+        needsGeometry = true;
+      }
+      allowed = options.locked ? null : target;
+      const text = [options.text, options.instruction].filter(Boolean).join(' ');
+      if (copy.textContent !== text) copy.textContent = text;
+      if (counter.textContent !== `Шаг ${step} из 9`) counter.textContent = `Шаг ${step} из 9`;
+      if (progress.getAttribute('aria-valuenow') !== String(step)) {
+        progress.setAttribute('aria-valuenow', step);
+        $('i', progress).style.width = (step / 9 * 100) + '%';
+      }
+      if (griffin.getAttribute('src') !== portraits[options.emotion]) griffin.src = portraits[options.emotion];
+      next.hidden = !options.button;
+      if (options.button) next.textContent = options.button;
+      nextAction = options.action;
+      place(target);
     }
     function finish() {
-      try { localStorage.setItem(key, '1'); } catch {}
+      try { localStorage.setItem(key,'1'); } catch {}
+      state.guideActive = false;
+      if (adminHost?.open && !adminHost.matches(':modal')) {
+        adminHost.close();
+        adminHost.showModal();
+      }
+      controls.abort();
+      innerControls?.abort();
+      innerObserver?.disconnect();
+      innerSizes?.disconnect();
+      observer.disconnect();
+      sizes.disconnect();
       cancelAnimationFrame(frame);
-      removeEventListener('resize', position);
-      removeEventListener('scroll', position, true);
       tour.remove();
-      closeMenu();
+      applyAdminVisibility();
+      resolveDone();
     }
-    $('[data-skip]', tour).onclick = finish;
-    next.onclick = () => index + 1 >= steps.length ? finish() : (++index, draw());
+    skip.onclick = () => {
+      if (++skips === 3) finish();
+      else skip.textContent = `Пропустить · ${skips}/3`;
+    };
+    next.onclick = () => nextAction?.();
+    const signal = controls.signal;
     document.body.append(tour);
-    addEventListener('resize', position);
-    addEventListener('scroll', position, true);
-    draw();
+    bindDocument(document, signal);
+    const observer = new MutationObserver(records => {
+      if (records.some(record => !tour.contains(record.target))) schedule();
+    });
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','class','disabled']});
+    const sizes = new ResizeObserver(schedule);
+    sizes.observe(tour);
+    sizes.observe(card);
+    window.addEventListener('hashchange', schedule, {signal});
+    window.addEventListener('resize', () => { needsGeometry = true; schedule(); }, {signal});
+    window.addEventListener('bg-guide-case-open', event => {
+      if (step === 4 && selectedCase === '#/case/' + event.detail) advance(5);
+    }, {signal});
+    window.addEventListener('bg-guide-balance', event => {
+      if (step === 3 && event.detail === 10000) advance(4);
+    }, {signal});
+    window.addEventListener('bg-guide-settings', () => { if (step === 5) advance(6); }, {signal});
+    window.addEventListener('bg-guide-custom', () => { if (step === 6 && prefs.customContent) advance(7); }, {signal});
+    document.addEventListener('click', event => {
+      if (step === 2 && event.composedPath().includes(allowed) && allowed?.getAttribute('href') === '#/admin') {
+        advance(3);
+      }
+    }, {capture:true, signal});
+    // The balance preset belongs to the same-origin admin frame.
+    document.addEventListener('bg-guide-preset', () => { hasSetBalance = true; schedule(); }, {signal});
+    update();
+    next.focus();
+    return completion;
   }
 
   async function shareModded(finish) {
@@ -6023,7 +6551,7 @@
 
   function showModdedWelcome(){
     return new Promise(resolve=>{
-      const dialog=h(`<dialog class="modded-welcome" aria-labelledby="moddedWelcomeTitle"><div class="mw-content"><h2 id="moddedWelcomeTitle">Привет, спасибо что зашёл в мой Моддед!</h2><p>Я старался чтобы сделать этот проект, поддержи меня подписавшись на <a href="https://t.me/brainrotmoddedgrader" id="mwChannel">@brainrotmoddedgrader</a>🙏</p><button class="btn" id="mwConfirm" disabled>Ясно, спасибо (10)</button></div></dialog>`);
+      const dialog=h(`<dialog class="modded-welcome" aria-labelledby="moddedWelcomeTitle"><div class="mw-content"><h2 id="moddedWelcomeTitle">Привет, спасибо что зашёл в мой Моддед!</h2><p>Я старался чтобы сделать этот проект, поддержи меня подписавшись на <a href="${esc(state.cfg.channelUrl)}" id="mwChannel">${esc(state.cfg.channelUsername)}</a>🙏</p><button class="btn" id="mwConfirm" disabled>Ясно, спасибо (10)</button></div></dialog>`);
       const button=$('#mwConfirm',dialog),previousLocked=state.locked;
       api('/api/welcome/subscription-share').then(({ percent }) => {
         if (!dialog.open || typeof percent !== 'number') return;
@@ -6091,7 +6619,7 @@
       };
       $('#mwChannel',dialog).onclick=event=>{
         event.preventDefault();
-        const url='https://t.me/brainrotmoddedgrader';
+        const url=state.cfg.channelUrl;
         if(TG?.initData&&TG?.openTelegramLink){TG.openTelegramLink(url);TG.close();}
         else window.open(url,'_blank','noopener,noreferrer');
       };

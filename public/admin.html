@@ -1,82 +1,113 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Моддед · Управление</title>
-<script defer src="/telegram-web-app.js?v=__BG_BUILD__"></script><script defer src="/sandbox.js?v=__BG_BUILD__" data-admin-bootstrap></script><script defer src="/ui-audio.js?v=__BG_BUILD__"></script><script defer src="/admin.js?v=__BG_BUILD__"></script>
-<link rel="stylesheet" href="/styles.css?v=__BG_BUILD__"><link rel="stylesheet" href="/admin.css?v=__BG_BUILD__"><script defer src="/admin-pass.js?v=__BG_BUILD__"></script><script defer src="/admin-visual.js?v=__BG_BUILD__"></script></head><body><a href="/">← К приложению</a><h1>Моддед · Управление</h1><p>Правки каталога и кейсов видны только тебе. Баланс и предметы можно выдавать только себе.</p><div id="message" role="status"></div>
-<div class="grid"><section><h2>Баланс</h2><form id="balanceForm"><label>Баланс, BG</label><input id="balance" type="number" min="0" max="1000000000" step=".01" value="10000" required><button>Сохранить баланс</button></form></section>
-<section><h2>Выдать предмет</h2><form id="grantForm"><label>Предмет</label><select id="item"></select><label>Количество</label><input id="qty" type="number" min="1" max="100" value="1" required><button>Выдать</button></form></section></div>
-<section><h2>Новый предмет</h2><p class="hint">Только для текущей сессии. После создания один экземпляр появится в твоём инвентаре, а предмет — в магазине, целях и Rig. В лайв-дропы он не попадает. Перезагрузка страницы сохраняет его; закрытие вкладки или перезапуск сервера завершает сессию.</p>
-<form id="customForm"><label>Картинка (PNG, JPEG, WebP, до 1 МБ)</label><input id="customImage" type="file" accept="image/png,image/jpeg,image/webp" required><img id="customPreview" alt="Предпросмотр картинки" hidden style="width:140px;height:140px;object-fit:contain;margin-top:12px">
-<label>Название</label><input id="customName" maxlength="80" required><label>Цена BG</label><input id="customPrice" type="number" min="0.01" max="1000000000" step=".01" value="100" required>
-<label>Редкость</label><select id="customRarity"><option value="common">Common</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legendary">Legendary</option><option value="og">OG</option></select><button>Создать брейнрота</button></form></section>
-<section><h2>Следующий дроп (Rig)</h2><p class="hint">Каждое нажатие добавляет одно применение, только к твоим играм выбранного типа. Повторное добавление того же результата увеличивает число повторов; другой результат заменяет настройку. В открытии ×3/×5 заменяется первый дроп. Можно выбрать любой предмет из своего каталога. В минах Rig меняет следующий неоткрытый квадрат на алмаз или бомбу. Обычная стоимость игры сохраняется. При ошибке игры настройка остаётся.</p>
-<form id="rigForm"><label>Игра</label><select id="rigGame"><option value="case">Кейсы</option><option value="upgrade">Апгрейдер</option><option value="mystery">Мистери</option><option value="dice">Колор Дайс</option><option value="mines">Мины</option></select>
-<label>Результат</label><select id="rigMode"><option value="item">Выбранный предмет</option><option value="win">Победа с обычным призом</option><option value="lose">Проигрыш</option><option value="bonus">Радужный бонус ×10</option><option value="safe">Мины: следующий клик — алмаз</option><option value="bomb">Мины: следующий клик — бомба</option></select>
-<div id="rigItemField"><label>Предмет</label><select id="rigItem"></select></div>
-<div id="rigHitsField" hidden><label>Совпадений в дайсе</label><select id="rigHits"><option value="1">1 из 4 — ×2</option><option value="4">4 из 4 — ×3</option></select><p class="hint">При выбранном предмете он заменяет добавляемые копии выигрыша. Исходная ставка остаётся в инвентаре, как при обычной победе.</p></div>
-<button>Добавить Rig</button></form><button id="rigCancel">Отменить для выбранной игры</button><p id="rigStatus" role="status"></p></section>
-<section><h2>Допуск к розыгрышу</h2><form id="giveawayForm"><label>Учтено BG</label><input id="giveawayAmount" type="number" min="0" step=".01" value="0" required><p class="hint">Задаёт прогресс вручную, отдельно от баланса. При 500 BG игрок может нажать «Участвовать». Средства не списываются.</p><button>Сохранить прогресс</button></form></section>
-<section><h2>Каталог</h2><p class="hint">items — предметы; cases — кейсы. price — цена BG; image — путь /img/... с оригинального сайта; rarity — common, rare, epic, legendary или og. Внутри кейса itemId ссылается на ID предмета, weight задаёт относительный вес выпадения (шанс = вес / сумма весов). freeKind: "daily" — раз в сутки, null — платный кейс.</p><p class="hint">Изменения кейсов и предметов сохраняются только у тебя. Существующие предметы в инвентарях сохраняют цену на момент получения.</p><label>Импорт JSON</label><input id="importFile" type="file" accept=".json,application/json"><form id="catalogForm"><textarea id="catalog" aria-label="Каталог JSON" spellcheck="false"></textarea><button>Сохранить каталог</button></form><button id="resetCatalog">Сбросить каталог</button></section>
-<section><h2>Новый промокод</h2><form id="promoForm"><label>Код (латиница, цифры, _)</label><input id="code" minlength="3" maxlength="20" required><label for="promoCase">Награда</label><select id="promoCase"><option value="">BG</option></select><label for="reward">Количество BG</label><input id="reward" type="number" min="1" value="500" required><label>Число активаций</label><input id="uses" type="number" min="1" max="10000" value="100" required><button>Создать</button></form><details id="promoList"><summary>Все промокоды</summary><p id="promos"></p></details></section>
-<section>
-  <h2>Кнопка апгрейда</h2>
-  <p class="hint">Правая половина кнопки «Апгрейд» гарантирует выигрыш выбранного брейнрота. Левая половина гарантирует проигрыш.</p>
-  <form id="upgradeButtonModeForm">
-    <label for="upgradeButtonMode">Режим</label>
-    <select id="upgradeButtonMode"><option value="off">Выключен</option><option value="on">Включён</option></select>
-    <button>Сохранить</button>
-  </form>
-</section>
-<section>
-  <h2>Кнопка кейса</h2>
-  <p class="hint">Правая половина кнопки открытия выдаёт самый дорогой предмет из кейса, левая — самый дешёвый. При ×3 или ×5 правило действует на каждый дроп.</p>
-  <form id="caseButtonModeForm">
-    <label for="caseButtonMode">Режим</label>
-    <select id="caseButtonMode"><option value="off">Выключен</option><option value="on">Включён</option></select>
-    <button>Сохранить</button>
-  </form>
-</section>
-<section>
-  <h2>Рефералы</h2>
-  <p class="hint">Код, ссылка и показатели отображаются на твоей странице рефералов. Все значения задаются вручную.</p>
-  <form id="referralForm">
-    <label>Код <input name="code" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required></label>
-    <label>Ссылка <input name="link" type="url" maxlength="500" placeholder="https://t.me/..."></label>
-    <label>Число друзей <input name="count" type="number" min="0" max="1000000" required></label>
-    <label>Новых друзей за сутки <input name="friendsDay" type="number" min="0" max="1000000" required></label>
-    <label>Заходило за сутки <input name="activeDay" type="number" min="0" max="1000000" required></label>
-    <label>Заработано BG <input name="earned" type="number" min="0" step=".01" required></label>
-    <label>Реферальный баланс BG <input name="refBalance" type="number" step=".01" required></label>
-    <label>Предварительный доход BG <input name="preliminary" type="number" step=".01" required></label>
-    <label>Процент дохода <input name="percent" type="number" min="0" max="100" step=".01" required></label>
-    <label>Бонус другу, % <input name="bonusPercent" type="number" min="0" max="100" step=".01" required></label>
-    <label>Друзей с пополнением <input name="payers" type="number" min="0" max="1000000" required></label>
-    <label>Пополнено друзьями, BG <input name="deposits" type="number" min="0" step=".01" required></label>
-    <label>Пополнено за сутки, BG <input name="dailyDeposits" type="number" min="0" step=".01" required></label>
-    <label>Проиграно за сутки, BG <input name="dailyLosses" type="number" min="0" step=".01" required></label>
-    <label>Кабинет партнёра <select name="isPartner"><option value="off">Выключен</option><option value="on">Включён</option></select></label>
-    <button>Сохранить</button>
-  </form>
-</section>
-<section>
-  <h2>Участники розыгрыша</h2>
-  <p class="hint">Реальный режим берёт число участников из оригинального Brainrot Grader. В своём режиме можно задать отображаемое число для себя.</p>
-  <form id="giveawayCountForm">
-    <label>Розыгрыш <select id="giveawayCountId" required></select></label>
-    <label>Режим <select id="giveawayCountMode"><option value="real">Из импорта</option><option value="custom">Свой</option></select></label>
-    <label id="giveawayCountField" hidden>Участников <input id="giveawayCount" type="number" min="0" max="1000000" value="0"></label>
-    <button>Сохранить счётчик</button>
-  </form>
-</section>
-<section>
-  <h2>Пополнения</h2>
-  <p class="hint">Звёзды всегда доступны в режиме предпросмотра. Для брейнротов можно использовать статус из импорта или задать свой.</p>
-  <form id="depositModeForm">
-    <label for="depositMode">Пополнение брейнротами</label>
-    <select id="depositMode">
-      <option value="original">Из импорта</option>
-      <option value="on">Включено</option>
-      <option value="off">Выключено</option>
-    </select>
-    <button>Сохранить</button>
-  </form>
-</section>
-</body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Админка · Brainrot Grader</title>
+  <link rel="stylesheet" href="/styles.css?v=__BG_BUILD__">
+  <link rel="stylesheet" href="/admin.css?v=__BG_BUILD__">
+  <script defer src="/telegram-web-app.js?v=__BG_BUILD__"></script>
+  <script defer src="/sandbox.js?v=__BG_BUILD__" data-admin-bootstrap></script>
+  <script defer src="/ui-audio.js?v=__BG_BUILD__"></script>
+  <script defer src="/admin.js?v=__BG_BUILD__"></script>
+  <script defer src="/admin-visual.js?v=__BG_BUILD__"></script>
+</head>
+<body>
+  <a href="/">← К кейсам</a>
+  <h1>Админка</h1>
+  <div id="message" role="status"></div>
+  <nav class="admin-tabs" aria-label="Разделы админки">
+    <button type="button" data-panel="quick">Баланс и выдача</button>
+    <button type="button" data-panel="rig">Подкрутка</button>
+    <button type="button" data-panel="catalog">Каталог</button>
+    <button type="button" data-panel="cases">Редактор кейсов</button>
+  </nav>
+  <main class="admin-panels">
+    <div class="admin-panel" id="panel-quick">
+      <section>
+        <h2>Мой баланс</h2>
+        <p id="balanceNow">— BG</p>
+        <form id="balanceForm">
+          <label for="balance">Новый баланс, BG</label>
+          <input id="balance" disabled type="number" min="0" max="1000000000" step=".01" required>
+          <div class="quick-buttons"><button id="balancePreset" disabled type="button" class="secondary">Поставить 10 000 BG</button></div>
+          <button id="balanceSave" disabled>Сохранить баланс</button>
+        </form>
+      </section>
+      <section>
+        <h2>Выдать себе предмет</h2>
+        <form id="grantForm">
+          <label for="item">Предмет</label><select id="item"></select>
+          <label for="qty">Количество</label><input id="qty" type="number" min="1" max="100" value="1" required>
+          <button>Выдать предмет</button>
+        </form>
+      </section>
+    </div>
+    <div class="admin-panel" id="panel-rig" hidden>
+      <section>
+        <h2>Следующий результат</h2>
+        <form id="rigForm">
+          <label for="rigGame">Игра</label>
+          <select id="rigGame"><option value="case">Кейсы</option><option value="upgrade">Апгрейдер</option><option value="mystery">Мистери</option><option value="dice">Колор Дайс</option><option value="mines">Мины</option></select>
+          <label for="rigMode">Результат</label>
+          <select id="rigMode"><option value="item">Выбранный предмет</option><option value="win">Победа</option><option value="lose">Проигрыш</option><option value="bonus">Радужный бонус ×10</option><option value="safe">Алмаз</option><option value="bomb">Бомба</option></select>
+          <div id="rigItemField"><label for="rigItem">Предмет</label><select id="rigItem"></select></div>
+          <div id="rigHitsField" hidden><label for="rigHits">Совпадений</label><select id="rigHits"><option value="1">1 из 4 · ×2</option><option value="4">4 из 4 · ×3</option></select></div>
+          <label for="rigCount">Сколько раз</label><input id="rigCount" type="number" min="1" max="1000" value="1" required>
+          <div id="rigPresets" class="quick-buttons" aria-label="Количество применений">
+            <button type="button" class="secondary" data-count="1">×1</button>
+            <button type="button" class="secondary" data-count="3">×3</button>
+            <button type="button" class="secondary" data-count="5">×5</button>
+          </div>
+          <button>Добавить результат</button>
+        </form>
+      </section>
+      <section>
+        <h2>Очередь</h2>
+        <p class="hint">Повтор одного результата увеличивает число применений. Новый результат заменяет очередь выбранной игры.</p>
+        <div id="rigStatus" class="rig-queue" role="status">Загрузка…</div>
+        <details class="advanced-json">
+          <summary>Управление кнопками</summary>
+          <p class="hint">Правая сторона запускает победу или лучший дроп, левая — проигрыш или самый дешёвый дроп.</p>
+          <label class="admin-toggle"><input type="checkbox" id="upgradeButtonMode"> Подкрутка кнопкой апгрейда</label>
+          <label class="admin-toggle"><input type="checkbox" id="caseButtonMode"> Подкрутка кнопкой кейса</label>
+        </details>
+      </section>
+    </div>
+    <div class="admin-panel" id="panel-catalog" hidden>
+      <section>
+        <h2>Каталог предметов</h2>
+        <p class="hint">Нажми на карточку, чтобы поменять предмет у себя.</p>
+        <input id="itemCatalogSearch" type="search" placeholder="Поиск предмета" aria-label="Поиск предмета">
+        <div class="item-gallery catalog-gallery" id="itemCatalogGallery"></div>
+        <details class="advanced-json">
+          <summary>Создать свой предмет</summary>
+          <p class="hint">Предмет доступен в этой сессии. Он появится у тебя в инвентаре.</p>
+          <form id="customForm">
+            <label for="customImage">Картинка до 1 МБ</label><input id="customImage" type="file" accept="image/png,image/jpeg,image/webp" required>
+            <img id="customPreview" alt="Предпросмотр" hidden>
+            <label for="customName">Название</label><input id="customName" maxlength="80" required>
+            <label for="customPrice">Цена, BG</label><input id="customPrice" type="number" min=".01" max="1000000000" step=".01" required>
+            <label for="customRarity">Редкость</label><select id="customRarity"><option value="common">Common</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legendary">Legendary</option><option value="og">OG</option></select>
+            <button>Создать предмет</button>
+          </form>
+        </details>
+      </section>
+    </div>
+    <div class="admin-panel" id="panel-cases" hidden>
+      <section>
+        <h2>Редактор кейсов</h2>
+        <p class="hint">Открой кейс, чтобы изменить цену, состав и шансы. Правки видны только тебе.</p>
+        <input id="caseCatalogSearch" type="search" placeholder="Поиск кейса" aria-label="Поиск кейса">
+        <div class="item-gallery catalog-gallery" id="caseCatalogGallery"></div>
+        <details class="advanced-json">
+          <summary>Импорт и сброс каталога</summary>
+          <label for="importFile">JSON каталога</label><input id="importFile" type="file" accept=".json,application/json">
+          <form id="catalogForm"><label for="catalog">Каталог JSON</label><textarea id="catalog" spellcheck="false"></textarea><button>Сохранить каталог</button></form>
+          <button id="resetCatalog" type="button" class="secondary">Сбросить личные правки</button>
+        </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

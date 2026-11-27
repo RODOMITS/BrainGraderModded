@@ -27,7 +27,7 @@ STREAK_SOURCE=(ROOT/'source_streak.json').read_bytes()
 DEFAULT_STREAK=json.loads(STREAK_SOURCE)['track']
 STREAK_VERSION=hashlib.sha256(STREAK_SOURCE).hexdigest()[:12]
 FRONTEND_BUILD = hashlib.sha256(b''.join(
-    (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','sandbox.js','admin.html','admin.js','admin-pass.js','admin.css','admin-visual.js','ui-audio.js','telegram-web-app.js')
+    (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','ui-audio.js','telegram-web-app.js')
     if (ROOT/'public'/name).is_file()
 )).hexdigest()[:12]
 app = Flask(__name__, static_folder=None)
@@ -49,6 +49,10 @@ UPGRADE_MAX_CHANCE = 75
 UPGRADE_CHANCE_FACTOR = 90
 DICE_PAYOUTS = (0, 2, 0, 0, 3)
 DICE_BONUS_MULTIPLIER = 10
+STARTER_CASE_ID = 609_000_001
+LIMITED_CASE_ID = 609_000_002
+LIMITED_CASE_CAP = 100
+MOSCOW = timezone(timedelta(hours=3))
 
 
 def apply_case_rarity_weights(catalog):
@@ -254,6 +258,15 @@ def init_db():
           user_id TEXT NOT NULL REFERENCES users(id), amount REAL NOT NULL,
           PRIMARY KEY(giveaway_id,user_id));
         ''')
+        c.executescript("""
+            CREATE TABLE IF NOT EXISTS case_limits(case_id INTEGER PRIMARY KEY, opened INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS starter_case_claims(user_id TEXT PRIMARY KEY REFERENCES users(id));
+            CREATE TABLE IF NOT EXISTS public_identity(user_id TEXT PRIMARY KEY REFERENCES users(id),
+              username TEXT NOT NULL, photo TEXT);
+            CREATE INDEX IF NOT EXISTS inventory_public ON inventory(user_id, status, test);
+        """)
+        if 'slot' not in {row['name'] for row in c.execute('PRAGMA table_info(fake_withdrawals)')}:
+            c.execute('ALTER TABLE fake_withdrawals ADD COLUMN slot REAL')
         c.executescript(grader_pass.SCHEMA)
         c.executescript(named_cases.SCHEMA)
         c.execute('BEGIN IMMEDIATE')
@@ -426,6 +439,11 @@ def identify():
             partner_code = start[4:].upper()
     c = db()
     c.execute('INSERT OR IGNORE INTO users(id,name) VALUES (?,?)', (g.uid,name))
+    if g.uid.startswith('tg:') and request.path == '/api/me':
+        c.execute("""INSERT INTO public_identity VALUES (?,?,?)
+            ON CONFLICT(user_id) DO UPDATE SET username=excluded.username, photo=excluded.photo""",
+            (g.uid, g.username, g.photo_url))
+        c.execute('UPDATE users SET name=? WHERE id=? AND name<>?', (name,g.uid,name))
     if partner_code:
         c.execute('''INSERT OR IGNORE INTO referral_case_access SELECT ?
             WHERE EXISTS (SELECT 1 FROM referral_profiles
@@ -458,7 +476,7 @@ def inventory(owned=False):
             continue
         entry = dict(id=row['id'], item=item, status=row['status'], test=bool(row['test']),
                      source=row['source'], createdAt=iso(row['created']),
-                     withdrawable=row['status'] == 'owned' and not row['test'] and row['source'] != 'pass' and not item.get('coins', False))
+                     withdrawable=row['status'] == 'owned' and not row['test'] and row['source'] not in ('pass', 'shop') and not item.get('coins', False))
         if row['withdrawal_id'] is not None:
             entry['withdraw'] = dict(id=row['withdrawal_id'], status='queued')
         items.append(entry)
@@ -466,14 +484,14 @@ def inventory(owned=False):
 
 
 def withdrawal_history():
-    rows = db().execute("""SELECT w.id,w.status,w.created,w.mode,w.replacement,i.item FROM fake_withdrawals w
+    rows = db().execute("""SELECT w.id,w.status,w.created,w.mode,w.replacement,w.slot,i.item FROM fake_withdrawals w
         JOIN inventory i ON i.id=w.inventory_id WHERE i.user_id=? ORDER BY w.id DESC LIMIT 100""", (g.uid,))
     requests = []
     for row in rows:
         item = json.loads(row['item'])
         if visible_item(item):
             requests.append(dict(id=row['id'], status=row['status'], createdAt=iso(row['created']), item=item,
-                                 mode=row['mode'], exchange=json.loads(row['replacement']) if row['replacement'] else None))
+                                 mode=row['mode'], slot=iso(row['slot']) if row['slot'] is not None else None, exchange=json.loads(row['replacement']) if row['replacement'] else None))
     return dict(requests=requests, enabled=True)
 
 
@@ -489,28 +507,90 @@ def withdrawal_exchange(item):
     return dict(item=replacement, qty=qty, change=round(limit - qty * replacement['price'], 2))
 
 
+def next_withdrawal_slot():
+    latest = db().execute("SELECT max(slot) FROM fake_withdrawals WHERE status='queued'").fetchone()[0]
+    now = time.time()
+    timestamp = max(now + 1800, (latest or now) + 1800)
+    slot = datetime.fromtimestamp(math.ceil(timestamp / 1800) * 1800, MOSCOW)
+    if slot.hour >= 21:
+        slot = (slot + timedelta(days=1)).replace(hour=12, minute=0)
+    elif slot.hour < 12:
+        slot = slot.replace(hour=12, minute=0)
+    while slot.weekday() >= 5:
+        slot += timedelta(days=1)
+    return slot.timestamp()
+
+
+def fake_withdrawal_options(items):
+    catalog_items = catalog()['items']
+    base_items = {item['name'].casefold(): item for item in catalog_items
+                  if not item.get('mutation') and not item.get('coins') and item['price'] > 0}
+    replacement_items = [base_items.get(name) for name in ('garama and madundung', 'dragon cannelloni')]
+    rows = []
+    for entry in items:
+        if not entry['withdrawable']:
+            raise Problem('Этот предмет недоступен для вывода')
+        item = entry['item']
+        color = None
+        if item.get('mutation') and item.get('baseName'):
+            base = base_items.get(item['baseName'].casefold())
+            if base and base['price'] <= item['price']:
+                qty = int(item['price'] // base['price'])
+                color = dict(item=base, qty=qty, change=round(item['price'] - qty * base['price'], 2))
+        in_stock = item.get('rarity') != 'og' and color is None
+        exchanges = []
+        if not in_stock and not color:
+            for candidate in replacement_items:
+                if not candidate or candidate['price'] > item['price'] or candidate['id'] == item['id']:
+                    continue
+                qty = int(item['price'] // candidate['price'])
+                exchanges.append(dict(item=candidate, qty=qty,
+                                      change=round(item['price'] - qty * candidate['price'], 2)))
+            if not exchanges:
+                generic = withdrawal_exchange(item)
+                if generic:
+                    exchanges.append(generic)
+        rows.append(dict(inventoryId=entry['id'], inStock=in_stock, color=color, exchanges=exchanges))
+    return rows
+
+
 def start_fake_withdrawal(body):
     nickname = body.get('robloxUsername')
     if not isinstance(nickname, str) or not re.fullmatch(r'[A-Za-z0-9_]{3,20}', nickname.strip()):
         raise Problem('Ник в Roblox: 3–20 символов, латиница, цифры и _')
     items = selected(body)
-    if len(items) != 1 or items[0]['item'].get('coins'):
-        raise Problem('Выбери один предмет для вывода')
-    item = items[0]
-    if item['source'] == 'pass':
-        raise Problem('Награды Grader Pass нельзя вывести')
-    mode = body.get('mode', 'direct')
-    if mode not in ('direct', 'wait', 'exchange'):
+    choices = body.get('choices', {})
+    if not isinstance(choices, dict):
         raise Problem('Выбери способ вывода')
-    exchange = withdrawal_exchange(item['item']) if mode == 'exchange' else None
-    if mode == 'exchange' and not exchange:
-        raise Problem('Замена сейчас недоступна')
+    options = fake_withdrawal_options(items)
     c = db()
-    withdrawal = c.execute('''INSERT INTO fake_withdrawals
-        (inventory_id,roblox_username,status,created,mode,replacement) VALUES (?,?,?,?,?,?)''',
-        (item['id'], nickname.strip(), 'queued', time.time(), mode, json.dumps(exchange) if exchange else None))
+    slot = next_withdrawal_slot()
+    requests = []
+    for option in options:
+        item_id = option['inventoryId']
+        default = 'color' if option['color'] else 'direct' if option['inStock'] else 'wait'
+        mode = choices.get(str(item_id), body.get('mode', default))
+        requested = mode
+        exchange = None
+        if isinstance(requested, str) and requested.startswith('replace:'):
+            exchange = next((item for item in option['exchanges']
+                             if requested == f"replace:{item['item']['id']}"), None)
+            mode = 'exchange'
+        elif mode == 'exchange' and option['exchanges']:
+            exchange = option['exchanges'][0]
+        allowed = ('color', 'wait') if option['color'] else ('direct', 'wait') if option['inStock'] else ('exchange', 'wait')
+        if mode not in allowed or (mode == 'exchange' and not exchange):
+            raise Problem('Выбери доступный способ вывода')
+        replacement = option['color'] if mode == 'color' else exchange if mode == 'exchange' else None
+        scheduled = slot if mode != 'wait' else None
+        request_id = c.execute("""INSERT INTO fake_withdrawals
+            (inventory_id,roblox_username,status,created,mode,replacement,slot) VALUES (?,?,?,?,?,?,?)""",
+            (item_id, nickname.strip(), 'queued', time.time(), mode,
+             json.dumps(replacement) if replacement else None, scheduled)).lastrowid
+        requests.append(dict(id=request_id, status='queued', mode=mode,
+                             slot=iso(scheduled) if scheduled is not None else None))
     consume(items, 'withdrawing')
-    return dict(id=withdrawal.lastrowid, status='queued', mode=mode)
+    return dict(requests[0], requests=requests)
 
 
 def cancel_fake_withdrawal(withdrawal_id):
@@ -548,12 +628,12 @@ def local_home():
     def drop(row):
         if row is None:
             return None
-        return dict(json.loads(row['item']),id=row['inventory_id'],
+        return dict(json.loads(row['item']),id=row['inventory_id'], player=bool(row['user_id']),
                     source=json.loads(row['source']),createdAt=iso(row['created']))
     # Calendar day in Moscow, matching the user-facing timezone.
     start_of_day = math.floor((time.time()+10800)/86400)*86400-10800
-    recent = db().execute('SELECT * FROM live_drops ORDER BY created DESC,inventory_id DESC LIMIT 30').fetchall()
-    top = db().execute('SELECT * FROM live_drops WHERE created>=? ORDER BY price DESC,created DESC LIMIT 1',
+    recent = db().execute('SELECT l.*,i.user_id FROM live_drops l JOIN inventory i ON i.id=l.inventory_id ORDER BY l.created DESC,l.inventory_id DESC LIMIT 30').fetchall()
+    top = db().execute('SELECT l.*,i.user_id FROM live_drops l JOIN inventory i ON i.id=l.inventory_id WHERE l.created>=? ORDER BY l.price DESC,l.created DESC LIMIT 1',
                        (start_of_day,)).fetchone()
     return dict(top=drop(top),drops=[drop(row) for row in recent],bonus=None)
 
@@ -650,6 +730,49 @@ def find_item(i):
     return next((x for x in catalog()['items'] if x['id']==integer(i)), None)
 
 
+def public_player(drop_id):
+    c = db()
+    player = c.execute("""SELECT u.id,u.name,u.cases,u.upgrades,p.username,p.photo FROM live_drops d
+        JOIN inventory i ON i.id=d.inventory_id JOIN users u ON u.id=i.user_id
+        LEFT JOIN public_identity p ON p.user_id=u.id WHERE d.inventory_id=?""", (integer(drop_id),)).fetchone()
+    if not player:
+        raise Problem('Профиль не найден', 'not_found', 404)
+    uid = player['id']
+    rows = c.execute("""SELECT item,count(*) AS qty FROM inventory WHERE user_id=? AND status='owned' AND test=0
+        AND json_extract(item,'$.customSession') IS NULL GROUP BY item
+        ORDER BY CAST(json_extract(item,'$.price') AS REAL) DESC,max(id) DESC LIMIT 60""", (uid,))
+    count, value = c.execute("""SELECT count(*),coalesce(sum(json_extract(item,'$.price')),0)
+        FROM inventory WHERE user_id=? AND status='owned' AND test=0
+        AND json_extract(item,'$.customSession') IS NULL""", (uid,)).fetchone()
+    best = c.execute("""SELECT l.item,l.source FROM inventory i JOIN live_drops l ON l.inventory_id=i.id
+        WHERE i.user_id=? AND i.test=0 ORDER BY l.price DESC,l.created DESC LIMIT 1""", (uid,)).fetchone()
+    return dict(name=player['name'], username=player['username'], photo=player['photo'],
+                cases=player['cases'], upgrades=player['upgrades'],
+                inventory=dict(count=count, value=round(value, 2), items=[dict(json.loads(row['item']), qty=row['qty']) for row in rows]),
+                best=dict(json.loads(best['item']), source=json.loads(best['source'])) if best else None)
+
+
+def showcase_cases(cat):
+    standard = [cs for cs in cat['cases'] if cs.get('category') == 'standard' and cs['items'] and cs['price'] > 0]
+    if not standard:
+        return []
+    cases = []
+    if not any(cs.get('freeKind') == 'starter' for cs in cat['cases']):
+        first = min(standard, key=lambda cs: cs['price'])
+        cases.append(dict(first, id=STARTER_CASE_ID, name='Кейс новичка', price=0,
+                          category='free', freeKind='starter'))
+    if not any(cs.get('limit') for cs in cat['cases']):
+        limited = standard[len(standard) // 2]
+        cases.append(dict(limited, id=LIMITED_CASE_ID, name='Лимитированный кейс',
+                          category='limited', freeKind=None, limit=LIMITED_CASE_CAP))
+    return cases
+
+
+def starter_status():
+    used = db().execute('SELECT 1 FROM starter_case_claims WHERE user_id=?', (g.uid,)).fetchone() is not None
+    return dict(kind='starter', used=used, ok=not used and user()['cases'] == 0)
+
+
 def case(i):
     i = integer(i)
     if i > named_cases.CASE_BASE and custom_content_enabled():
@@ -658,12 +781,23 @@ def case(i):
         if row:
             return published_case(i - named_cases.CASE_BASE, row['definition'])
     cat = catalog()
-    cs = next((x for x in cat['cases'] if x['id']==i), None)
+    cases = showcase_cases(cat) if i in (STARTER_CASE_ID, LIMITED_CASE_ID) else cat['cases']
+    cs = next((x for x in cases if x['id']==i), None)
     if not cs:
         raise Problem('Кейс не найден', 'not_found',404)
     pool = {x['id']:x for x in cat['items']}
-    return dict(cs, items=[dict(pool[x['itemId']], weight=x['weight']) for x in cs['items']],
-                itemsCount=len(cs['items']))
+    opened = None
+    if cs.get('limit'):
+        opened = db().execute('SELECT opened FROM case_limits WHERE case_id=?', (i,)).fetchone()
+    return case_view(cs, pool, opened[0] if opened else 0)
+
+
+def case_view(cs, pool, opened=0):
+    result = dict(cs, items=[dict(pool[x['itemId']], weight=x['weight']) for x in cs['items']],
+                  itemsCount=len(cs['items']))
+    if cs.get('limit'):
+        result['remaining'] = max(0, cs['limit'] - opened)
+    return result
 
 
 def published_case(row_id, definition):
@@ -673,8 +807,11 @@ def published_case(row_id, definition):
 
 
 def config():
+    from telegram_bot import CHANNEL_URL, CHANNEL_USERNAME
+
     stars = imported_data('stars') or dict(starsRate=1, starsMin=1, starsMax=10000)
-    return dict(**stars, build=FRONTEND_BUILD,theme='autumn',caseAnim='classic',sandbox=True,depositEnabled=False,withdrawEnabled=True,
+    return dict(**stars, build=FRONTEND_BUILD,theme='autumn',caseAnim='classic',sandbox=True,channelUrl=CHANNEL_URL,channelUsername=CHANNEL_USERNAME,
+                depositEnabled=False,withdrawEnabled=True,
                 refBonusPercent=0,withdrawMin=1,withdrawWindow='отключён',
                 upgrade=dict(maxItems=5,minChance=UPGRADE_MIN_CHANCE,maxChance=UPGRADE_MAX_CHANCE,presets=[dict(label=f'×{n}',mult=n) for n in [1.25,2,3,5,10]]),
                 mystery=dict(enabled=True,mult=3,minInput=1,maxInput=1e9,floor=1,cap=1e9),
@@ -1154,6 +1291,10 @@ def dispatch(path, body):
         return dict(catalog=data, checking=False)
     if path == 'deposit/crypto/preview' and not post:
         return dict(config=imported_data('crypto'), checking=False)
+    if path == 'player' and not post:
+        return public_player(request.args.get('id'))
+    if path == 'withdraw/options' and post:
+        return dict(items=fake_withdrawal_options(selected(body)), slot=iso(next_withdrawal_slot()))
     if path == 'withdraw/options' and not post:
         item = selected({'id': request.args.get('id')})[0]
         return dict(exchange=withdrawal_exchange(item['item']))
@@ -1221,7 +1362,10 @@ def dispatch(path, body):
     if path=='avatar': raise Problem('Нет аватара','not_found',404)
     if path=='inventory' and not post: return inventory()
     if path=='cases' and not post:
-        cases = [case(x['id']) for x in catalog()['cases']]
+        cat = catalog()
+        pool = {item['id']: item for item in cat['items']}
+        used = dict(c.execute('SELECT case_id,opened FROM case_limits'))
+        cases = [case_view(cs, pool, used.get(cs['id'], 0)) for cs in cat['cases'] + showcase_cases(cat)]
         if custom_content_enabled():
             cases.extend(published_case(row['id'], row['definition']) for row in c.execute(
                 'SELECT id,definition FROM named_cases WHERE expires>? ORDER BY id', (time.time(),)))
@@ -1229,6 +1373,8 @@ def dispatch(path, body):
     if path.startswith('cases/') and len(parts)==2 and not post: return case(parts[1])
     if path.startswith('cases/') and path.endswith('/free') and not post:
         cs = case(parts[1])
+        if cs.get('freeKind') == 'starter':
+            return starter_status()
         if cs.get('freeKind') == 'ref':
             used = c.execute('SELECT 1 FROM referral_case_claims WHERE user_id=? AND case_id=?',
                              (g.uid, cs['id'])).fetchone() is not None
@@ -1250,7 +1396,18 @@ def dispatch(path, body):
             raise Problem('Цена кейса обновилась. Открой его заново.', 'case_price_changed', 409)
         if not cs['items']:
             raise Problem('Кейс скоро откроется')
-        if cs.get('freeKind') == 'ref' and not test:
+        if cs.get('limit') and not test:
+            c.execute('INSERT OR IGNORE INTO case_limits VALUES (?,0)', (cs['id'],))
+            updated = c.execute('UPDATE case_limits SET opened=opened+? WHERE case_id=? AND opened+?<=?',
+                                (n, cs['id'], n, cs['limit']))
+            if not updated.rowcount:
+                raise Problem('Не хватает оставшихся открытий', 'case_limit', 409)
+        if cs.get('freeKind') == 'starter':
+            if test or not starter_status()['ok']:
+                raise Problem('Кейс доступен один раз новым игрокам')
+            n = 1
+            c.execute('INSERT INTO starter_case_claims VALUES (?)', (g.uid,))
+        elif cs.get('freeKind') == 'ref' and not test:
             n = 1
             if not c.execute('SELECT 1 FROM referral_case_access WHERE user_id=?', (g.uid,)).fetchone():
                 raise Problem('Только по ссылке партнёра', 'partner_link_required', 403)
@@ -1287,7 +1444,8 @@ def dispatch(path, body):
                 drops.append(dict(item=item, inventoryId=iid))
         if not test and not promo and not cs.get('freeKind') and cost > 0:
             record_pass_play('case', cost, n)
-        return dict(drops=drops,balance=user()['balance'],testBalance=user()['testBalance'],test=test)
+        return dict(drops=drops,balance=user()['balance'],testBalance=user()['testBalance'],test=test,
+                    remaining=cs['remaining']-n if cs.get('limit') and not test else cs.get('remaining'))
     if path == 'inventory/exchange-dragons' and post:
         return exchange_dragons(body)
     if post and path in ('inventory/sell','inventory/sell-all','test/sell'):
@@ -1302,11 +1460,25 @@ def dispatch(path, body):
         items = [item for item in catalog()['items'] if not item.get('coins')]
         return dict(enabled=True, items=sorted(items, key=lambda item: (item['price'], item['id'])))
     if path=='shop/buy' and post:
-        it=find_item(body.get('itemId'))
-        if not it or it.get('coins'): raise Problem('Предмет не найден')
-        if user()['balance']<it['price']: raise Problem('Недостаточно BG')
-        c.execute('UPDATE users SET balance=balance-? WHERE id=?',(it['price'],g.uid))
-        return dict(item=it,inventoryId=add_item(it,'shop'),balance=user()['balance'])
+        entries = body.get('items', [{'itemId': body.get('itemId'), 'count': 1}])
+        if not isinstance(entries, list) or not 1 <= len(entries) <= 100 or any(not isinstance(x, dict) for x in entries):
+            raise Problem('Корзина пуста или слишком большая')
+        item_map = {item['id']: item for item in catalog()['items'] if not item.get('coins')}
+        cart = []
+        for entry in entries:
+            item = item_map.get(integer(entry.get('itemId')))
+            if not item:
+                raise Problem('Предмет не найден')
+            quantity = integer(entry.get('count', 1), 1, 100)
+            cart.extend([item] * quantity)
+            if len(cart) > 100:
+                raise Problem('За раз можно купить до 100 предметов')
+        total = round(sum(item['price'] for item in cart), 2)
+        if user()['balance'] < total:
+            raise Problem('Недостаточно BG')
+        c.execute('UPDATE users SET balance=balance-? WHERE id=?', (total, g.uid))
+        bought = [dict(item=item, inventoryId=add_item(item, 'shop')) for item in cart]
+        return dict(bought[0], items=bought, balance=user()['balance'])
     if path=='upgrade/targets' and post: return targets(body)
     if path=='upgrade' and post:
         options = targets(body)
@@ -1500,13 +1672,13 @@ def dispatch(path, body):
                       (g.uid, reward, time.time()))
         return dict(type='coins',kind='coins',reward=reward,balance=user()['balance'])
     if path=='admin/state' and not post:
-        promos = c.execute('SELECT p.*, o.case_id AS caseId FROM promos p LEFT JOIN promo_options o USING(code)')
-        result=dict(me=me(),promos=[dict(r) for r in promos],nextResults={},live=live_settings(),referralProfile=referral_profile())
-        result['giveaways'] = [dict(id=row['id'], name=json.loads(row['item'])['name'])
-                              for row in c.execute('SELECT id,item FROM giveaways ORDER BY id DESC')]
-        result['giveawayParticipantOverrides'] = giveaway_participant_overrides()
-        result['buttonModes'] = button_modes()
-        result['depositMode'] = deposit_mode()
+        result = dict(me=me(), nextResults={}, buttonModes=button_modes())
+        if request.args.get('compact') != '1':
+            promos = c.execute('SELECT p.*, o.case_id AS caseId FROM promos p LEFT JOIN promo_options o USING(code)')
+            result.update(promos=[dict(r) for r in promos], live=live_settings(), referralProfile=referral_profile(),
+                          giveaways=[dict(id=row['id'], name=json.loads(row['item'])['name'])
+                                     for row in c.execute('SELECT id,item FROM giveaways ORDER BY id DESC')],
+                          giveawayParticipantOverrides=giveaway_participant_overrides(), depositMode=deposit_mode())
         if request.args.get('catalog','1')!='0':
             result['catalog']=catalog()
         for r in c.execute('SELECT game,value FROM next_results WHERE user_id=?',(g.uid,)):
@@ -1669,8 +1841,11 @@ def validate_catalog(cat):
         seen.add(cid); cs['price']=number(cs.get('price'))
         if not isinstance(cs.get('name'),str) or not 1<=len(cs['name'])<=100: raise Problem('Нужно название кейса')
         validate_image(cs.get('image',''))
-        if cs.get('category','standard') not in ['free','start','pixel','standard','platina','allin']: raise Problem('Неизвестная категория')
-        if cs.get('freeKind') not in (None, 'daily', 'ref'): raise Problem('freeKind: null, daily или ref')
+        if cs.get('category','standard') not in ['free','limited','start','pixel','standard','platina','allin']: raise Problem('Неизвестная категория')
+        if cs.get('freeKind') not in (None, 'daily', 'ref', 'starter'):
+            raise Problem('Неизвестный тип бесплатного кейса')
+        if 'limit' in cs:
+            cs['limit'] = integer(cs['limit'])
         if not isinstance(cs.get('items'),list) or len(cs['items'])>500: raise Problem('Нужны предметы кейса')
         item_ids=set()
         for entry in cs['items']:
@@ -1703,6 +1878,8 @@ def imported_catalog(raw):
         case = dict(id=integer(row['id']), name=row['name'], image=row['image'], price=number(row['price']),
                     category=row.get('category', 'standard'), freeKind=row.get('freeKind'),
                     isNew=row.get('isNew') is True, items=drops)
+        if row.get('limit') is not None:
+            case['limit'] = integer(row['limit'])
         if any(drop['weight'] is None for drop in drops):
             estimated_cases.append(case)
             for drop in drops:
@@ -1842,18 +2019,18 @@ def welcome_share():
     token = os.getenv('BOT_TOKEN', '').strip()
     if not token or not g.uid.startswith('tg:'):
         raise Problem('Поделиться можно из Telegram', status=403)
-    photo = urljoin(os.getenv('MINI_APP_URL', '').strip() or DEFAULT_APP_URL, '/promo-mutations.jpg')
+    photo = urljoin(os.getenv('MINI_APP_URL', '').strip() or DEFAULT_APP_URL, '/promo-grader.jpg')
     try:
         prepared = call(token, 'savePreparedInlineMessage', {
             'user_id': int(g.uid[3:]),
             'result': {
-                'type': 'photo', 'id': 'modded-mutations',
+                'type': 'photo', 'id': 'grader-share-v2',
                 'photo_url': photo, 'thumbnail_url': photo,
                 'parse_mode': 'HTML',
                 'caption': (
-                    '<b>Brainrot Grader, где уже есть МУТАЦИИ и БЕСПЛАТНЫЙ БАЛИК🌈</b>\n\n'
-                    'Никаких пополнений, новые функци и кастомы в том же самом Brainrot Graderе😎\n\n'
-                    '<i>Заходи » @brainrotmoddedgraderbot</i>'
+                    '💚 <b>Brainrot Grader Modded</b> — Бесплатная админка, крути кейсы без пополнений!\n\n'
+                    'Собирай брейнротов с мутациями, пробуй апгрейдер, Мины и Краш и веселись!\n\n'
+                    '🎮 Заходи » @brainrotmoddedgraderbot'
                 ),
             },
             'allow_user_chats': True,
@@ -2146,11 +2323,17 @@ def owner_online():
 @app.get('/api/owner/players')
 def owner_players():
     require_owner()
-    rows = db().execute('''SELECT u.id,u.name,
-            COALESCE(p.username,'') AS username, COALESCE(p.seen>?,0) AS online
-        FROM users u LEFT JOIN site_presence p ON p.user_id=u.id
-        WHERE u.id>? AND u.id GLOB 'tg:*' ORDER BY u.id LIMIT 51''',
-        (time.time() - ONLINE_TTL, request.args.get('after', ''))).fetchall()
+    query = request.args.get('query', '').strip().removeprefix('@').lower()[:80]
+    rows = db().execute("""SELECT u.id,u.name,
+            COALESCE(p.username,identity.username,'') AS username, COALESCE(p.seen>?,0) AS online
+        FROM users u
+        LEFT JOIN site_presence p ON p.user_id=u.id
+        LEFT JOIN public_identity identity ON identity.user_id=u.id
+        WHERE u.id>? AND u.id GLOB 'tg:*'
+        AND (?='' OR instr(lower(COALESCE(p.username,identity.username,'')),?)>0
+          OR instr(lower(u.name),?)>0 OR instr(substr(u.id,4),?)>0)
+        ORDER BY u.id LIMIT 51""",
+        (time.time() - ONLINE_TTL, request.args.get('after', ''), query, query, query, query)).fetchall()
     return jsonify(players=[dict(row) for row in rows[:50]],
                    next=rows[49]['id'] if len(rows) > 50 else None)
 
@@ -2439,7 +2622,7 @@ def named_case_item_options():
 @app.get('/fonts/<path:name>')
 def font(name):
     if name not in ['golos.woff','pixelify.woff','bg-digits.woff']: raise Problem('Шрифт не найден',status=404)
-    return redirect('https://brainrotgrader.com/fonts/'+name,302)
+    return send_from_directory(ROOT / 'public' / 'fonts', name, max_age=86400)
 
 
 @app.get('/')
@@ -2463,7 +2646,7 @@ def static(name): return send_from_directory(ROOT/'public',name)
 init_db()
 load_original_import()
 if __name__=='__main__':
-    required = ['index.html', 'admin.html', 'admin.js', 'admin-pass.js', 'admin-visual.js', 'admin.css', 'ui-audio.js', 'app.js', 'styles.css', 'sandbox.js', 'og-sound.js', 'telegram-web-app.js']
+    required = ['index.html', 'admin.html', 'admin.js', 'admin-visual.js', 'admin.css', 'ui-audio.js', 'app.js', 'styles.css', 'sandbox.js', 'og-sound.js', 'telegram-web-app.js']
     missing = [name for name in required if not (ROOT / 'public' / name).is_file()]
     if missing:
         raise SystemExit('Missing frontend files in /app/public: ' + ', '.join(missing)
