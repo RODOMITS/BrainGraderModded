@@ -1,2880 +1,4665 @@
 {
   "items": [
     {
-      "id": 62,
-      "name": "Dragon Cannelloni",
-      "price": 973,
-      "rarity": "epic",
-      "image": "/img/brainrots/dragon-cannelloni.webp"
-    },
-    {
-      "id": 3273,
-      "name": "Gym Bros",
-      "price": 90,
-      "rarity": "rare",
-      "image": "/img/brainrots/gym-bros.webp"
-    },
-    {
-      "id": 117,
-      "name": "W or L",
-      "price": 74,
-      "rarity": "rare",
-      "image": "/img/brainrots/w-or-l.webp"
-    },
-    {
-      "id": 125,
-      "name": "Las Sis",
-      "price": 50,
-      "rarity": "rare",
-      "image": "/img/brainrots/las-sis.webp"
-    },
-    {
-      "id": 134,
-      "name": "Garama and Madundung",
-      "price": 45,
-      "rarity": "common",
-      "image": "/img/brainrots/garama-and-madundung.webp"
-    },
-    {
-      "id": 144,
-      "name": "Lavadorito Spinito",
-      "price": 31,
-      "rarity": "common",
-      "image": "/img/brainrots/lavadorito-spinito.webp"
-    },
-    {
-      "id": 151,
-      "name": "Esok Sekolah",
-      "price": 16,
-      "rarity": "common",
-      "image": "/img/brainrots/esok-sekolah.webp"
-    },
-    {
-      "id": 155,
-      "name": "Los 67",
-      "price": 12,
-      "rarity": "common",
-      "image": "/img/brainrots/los-67.webp"
-    },
-    {
-      "id": 103,
-      "name": "Los Cupids",
-      "price": 120,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-cupids.webp"
-    },
-    {
-      "id": 114,
-      "name": "John Doe",
-      "price": 80,
-      "rarity": "rare",
-      "image": "/img/brainrots/john-doe.webp"
-    },
-    {
-      "id": 118,
-      "name": "Eviledon",
-      "price": 71,
-      "rarity": "rare",
-      "image": "/img/brainrots/eviledon.webp"
-    },
-    {
-      "id": 8145,
-      "name": "Easter Base",
-      "price": 21,
-      "rarity": "common",
-      "image": "/img/brainrots/easter-base.webp"
-    },
-    {
-      "id": 10130,
-      "name": "Pot of Gold Base",
-      "price": 16,
-      "rarity": "common",
-      "image": "/img/brainrots/pot-of-gold-base.webp"
-    },
-    {
-      "id": 10134,
-      "name": "Valentine's Base",
-      "price": 16,
-      "rarity": "common",
-      "image": "/img/brainrots/valentines-base.webp"
-    },
-    {
-      "id": 8139,
-      "name": "Lucky Base",
-      "price": 15,
-      "rarity": "common",
-      "image": "/img/brainrots/lucky-base.webp"
-    },
-    {
-      "id": 10128,
-      "name": "Bunny Basket Base",
-      "price": 13,
-      "rarity": "common",
-      "image": "/img/brainrots/bunny-basket-base.webp"
-    },
-    {
-      "id": 10132,
-      "name": "Halloween Base",
-      "price": 12,
-      "rarity": "common",
-      "image": "/img/brainrots/halloween-base.webp"
-    },
-    {
-      "id": 10131,
-      "name": "Christmas Base",
-      "price": 10,
-      "rarity": "common",
-      "image": "/img/brainrots/christmas-base.webp"
-    },
-    {
-      "id": 88,
-      "name": "Dug dug dug",
-      "price": 300,
-      "rarity": "rare",
-      "image": "/img/brainrots/dug-dug-dug.webp"
-    },
-    {
-      "id": 3260,
-      "name": "La Ginger Sekolah",
-      "price": 30,
-      "rarity": "common",
-      "image": "/img/brainrots/la-ginger-sekolah.webp"
-    },
-    {
-      "id": 140,
-      "name": "Mieteteira Bicicleteira",
-      "price": 28,
-      "rarity": "common",
-      "image": "/img/brainrots/mieteteira-bicicleteira.webp"
-    },
-    {
-      "id": 142,
-      "name": "Los Puggies",
-      "price": 27,
-      "rarity": "common",
-      "image": "/img/brainrots/los-puggies.webp"
-    },
-    {
-      "id": 145,
-      "name": "Ketupat Kepat",
-      "price": 25,
-      "rarity": "common",
-      "image": "/img/brainrots/ketupat-kepat.webp"
-    },
-    {
-      "id": 147,
-      "name": "Cyber Slap",
-      "price": 23,
-      "rarity": "common",
-      "image": "/img/brainrots/cyber-slap.webp"
-    },
-    {
-      "id": 148,
-      "name": "Los Mobilis",
-      "price": 22,
-      "rarity": "common",
-      "image": "/img/brainrots/los-mobilis.webp"
-    },
-    {
-      "id": 5467,
-      "name": "Tic Tac Sahur",
-      "price": 20,
-      "rarity": "common",
-      "image": "/img/brainrots/time-moving-slow.webp"
-    },
-    {
-      "id": 153,
-      "name": "Nuclearo Dinossauro",
-      "price": 15,
-      "rarity": "common",
-      "image": "/img/brainrots/nuclearo-dinossauro.webp"
-    },
-    {
-      "id": 154,
-      "name": "Money Puggy",
-      "price": 14,
-      "rarity": "common",
-      "image": "/img/brainrots/money-puggy.webp"
-    },
-    {
-      "id": 3272,
-      "name": "Hydra Serpent",
-      "price": 530,
-      "rarity": "epic",
-      "image": "/img/brainrots/hydra-serpent.webp"
-    },
-    {
-      "id": 85,
-      "name": "Cangurato Gelato",
-      "price": 242,
-      "rarity": "rare",
-      "image": "/img/brainrots/cangurato-gelato.webp"
-    },
-    {
-      "id": 102,
-      "name": "Los Hotspotsitos",
-      "price": 124,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-hotspotsitos.webp"
-    },
-    {
-      "id": 115,
-      "name": "Pizza and Ranch",
-      "price": 80,
-      "rarity": "rare",
-      "image": "/img/brainrots/pizza-and-ranch.webp"
-    },
-    {
-      "id": 120,
-      "name": "Noodle Noodle Poodle",
-      "price": 54,
-      "rarity": "rare",
-      "image": "/img/brainrots/noodle-noodle-poodle.webp"
-    },
-    {
-      "id": 104,
-      "name": "Gold Gold Gold",
-      "price": 50,
-      "rarity": "rare",
-      "image": "/img/brainrots/gold-gold-gold.webp"
-    },
-    {
-      "id": 128,
-      "name": "Rainbow Slap",
-      "price": 50,
-      "rarity": "rare",
-      "image": "/img/brainrots/rainbow-slap.webp"
-    },
-    {
-      "id": 99,
-      "name": "Los Spaghettis",
-      "price": 50,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-spaghettis.webp"
-    },
-    {
-      "id": 131,
-      "name": "Cash or Card",
-      "price": 49,
-      "rarity": "common",
-      "image": "/img/brainrots/cash-or-card.webp"
-    },
-    {
-      "id": 137,
-      "name": "Camera Ramen",
-      "price": 39,
-      "rarity": "common",
-      "image": "/img/brainrots/camera-ramen.webp"
-    },
-    {
-      "id": 3284,
-      "name": "Money Money Reindeer",
-      "price": 21,
-      "rarity": "common",
-      "image": "/img/brainrots/money-money-reindeer.webp"
-    },
-    {
-      "id": 3266,
-      "name": "La summer Grande",
-      "price": 20,
-      "rarity": "common",
-      "image": "/img/brainrots/la-summer-grande.webp"
-    },
-    {
-      "id": 61,
-      "name": "Pancake and Syrup",
-      "price": 1009,
-      "rarity": "epic",
-      "image": "/img/brainrots/pancake-and-syrup.webp"
-    },
-    {
-      "id": 68,
-      "name": "Rico Dinero",
-      "price": 370,
-      "rarity": "rare",
-      "image": "/img/brainrots/rico-dinero.webp"
-    },
-    {
-      "id": 86,
-      "name": "Fortunu and Cashuru",
-      "price": 149,
-      "rarity": "rare",
-      "image": "/img/brainrots/fortunu-and-cashuru.webp"
-    },
-    {
-      "id": 111,
-      "name": "Popcuru and Fizzuru",
-      "price": 87,
-      "rarity": "rare",
-      "image": "/img/brainrots/popcuru-and-fizzuru.webp"
-    },
-    {
-      "id": 81,
-      "name": "Tralaledon",
-      "price": 47,
-      "rarity": "rare",
-      "image": "/img/brainrots/tralaledon.webp"
-    },
-    {
-      "id": 106,
-      "name": "Los Primos",
-      "price": 38,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-primos.webp"
-    },
-    {
-      "id": 51,
-      "name": "La Supreme Combinasion",
-      "price": 2304,
-      "rarity": "epic",
-      "image": "/img/brainrots/la-supreme-combinasion.webp"
-    },
-    {
-      "id": 70,
-      "name": "Los Secret Combinasionas",
-      "price": 419,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-secret-combinasionas.webp"
-    },
-    {
-      "id": 77,
-      "name": "Los Sekolahs",
-      "price": 325,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-sekolahs.webp"
-    },
-    {
-      "id": 78,
-      "name": "Duggy Bros",
-      "price": 323,
-      "rarity": "rare",
-      "image": "/img/brainrots/duggy-bros.webp"
-    },
-    {
-      "id": 76,
-      "name": "Guest 666",
-      "price": 230,
-      "rarity": "rare",
-      "image": "/img/brainrots/guest-666.webp"
-    },
-    {
-      "id": 92,
-      "name": "Reinito Sleighito",
-      "price": 176,
-      "rarity": "rare",
-      "image": "/img/brainrots/reinito-sleighito.webp"
-    },
-    {
-      "id": 97,
-      "name": "Sammyni Fattini",
-      "price": 140,
-      "rarity": "rare",
-      "image": "/img/brainrots/sammyni-fattini.webp"
-    },
-    {
-      "id": 109,
-      "name": "La Secret Combinasion",
-      "price": 57,
-      "rarity": "rare",
-      "image": "/img/brainrots/la-secret-combinasion.webp"
-    },
-    {
-      "id": 135,
-      "name": "Ventoliero Pavonero",
-      "price": 41,
-      "rarity": "common",
-      "image": "/img/brainrots/ventoliero-pavonero.webp"
-    },
-    {
-      "id": 136,
-      "name": "Yes My Examine",
-      "price": 41,
-      "rarity": "common",
-      "image": "/img/brainrots/yes-my-examine.webp"
-    },
-    {
-      "id": 3275,
-      "name": "Noo my resume",
-      "price": 40,
-      "rarity": "common",
-      "image": "/img/brainrots/noo-my-resume.webp"
-    },
-    {
-      "id": 56,
-      "name": "Ketupat Bros",
-      "price": 700,
-      "rarity": "epic",
-      "image": "/img/brainrots/ketupat-bros.webp"
-    },
-    {
-      "id": 3252,
-      "name": "La Breakfast Combinasion",
-      "price": 300,
-      "rarity": "rare",
-      "image": "/img/brainrots/la-breakfast-combinasion.webp"
-    },
-    {
-      "id": 82,
-      "name": "Los Tacoritas",
-      "price": 276,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-tacoritas.webp"
-    },
-    {
-      "id": 83,
-      "name": "Quackini Snackini",
-      "price": 258,
-      "rarity": "rare",
-      "image": "/img/brainrots/quackini-snackini.webp"
-    },
-    {
-      "id": 73,
-      "name": "S'more Serat",
-      "price": 200,
-      "rarity": "rare",
-      "image": "/img/brainrots/smore-serat.webp"
-    },
-    {
-      "id": 87,
-      "name": "Cooki and Milki",
-      "price": 130,
-      "rarity": "rare",
-      "image": "/img/brainrots/cooki-and-milki.webp"
-    },
-    {
-      "id": 98,
-      "name": "Pop Pop Petalini",
-      "price": 129,
-      "rarity": "rare",
-      "image": "/img/brainrots/pop-pop-petalini.webp"
-    },
-    {
-      "id": 101,
-      "name": "La Taco Combinasion",
-      "price": 125,
-      "rarity": "rare",
-      "image": "/img/brainrots/la-taco-combinasion.webp"
-    },
-    {
-      "id": 3261,
-      "name": "Los Chillis",
-      "price": 120,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-chillis.webp"
-    },
-    {
-      "id": 105,
-      "name": "La Food Combinasion",
-      "price": 103,
-      "rarity": "rare",
-      "image": "/img/brainrots/la-food-combinasion.webp"
-    },
-    {
-      "id": 112,
-      "name": "Burguro And Fryuro",
-      "price": 86,
-      "rarity": "rare",
-      "image": "/img/brainrots/burguro-and-fryuro.webp"
-    },
-    {
-      "id": 84,
-      "name": "Cloverat Clapat",
-      "price": 170,
-      "rarity": "rare",
-      "image": "/img/brainrots/cloverat-clapat.webp"
-    },
-    {
-      "id": 96,
-      "name": "Swaggy Bros",
-      "price": 142,
-      "rarity": "rare",
-      "image": "/img/brainrots/swaggy-bros.webp"
-    },
-    {
-      "id": 108,
-      "name": "Celestial Pegasus",
-      "price": 93,
-      "rarity": "rare",
-      "image": "/img/brainrots/celestial-pegasus.webp"
-    },
-    {
-      "id": 116,
-      "name": "Los Tictacs",
-      "price": 78,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-tictacs.webp"
-    },
-    {
-      "id": 45,
-      "name": "Arcadragon",
-      "price": 10860,
-      "rarity": "legendary",
-      "image": "/img/brainrots/arcadragon.webp"
-    },
-    {
-      "id": 3248,
-      "name": "Love Love Bear",
-      "price": 6300,
-      "rarity": "legendary",
-      "image": "/img/brainrots/love-love-bear.webp"
-    },
-    {
-      "id": 3257,
-      "name": "Sammyni Cakini",
-      "price": 787,
-      "rarity": "epic",
-      "image": "/img/brainrots/sammyni-cakini.webp"
-    },
-    {
-      "id": 63,
-      "name": "Capitano Americano",
-      "price": 720,
-      "rarity": "epic",
-      "image": "/img/brainrots/capitano-americano.webp"
-    },
-    {
-      "id": 57,
-      "name": "Venuspino",
-      "price": 700,
-      "rarity": "epic",
-      "image": "/img/brainrots/venuspino.webp"
-    },
-    {
-      "id": 67,
-      "name": "Rosey and Teddy",
-      "price": 400,
-      "rarity": "epic",
-      "image": "/img/brainrots/rosey-and-teddy.webp"
-    },
-    {
-      "id": 64,
-      "name": "Sammyni Trackini",
-      "price": 378,
-      "rarity": "epic",
-      "image": "/img/brainrots/sammyni-trackini.webp"
-    },
-    {
-      "id": 94,
-      "name": "Cerberus",
-      "price": 155,
-      "rarity": "rare",
-      "image": "/img/brainrots/cerberus.webp"
-    },
-    {
-      "id": 89,
-      "name": "Spooky and Pumpky",
-      "price": 140,
-      "rarity": "rare",
-      "image": "/img/brainrots/spooky-and-pumpky.webp"
-    },
-    {
-      "id": 3278,
-      "name": "Lovin Rose",
-      "price": 140,
-      "rarity": "rare",
-      "image": "/img/brainrots/lovin-rose.webp"
-    },
-    {
-      "id": 44,
-      "name": "Los Dragons",
-      "price": 5000,
-      "rarity": "legendary",
-      "image": "/img/brainrots/los-dragons.webp"
-    },
-    {
-      "id": 55,
-      "name": "Moby Bros",
-      "price": 1604,
-      "rarity": "epic",
-      "image": "/img/brainrots/moby-bros.webp"
-    },
-    {
-      "id": 91,
-      "name": "Los Amigos",
-      "price": 191,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-amigos.webp"
-    },
-    {
-      "id": 49,
-      "name": "Kalika Bros",
-      "price": 3470,
-      "rarity": "epic",
-      "image": "/img/brainrots/kalika-bros.webp"
-    },
-    {
-      "id": 52,
-      "name": "Kraken",
-      "price": 2030,
-      "rarity": "epic",
-      "image": "/img/brainrots/kraken.webp"
-    },
-    {
-      "id": 54,
-      "name": "Hydra Bunny",
-      "price": 1722,
-      "rarity": "epic",
-      "image": "/img/brainrots/hydra-bunny.webp"
-    },
-    {
-      "id": 58,
-      "name": "Tirilikalika Tirilikalako",
-      "price": 1500,
-      "rarity": "epic",
-      "image": "/img/brainrots/tirilikalika-tirilikalako.webp"
-    },
-    {
-      "id": 3251,
-      "name": "Jelly Moby",
-      "price": 1160,
-      "rarity": "epic",
-      "image": "/img/brainrots/jelly-moby.webp"
-    },
-    {
-      "id": 93,
-      "name": "Globa Steppa",
-      "price": 164,
-      "rarity": "rare",
-      "image": "/img/brainrots/globa-steppa.webp"
-    },
-    {
-      "id": 80,
-      "name": "Hopilikalika Hopalikalako",
-      "price": 150,
-      "rarity": "rare",
-      "image": "/img/brainrots/hopilikalika-hopalikalako.webp"
-    },
-    {
-      "id": 3277,
-      "name": "Noo my Examen",
-      "price": 150,
-      "rarity": "rare",
-      "image": "/img/brainrots/noo-my-examen.webp"
-    },
-    {
-      "id": 3259,
-      "name": "Sammyni Spookyni",
-      "price": 320,
-      "rarity": "epic",
-      "image": "/img/brainrots/sammyni-spookyni.webp"
-    },
-    {
-      "id": 3247,
-      "name": "Dragon Gingerini",
-      "price": 4913,
-      "rarity": "legendary",
-      "image": "/img/brainrots/dragon-gingerini.webp"
-    },
-    {
-      "id": 48,
-      "name": "Dragon Aquanini",
-      "price": 3701,
-      "rarity": "epic",
-      "image": "/img/brainrots/dragon-aquanini.webp"
-    },
-    {
-      "id": 59,
-      "name": "Hydra Dragon Cannelloni",
-      "price": 1220,
-      "rarity": "epic",
-      "image": "/img/brainrots/hydra-dragon-cannelloni.webp"
-    },
-    {
-      "id": 75,
-      "name": "Los Admins",
-      "price": 370,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-admins.webp"
-    },
-    {
-      "id": 72,
-      "name": "Los Hackers",
-      "price": 248,
-      "rarity": "rare",
-      "image": "/img/brainrots/los-hackers.webp"
-    },
-    {
-      "id": 69,
-      "name": "Yetimatic",
-      "price": 200,
-      "rarity": "rare",
-      "image": "/img/brainrots/yetimatic.webp"
-    },
-    {
-      "id": 90,
-      "name": "La Fuse Machine",
-      "price": 175,
-      "rarity": "rare",
-      "image": "/img/brainrots/la-fuse-machine.webp"
-    },
-    {
-      "id": 46,
-      "name": "Griffin",
-      "price": 6307,
-      "rarity": "legendary",
-      "image": "/img/brainrots/griffin.webp"
-    },
-    {
-      "id": 47,
-      "name": "Digi Narwhal",
-      "price": 2139,
-      "rarity": "epic",
-      "image": "/img/brainrots/digi-narwhal.webp"
-    },
-    {
-      "id": 60,
-      "name": "Grabatron",
-      "price": 820,
-      "rarity": "epic",
-      "image": "/img/brainrots/grabatron.webp"
-    },
-    {
-      "id": 53,
-      "name": "Bumbatron",
-      "price": 600,
-      "rarity": "epic",
-      "image": "/img/brainrots/bumbatron.webp"
-    },
-    {
-      "id": 3262,
-      "name": "Rubiko and Kubiko",
-      "price": 375,
-      "rarity": "epic",
-      "image": "/img/brainrots/rubiko-and-kubiko.webp"
-    },
-    {
-      "id": 74,
-      "name": "Examen Bros",
-      "price": 374,
-      "rarity": "rare",
-      "image": "/img/brainrots/examen-bros.webp"
-    },
-    {
-      "id": 3264,
-      "name": "Rubrikiko",
-      "price": 287,
-      "rarity": "epic",
-      "image": "/img/brainrots/rubrikiko.webp"
-    },
-    {
-      "id": 3269,
-      "name": "Caylusaurus",
-      "price": 230,
-      "rarity": "rare",
-      "image": "/img/brainrots/caylusaurus.webp"
-    },
-    {
-      "id": 50,
-      "name": "Ginger Gerat",
-      "price": 1965,
-      "rarity": "epic",
-      "image": "/img/brainrots/ginger-gerat.webp"
-    },
-    {
-      "id": 66,
-      "name": "La Casa Boo",
-      "price": 620,
-      "rarity": "epic",
-      "image": "/img/brainrots/la-casa-boo.webp"
-    },
-    {
-      "id": 71,
-      "name": "Foxini Lanternini",
-      "price": 405,
-      "rarity": "rare",
-      "image": "/img/brainrots/foxini-lanternini.webp"
-    },
-    {
-      "id": 3250,
-      "name": "Elefanto frigo",
-      "price": 12000,
-      "rarity": "legendary",
-      "image": "/img/brainrots/elefanto-frigo.webp"
-    },
-    {
-      "id": 3256,
-      "name": "Fishino Clownino",
-      "price": 2500,
-      "rarity": "epic",
-      "image": "/img/brainrots/fishino-clownino.webp"
-    },
-    {
-      "id": 43,
-      "name": "Orchidox",
-      "price": 14932,
-      "rarity": "legendary",
-      "image": "/img/brainrots/orchidox.webp"
-    },
-    {
-      "id": 3246,
-      "name": "Phoenix",
-      "price": 3500,
-      "rarity": "epic",
-      "image": "/img/brainrots/phoenix.webp"
-    },
-    {
-      "id": 41,
-      "name": "Strawberry Elephant",
-      "price": 42509,
-      "rarity": "og",
-      "image": "/img/brainrots/strawberry-elephant.webp"
-    },
-    {
-      "id": 3243,
-      "name": "Meowl",
-      "price": 16820,
-      "rarity": "og",
-      "image": "/img/brainrots/meowl.webp"
-    },
-    {
-      "id": 3244,
-      "name": "John Pork",
-      "price": 14530,
-      "rarity": "og",
-      "image": "/img/brainrots/john-pork.webp"
-    },
-    {
-      "id": 3245,
-      "name": "Skibidi Toilet",
-      "price": 13154,
-      "rarity": "og",
-      "image": "/img/brainrots/skibidi-toilet.webp"
-    },
-    {
-      "id": 3255,
-      "name": "Antonio",
-      "price": 5500,
-      "rarity": "legendary",
-      "image": "/img/brainrots/antonio.webp"
-    },
-    {
-      "id": 3271,
-      "name": "Pollaroidini",
-      "price": 40120,
-      "rarity": "legendary",
-      "image": "/img/brainrots/polaroidini.webp"
-    },
-    {
-      "id": 42,
-      "name": "Signore Carapace",
-      "price": 33024,
-      "rarity": "legendary",
-      "image": "/img/brainrots/signore-carapace.webp"
-    },
-    {
-      "id": 157,
-      "name": "La Grande Combinasion",
-      "price": 9,
-      "rarity": "common",
-      "image": "/img/brainrots/la-grande-combinasion.webp"
-    },
-    {
       "id": 122,
       "name": "Candy Slap",
-      "price": 10,
+      "price": 10.0,
       "rarity": "rare",
-      "image": "/img/brainrots/candy-slap.webp"
+      "image": "/img/brainrots/candy-slap.webp?v=mv9kyhy8"
     },
     {
       "id": 123,
       "name": "Cursed Slap",
-      "price": 10,
+      "price": 10.0,
       "rarity": "rare",
-      "image": "/img/brainrots/cursed-slap.webp"
+      "image": "/img/brainrots/cursed-slap.webp?v=mv9kyiq0"
+    },
+    {
+      "id": 10131,
+      "name": "Christmas Base",
+      "price": 10.0,
+      "rarity": "common",
+      "image": "/img/brainrots/christmas-base.webp?v=mvnu64mw"
     },
     {
       "id": 130,
       "name": "Yin Yang Slap",
-      "price": 11,
+      "price": 11.0,
       "rarity": "rare",
-      "image": "/img/brainrots/yin-yang-slap.webp"
+      "image": "/img/brainrots/yin-yang-slap.webp?v=mv9kyr7k"
     },
     {
       "id": 121,
       "name": "Alien Slap",
-      "price": 12,
+      "price": 12.0,
       "rarity": "rare",
-      "image": "/img/brainrots/alien-slap.webp"
+      "image": "/img/brainrots/alien-slap.webp?v=mv9kyh6g"
     },
     {
       "id": 127,
       "name": "Radioactive Slap",
-      "price": 12,
+      "price": 12.0,
       "rarity": "rare",
-      "image": "/img/brainrots/radioactive-slap.webp"
+      "image": "/img/brainrots/radioactive-slap.webp?v=mv9kyow8"
+    },
+    {
+      "id": 155,
+      "name": "Los 67",
+      "price": 12.0,
+      "rarity": "common",
+      "image": "/img/brainrots/los-67.webp?v=mv9kymkw"
     },
     {
       "id": 3267,
       "name": "Spaghetti tualetti",
-      "price": 12,
+      "price": 12.0,
       "rarity": "common",
-      "image": "/img/brainrots/spaghetti-tualetti.webp"
+      "image": "/img/brainrots/spaghetti-tualetti.webp?v=mvbgox4o"
+    },
+    {
+      "id": 10132,
+      "name": "Halloween Base",
+      "price": 12.0,
+      "rarity": "common",
+      "image": "/img/brainrots/halloween-base.webp?v=mvnu64mw"
     },
     {
       "id": 124,
       "name": "Divine Slap",
-      "price": 13,
+      "price": 13.0,
       "rarity": "rare",
-      "image": "/img/brainrots/divine-slap.webp"
+      "image": "/img/brainrots/divine-slap.webp?v=mv9kyiq0"
+    },
+    {
+      "id": 10128,
+      "name": "Bunny Basket Base",
+      "price": 13.0,
+      "rarity": "common",
+      "image": "/img/brainrots/bunny-basket-base.webp?v=mvnu64mw"
+    },
+    {
+      "id": 154,
+      "name": "Money Puggy",
+      "price": 14.0,
+      "rarity": "common",
+      "image": "/img/brainrots/money-puggy.webp?v=mv9kyo4g"
+    },
+    {
+      "id": 153,
+      "name": "Nuclearo Dinossauro",
+      "price": 15.0,
+      "rarity": "common",
+      "image": "/img/brainrots/nuclearo-dinossauro.webp?v=mv9kyo4g"
+    },
+    {
+      "id": 8139,
+      "name": "Lucky Base",
+      "price": 15.0,
+      "rarity": "common",
+      "image": "/img/brainrots/lucky-base.webp?v=mvnu64mw"
+    },
+    {
+      "id": 151,
+      "name": "Esok Sekolah",
+      "price": 16.0,
+      "rarity": "common",
+      "image": "/img/brainrots/esok-sekolah.webp?v=mv9kyjhs"
     },
     {
       "id": 3288,
       "name": "Swag soda",
-      "price": 16,
+      "price": 16.0,
       "rarity": "common",
-      "image": "/img/brainrots/swag-soda.webp"
+      "image": "/img/brainrots/swag-soda.webp?v=mvbgp1rc"
+    },
+    {
+      "id": 10130,
+      "name": "Pot of Gold Base",
+      "price": 16.0,
+      "rarity": "common",
+      "image": "/img/brainrots/pot-of-gold-base.webp?v=mvnu64mw"
+    },
+    {
+      "id": 10134,
+      "name": "Valentine's Base",
+      "price": 16.0,
+      "rarity": "common",
+      "image": "/img/brainrots/valentines-base.webp?v=mvnu64mw"
     },
     {
       "id": 3286,
       "name": "Los Bros",
-      "price": 17,
+      "price": 17.0,
       "rarity": "common",
-      "image": "/img/brainrots/los-bros.webp"
+      "image": "/img/brainrots/los-bros.webp?v=mvbgnqow"
+    },
+    {
+      "id": 3266,
+      "name": "La summer Grande",
+      "price": 20.0,
+      "rarity": "common",
+      "image": "/img/brainrots/la-summer-grande.webp?v=mvbgnodk"
+    },
+    {
+      "id": 5467,
+      "name": "Tic Tac Sahur",
+      "price": 20.0,
+      "rarity": "common",
+      "image": "/img/brainrots/time-moving-slow.webp?v=mv9kyqfs"
+    },
+    {
+      "id": 3284,
+      "name": "Money Money Reindeer",
+      "price": 21.0,
+      "rarity": "common",
+      "image": "/img/brainrots/money-money-reindeer.webp?v=mvbgo97k"
+    },
+    {
+      "id": 8145,
+      "name": "Easter Base",
+      "price": 21.0,
+      "rarity": "common",
+      "image": "/img/brainrots/easter-base.webp?v=mvnu64mw"
+    },
+    {
+      "id": 148,
+      "name": "Los Mobilis",
+      "price": 22.0,
+      "rarity": "common",
+      "image": "/img/brainrots/los-mobilis.webp?v=mv9kymkw"
+    },
+    {
+      "id": 147,
+      "name": "Cyber Slap",
+      "price": 23.0,
+      "rarity": "common",
+      "image": "/img/brainrots/cyber-slap.webp?v=mv9kyiq0"
+    },
+    {
+      "id": 145,
+      "name": "Ketupat Kepat",
+      "price": 25.0,
+      "rarity": "common",
+      "image": "/img/brainrots/ketupat-kepat.webp?v=mv9kyl1c"
     },
     {
       "id": 3270,
       "name": "Steakini fattini",
-      "price": 25,
+      "price": 25.0,
       "rarity": "common",
-      "image": "/img/brainrots/steakini-fattini.webp"
+      "image": "/img/brainrots/steakini-fattini.webp?v=mvbgoyo8"
+    },
+    {
+      "id": 142,
+      "name": "Los Puggies",
+      "price": 27.0,
+      "rarity": "common",
+      "image": "/img/brainrots/los-puggies.webp?v=mv9kymkw"
+    },
+    {
+      "id": 140,
+      "name": "Mieteteira Bicicleteira",
+      "price": 28.0,
+      "rarity": "common",
+      "image": "/img/brainrots/mieteteira-bicicleteira.webp?v=mv9kyo4g"
     },
     {
       "id": 141,
       "name": "Orcaledon",
-      "price": 28,
+      "price": 28.0,
       "rarity": "common",
-      "image": "/img/brainrots/orcaledon.webp"
+      "image": "/img/brainrots/orcaledon.webp?v=mv9kyo4g"
     },
     {
       "id": 132,
       "name": "Ketchuru and Musturu",
-      "price": 30,
+      "price": 30.0,
       "rarity": "common",
-      "image": "/img/brainrots/ketchuru-and-musturu.webp"
+      "image": "/img/brainrots/ketchuru-and-musturu.webp?v=mv9kyl1c"
+    },
+    {
+      "id": 3260,
+      "name": "La Ginger Sekolah",
+      "price": 30.0,
+      "rarity": "common",
+      "image": "/img/brainrots/la-ginger-sekolah.webp?v=mvbgnhfk"
+    },
+    {
+      "id": 144,
+      "name": "Lavadorito Spinito",
+      "price": 31.0,
+      "rarity": "common",
+      "image": "/img/brainrots/lavadorito-spinito.webp?v=mv9kymkw"
     },
     {
       "id": 3287,
       "name": "Los fruits",
-      "price": 32,
+      "price": 32.0,
       "rarity": "common",
-      "image": "/img/brainrots/los-fruits.webp"
+      "image": "/img/brainrots/los-fruits.webp?v=mvbgnxmw"
     },
     {
       "id": 3283,
       "name": "Chilin Chili",
-      "price": 34,
+      "price": 34.0,
       "rarity": "common",
-      "image": "/img/brainrots/chilin-chili.webp"
+      "image": "/img/brainrots/chilin-chili.webp?v=mvbgm7wo"
     },
     {
       "id": 107,
       "name": "Scorpino Coasterino",
-      "price": 35,
+      "price": 35.0,
       "rarity": "rare",
-      "image": "/img/brainrots/scorpino-coasterino.webp"
+      "image": "/img/brainrots/scorpino-coasterino.webp?v=mv9kyqfs"
     },
     {
       "id": 3280,
       "name": "Honey Honey Bear",
-      "price": 35,
+      "price": 35.0,
       "rarity": "common",
-      "image": "/img/brainrots/honey-honey-bear.webp"
+      "image": "/img/brainrots/honey-honey-bear.webp?v=mvbgn200"
+    },
+    {
+      "id": 106,
+      "name": "Los Primos",
+      "price": 38.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-primos.webp?v=mv9kynco"
     },
     {
       "id": 3276,
       "name": "abyssaloco",
-      "price": 38,
+      "price": 38.0,
       "rarity": "common",
-      "image": "/img/brainrots/abyssaloco.webp"
+      "image": "/img/brainrots/abyssaloco.webp?v=mvbglusg"
     },
     {
       "id": 3281,
       "name": "La Jolly Grande",
-      "price": 38,
+      "price": 38.0,
       "rarity": "common",
-      "image": "/img/brainrots/la-jolly-grande.webp"
+      "image": "/img/brainrots/la-jolly-grande.webp?v=mvbgnkio"
+    },
+    {
+      "id": 10159,
+      "name": "Gold Ketchuru and Musturu",
+      "price": 38.0,
+      "rarity": "common",
+      "image": "/img/brainrots/gold-ketchuru-and-musturu.webp?v=mwi3wtf4",
+      "baseName": "Ketchuru and Musturu",
+      "mutation": "Gold"
+    },
+    {
+      "id": 137,
+      "name": "Camera Ramen",
+      "price": 39.0,
+      "rarity": "common",
+      "image": "/img/brainrots/camera-ramen.webp?v=mv9kyhy8"
     },
     {
       "id": 138,
       "name": "Mi Gatito",
-      "price": 39,
+      "price": 39.0,
       "rarity": "common",
-      "image": "/img/brainrots/mi-gatito.webp"
+      "image": "/img/brainrots/mi-gatito.webp?v=mv9kyo4g"
+    },
+    {
+      "id": 3275,
+      "name": "Noo my resume",
+      "price": 40.0,
+      "rarity": "common",
+      "image": "/img/brainrots/noo-my-resume.webp?v=mvbgoem0"
+    },
+    {
+      "id": 135,
+      "name": "Ventoliero Pavonero",
+      "price": 41.0,
+      "rarity": "common",
+      "image": "/img/brainrots/ventoliero-pavonero.webp?v=mv9kyqfs"
+    },
+    {
+      "id": 136,
+      "name": "Yes My Examine",
+      "price": 41.0,
+      "rarity": "common",
+      "image": "/img/brainrots/yes-my-examine.webp?v=mv9kyr7k"
+    },
+    {
+      "id": 134,
+      "name": "Garama and Madundung",
+      "price": 45.0,
+      "rarity": "common",
+      "image": "/img/brainrots/garama-and-madundung.webp?v=mv9kyk9k"
     },
     {
       "id": 3282,
       "name": "Tuff Toucan",
-      "price": 45,
+      "price": 45.0,
       "rarity": "common",
-      "image": "/img/brainrots/tuff-toucan.webp"
+      "image": "/img/brainrots/tuff-toucan.webp?v=mvbgp5m8"
     },
     {
       "id": 133,
       "name": "Los Planitos",
-      "price": 46,
+      "price": 46.0,
       "rarity": "common",
-      "image": "/img/brainrots/los-planitos.webp"
+      "image": "/img/brainrots/los-planitos.webp?v=mv9kynco"
+    },
+    {
+      "id": 81,
+      "name": "Tralaledon",
+      "price": 47.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/tralaledon.webp?v=mv9kyqfs"
+    },
+    {
+      "id": 10160,
+      "name": "Diamond Ketchuru and Musturu",
+      "price": 47.0,
+      "rarity": "common",
+      "image": "/img/brainrots/diamond-ketchuru-and-musturu.webp?v=mwi3wtf4",
+      "baseName": "Ketchuru and Musturu",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 10151,
+      "name": "Gold Garama and Madundung",
+      "price": 48.0,
+      "rarity": "common",
+      "image": "/img/brainrots/gold-garama-and-madundung.webp?v=mwi3wtf4",
+      "baseName": "Garama and Madundung",
+      "mutation": "Gold"
+    },
+    {
+      "id": 131,
+      "name": "Cash or Card",
+      "price": 49.0,
+      "rarity": "common",
+      "image": "/img/brainrots/cash-or-card.webp?v=mv9kyhy8"
+    },
+    {
+      "id": 99,
+      "name": "Los Spaghettis",
+      "price": 50.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-spaghettis.webp?v=mv9kynco"
+    },
+    {
+      "id": 104,
+      "name": "Gold Gold Gold",
+      "price": 50.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/gold-gold-gold.webp?v=mv9kyk9k"
+    },
+    {
+      "id": 125,
+      "name": "Las Sis",
+      "price": 50.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/las-sis.webp?v=mv9kylt4"
+    },
+    {
+      "id": 128,
+      "name": "Rainbow Slap",
+      "price": 50.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/rainbow-slap.webp?v=mv9kyow8"
+    },
+    {
+      "id": 120,
+      "name": "Noodle Noodle Poodle",
+      "price": 54.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/noodle-noodle-poodle.webp?v=mv9kyo4g"
+    },
+    {
+      "id": 109,
+      "name": "La Secret Combinasion",
+      "price": 57.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/la-secret-combinasion.webp?v=mv9kylt4"
+    },
+    {
+      "id": 10152,
+      "name": "Diamond Garama and Madundung",
+      "price": 58.0,
+      "rarity": "common",
+      "image": "/img/brainrots/diamond-garama-and-madundung.webp?v=mwi3wtf4",
+      "baseName": "Garama and Madundung",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 118,
+      "name": "Eviledon",
+      "price": 71.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/eviledon.webp?v=mv9kyjhs"
+    },
+    {
+      "id": 117,
+      "name": "W or L",
+      "price": 74.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/w-or-l.webp?v=mv9kyqfs"
     },
     {
       "id": 3265,
       "name": "Queen Bee",
-      "price": 75,
+      "price": 75.0,
       "rarity": "rare",
-      "image": "/img/brainrots/queen-bee.webp"
+      "image": "/img/brainrots/queen-bee.webp?v=mvbgoks8"
+    },
+    {
+      "id": 10161,
+      "name": "Galaxy Ketchuru and Musturu",
+      "price": 76.0,
+      "rarity": "common",
+      "image": "/img/brainrots/galaxy-ketchuru-and-musturu.webp?v=mwi3wtf4",
+      "baseName": "Ketchuru and Musturu",
+      "mutation": "Galaxy"
+    },
+    {
+      "id": 116,
+      "name": "Los Tictacs",
+      "price": 78.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-tictacs.webp?v=mv9kynco"
+    },
+    {
+      "id": 114,
+      "name": "John Doe",
+      "price": 80.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/john-doe.webp?v=mv9kyl1c"
+    },
+    {
+      "id": 115,
+      "name": "Pizza and Ranch",
+      "price": 80.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/pizza-and-ranch.webp?v=mv9kyow8"
+    },
+    {
+      "id": 112,
+      "name": "Burguro And Fryuro",
+      "price": 86.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/burguro-and-fryuro.webp?v=mv9kyhy8"
     },
     {
       "id": 113,
       "name": "Los Jolly Combinasionas",
-      "price": 86,
+      "price": 86.0,
       "rarity": "rare",
-      "image": "/img/brainrots/los-jolly-combinasionas.webp"
+      "image": "/img/brainrots/los-jolly-combinasionas.webp?v=mv9kyo4g"
     },
     {
       "id": 110,
       "name": "Los Mariachis",
-      "price": 87,
+      "price": 87.0,
       "rarity": "rare",
-      "image": "/img/brainrots/los-mariachis.webp"
+      "image": "/img/brainrots/los-mariachis.webp?v=mv9kynco"
+    },
+    {
+      "id": 111,
+      "name": "Popcuru and Fizzuru",
+      "price": 90.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/popcuru-and-fizzuru.webp?v=mv9kyow8"
     },
     {
       "id": 3263,
       "name": "Festive 67",
-      "price": 90,
+      "price": 90.0,
       "rarity": "rare",
-      "image": "/img/brainrots/festive-67.webp"
+      "image": "/img/brainrots/festive-67.webp?v=mvbgmpnk"
+    },
+    {
+      "id": 3273,
+      "name": "Gym Bros",
+      "price": 90.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/gym-bros.webp?v=mvbgmzoo"
+    },
+    {
+      "id": 108,
+      "name": "Celestial Pegasus",
+      "price": 93.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/celestial-pegasus.webp?v=mv9kyhy8"
+    },
+    {
+      "id": 10155,
+      "name": "Gold Burguro And Fryuro",
+      "price": 95.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/gold-burguro-and-fryuro.webp?v=mwi3wtf4",
+      "baseName": "Burguro And Fryuro",
+      "mutation": "Gold"
+    },
+    {
+      "id": 93,
+      "name": "Globa Steppa",
+      "price": 100.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/globa-steppa.webp?v=mv9kyiq0"
+    },
+    {
+      "id": 105,
+      "name": "La Food Combinasion",
+      "price": 103.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/la-food-combinasion.webp?v=mv9kylt4"
+    },
+    {
+      "id": 10156,
+      "name": "Diamond Burguro And Fryuro",
+      "price": 112.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/diamond-burguro-and-fryuro.webp?v=mwi3wtf4",
+      "baseName": "Burguro And Fryuro",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 10147,
+      "name": "Gold Globa Steppa",
+      "price": 113.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/gold-globa-steppa.webp?v=mwi3wtf4",
+      "baseName": "Globa Steppa",
+      "mutation": "Gold"
+    },
+    {
+      "id": 103,
+      "name": "Los Cupids",
+      "price": 120.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-cupids.webp?v=mv9kymkw"
+    },
+    {
+      "id": 3261,
+      "name": "Los Chillis",
+      "price": 120.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-chillis.webp?v=mvbgnujs"
     },
     {
       "id": 3279,
       "name": "Fragola La La La",
-      "price": 120,
+      "price": 120.0,
       "rarity": "rare",
-      "image": "/img/brainrots/fragola-la-la-la.webp"
+      "image": "/img/brainrots/fragola-la-la-la.webp?v=mvbgmwlk"
     },
     {
       "id": 3258,
       "name": "Boppin Bunny",
-      "price": 123,
+      "price": 123.0,
       "rarity": "rare",
-      "image": "/img/brainrots/boppin-bunny.webp"
+      "image": "/img/brainrots/boppin-bunny.webp?v=mvbgm0yo"
+    },
+    {
+      "id": 102,
+      "name": "Los Hotspotsitos",
+      "price": 124.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-hotspotsitos.webp?v=mv9kymkw"
+    },
+    {
+      "id": 101,
+      "name": "La Taco Combinasion",
+      "price": 125.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/la-taco-combinasion.webp?v=mv9kylt4"
     },
     {
       "id": 100,
       "name": "Capitano Moby",
-      "price": 127,
+      "price": 127.0,
       "rarity": "rare",
-      "image": "/img/brainrots/capitano-moby.webp"
+      "image": "/img/brainrots/capitano-moby.webp?v=mv9kyhy8"
+    },
+    {
+      "id": 98,
+      "name": "Pop Pop Petalini",
+      "price": 129.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/pop-pop-petalini.webp?v=mv9kyow8"
+    },
+    {
+      "id": 10148,
+      "name": "Diamond Globa Steppa",
+      "price": 129.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/diamond-globa-steppa.webp?v=mwi3wtf4",
+      "baseName": "Globa Steppa",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 10153,
+      "name": "Rainbow Garama and Madundung",
+      "price": 135.0,
+      "rarity": "common",
+      "image": "/img/brainrots/rainbow-garama-and-madundung.webp?v=mwi3wtf4",
+      "baseName": "Garama and Madundung",
+      "mutation": "Rainbow"
+    },
+    {
+      "id": 10154,
+      "name": "Bloodrot Garama and Madundung",
+      "price": 139.0,
+      "rarity": "common",
+      "image": "/img/brainrots/bloodrot-garama-and-madundung.webp?v=mwi3wtf4",
+      "baseName": "Garama and Madundung",
+      "mutation": "Bloodrot"
+    },
+    {
+      "id": 89,
+      "name": "Spooky and Pumpky",
+      "price": 140.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/spooky-and-pumpky.webp?v=mv9kyqfs"
+    },
+    {
+      "id": 97,
+      "name": "Sammyni Fattini",
+      "price": 140.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/sammyni-fattini.webp?v=mv9kypo0"
+    },
+    {
+      "id": 3278,
+      "name": "Lovin Rose",
+      "price": 140.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/lovin-rose.webp?v=mvbgo4kw"
+    },
+    {
+      "id": 96,
+      "name": "Swaggy Bros",
+      "price": 142.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/swaggy-bros.webp?v=mv9kyqfs"
     },
     {
       "id": 95,
       "name": "La Craft Machine",
-      "price": 144,
+      "price": 144.0,
       "rarity": "rare",
-      "image": "/img/brainrots/la-craft-machine.webp"
+      "image": "/img/brainrots/la-craft-machine.webp?v=mv9kylt4"
+    },
+    {
+      "id": 87,
+      "name": "Cooki and Milki",
+      "price": 147.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/cooki-and-milki.webp?v=mv9kyiq0"
     },
     {
       "id": 79,
       "name": "Fragrama and Chocrama",
-      "price": 149,
+      "price": 149.0,
       "rarity": "rare",
-      "image": "/img/brainrots/fragrama-and-chocrama.webp"
+      "image": "/img/brainrots/fragrama-and-chocrama.webp?v=mv9kyk9k"
+    },
+    {
+      "id": 80,
+      "name": "Hopilikalika Hopalikalako",
+      "price": 150.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/hopilikalika-hopalikalako.webp?v=mv9kyk9k"
+    },
+    {
+      "id": 3277,
+      "name": "Noo my Examen",
+      "price": 150.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/noo-my-examen.webp?v=mvbgoar4"
+    },
+    {
+      "id": 94,
+      "name": "Cerberus",
+      "price": 155.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/cerberus.webp?v=mv9kyhy8"
+    },
+    {
+      "id": 10217,
+      "name": "Gold Cooki and Milki",
+      "price": 161.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/gold-cooki-and-milki.webp?v=mwi3wtf4",
+      "baseName": "Cooki and Milki",
+      "mutation": "Gold"
+    },
+    {
+      "id": 10158,
+      "name": "Lava Burguro And Fryuro",
+      "price": 165.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/lava-burguro-and-fryuro.webp?v=mwi3wtf4",
+      "baseName": "Burguro And Fryuro",
+      "mutation": "Lava"
+    },
+    {
+      "id": 10174,
+      "name": "Gold Cerberus",
+      "price": 167.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/gold-cerberus.webp?v=mwi3wtf4",
+      "baseName": "Cerberus",
+      "mutation": "Gold"
+    },
+    {
+      "id": 10157,
+      "name": "Galaxy Burguro And Fryuro",
+      "price": 168.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/galaxy-burguro-and-fryuro.webp?v=mwi3wtf4",
+      "baseName": "Burguro And Fryuro",
+      "mutation": "Galaxy"
+    },
+    {
+      "id": 84,
+      "name": "Cloverat Clapat",
+      "price": 170.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/cloverat-clapat.webp?v=mv9kyiq0"
+    },
+    {
+      "id": 10175,
+      "name": "Diamond Cerberus",
+      "price": 170.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/diamond-cerberus.webp?v=mwi3wtf4",
+      "baseName": "Cerberus",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 10218,
+      "name": "Diamond Cooki and Milki",
+      "price": 170.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/diamond-cooki-and-milki.webp?v=mwi3wtf4",
+      "baseName": "Cooki and Milki",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 90,
+      "name": "La Fuse Machine",
+      "price": 175.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/la-fuse-machine.webp?v=mv9kylt4"
+    },
+    {
+      "id": 92,
+      "name": "Reinito Sleighito",
+      "price": 176.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/reinito-sleighito.webp?v=mv9kypo0"
+    },
+    {
+      "id": 10150,
+      "name": "Lava Globa Steppa",
+      "price": 190.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/lava-globa-steppa.webp?v=mwi3wtf4",
+      "baseName": "Globa Steppa",
+      "mutation": "Lava"
+    },
+    {
+      "id": 91,
+      "name": "Los Amigos",
+      "price": 191.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-amigos.webp?v=mv9kymkw"
+    },
+    {
+      "id": 69,
+      "name": "Yetimatic",
+      "price": 200.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/yetimatic.webp?v=mv9kyr7k"
+    },
+    {
+      "id": 73,
+      "name": "S'more Serat",
+      "price": 200.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/smore-serat.webp?v=mv9kypo0"
+    },
+    {
+      "id": 76,
+      "name": "Guest 666",
+      "price": 230.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/guest-666.webp?v=mv9kyk9k"
+    },
+    {
+      "id": 86,
+      "name": "Fortunu and Cashuru",
+      "price": 230.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/fortunu-and-cashuru.webp?v=mv9kyjhs"
+    },
+    {
+      "id": 3269,
+      "name": "Caylusaurus",
+      "price": 230.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/caylusaurus.webp?v=mvbgm41s"
+    },
+    {
+      "id": 10170,
+      "name": "Gold Fortunu and Cashuru",
+      "price": 240.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/gold-fortunu-and-cashuru.webp?v=mwi3wtf4",
+      "baseName": "Fortunu and Cashuru",
+      "mutation": "Gold"
+    },
+    {
+      "id": 85,
+      "name": "Cangurato Gelato",
+      "price": 242.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/cangurato-gelato.webp?v=mv9kyhy8"
+    },
+    {
+      "id": 10149,
+      "name": "Galaxy Globa Steppa",
+      "price": 245.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/galaxy-globa-steppa.webp?v=mwi3wtf4",
+      "baseName": "Globa Steppa",
+      "mutation": "Galaxy"
+    },
+    {
+      "id": 72,
+      "name": "Los Hackers",
+      "price": 248.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-hackers.webp?v=mv9kymkw"
+    },
+    {
+      "id": 83,
+      "name": "Quackini Snackini",
+      "price": 258.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/quackini-snackini.webp?v=mv9kyow8"
+    },
+    {
+      "id": 82,
+      "name": "Los Tacoritas",
+      "price": 276.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-tacoritas.webp?v=mv9kynco"
+    },
+    {
+      "id": 3264,
+      "name": "Rubrikiko",
+      "price": 287.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/rubrikiko.webp?v=mvbgoqyg"
+    },
+    {
+      "id": 88,
+      "name": "Dug dug dug",
+      "price": 300.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/dug-dug-dug.webp?v=mv9kyjhs"
+    },
+    {
+      "id": 3252,
+      "name": "La Breakfast Combinasion",
+      "price": 300.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/la-breakfast-combinasion.webp?v=mvbgnecg"
+    },
+    {
+      "id": 3259,
+      "name": "Sammyni Spookyni",
+      "price": 320.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/sammyni-spookyni.webp?v=mvbgoutc"
+    },
+    {
+      "id": 78,
+      "name": "Duggy Bros",
+      "price": 323.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/duggy-bros.webp?v=mv9kyjhs"
+    },
+    {
+      "id": 77,
+      "name": "Los Sekolahs",
+      "price": 325.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-sekolahs.webp?v=mv9kynco"
+    },
+    {
+      "id": 10219,
+      "name": "Radioactive Cooki and Milki",
+      "price": 353.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/radioactive-cooki-and-milki.webp?v=mwi3wtf4",
+      "baseName": "Cooki and Milki",
+      "mutation": "Radioactive"
+    },
+    {
+      "id": 68,
+      "name": "Rico Dinero",
+      "price": 370.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/rico-dinero.webp?v=mv9kypo0"
+    },
+    {
+      "id": 75,
+      "name": "Los Admins",
+      "price": 370.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-admins.webp?v=mv9kymkw"
+    },
+    {
+      "id": 74,
+      "name": "Examen Bros",
+      "price": 374.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/examen-bros.webp?v=mv9kyjhs"
+    },
+    {
+      "id": 3262,
+      "name": "Rubiko and Kubiko",
+      "price": 375.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/rubiko-and-kubiko.webp?v=mvbgonvc"
+    },
+    {
+      "id": 64,
+      "name": "Sammyni Trackini",
+      "price": 378.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/sammyni-trackini.webp?v=mv9kyqfs"
+    },
+    {
+      "id": 71,
+      "name": "Foxini Lanternini",
+      "price": 405.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/foxini-lanternini.webp?v=mv9kyk9k"
+    },
+    {
+      "id": 3272,
+      "name": "Hydra Serpent",
+      "price": 405.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/hydra-serpent.webp?v=mvbgn534"
+    },
+    {
+      "id": 10186,
+      "name": "Gold Foxini Lanternini",
+      "price": 417.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/gold-foxini-lanternini.webp?v=mwi3wtf4",
+      "baseName": "Foxini Lanternini",
+      "mutation": "Gold"
+    },
+    {
+      "id": 70,
+      "name": "Los Secret Combinasionas",
+      "price": 419.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/los-secret-combinasionas.webp?v=mv9kynco"
+    },
+    {
+      "id": 53,
+      "name": "Bumbatron",
+      "price": 425.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/bumbatron.webp?v=mv9kyh6g"
+    },
+    {
+      "id": 10177,
+      "name": "Yin Yang Cerberus",
+      "price": 430.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/yin-yang-cerberus.webp?v=mwi3wtf4",
+      "baseName": "Cerberus",
+      "mutation": "Yin Yang"
+    },
+    {
+      "id": 10187,
+      "name": "Diamond Foxini Lanternini",
+      "price": 436.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/diamond-foxini-lanternini.webp?v=mwi3wtf4",
+      "baseName": "Foxini Lanternini",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 10220,
+      "name": "Bloodrot Cooki and Milki",
+      "price": 441.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/bloodrot-cooki-and-milki.webp?v=mwi3wtf4",
+      "baseName": "Cooki and Milki",
+      "mutation": "Bloodrot"
+    },
+    {
+      "id": 10135,
+      "name": "Gorillo Subwoofero",
+      "price": 450.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/gorillo-subwoofero.webp?v=mwhzuxvk"
+    },
+    {
+      "id": 10166,
+      "name": "Gold La Breakfast Combinasion",
+      "price": 460.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/gold-la-breakfast-combinasion.webp?v=mwi3wtf4",
+      "baseName": "La Breakfast Combinasion",
+      "mutation": "Gold"
+    },
+    {
+      "id": 10176,
+      "name": "Crystal Cerberus",
+      "price": 467.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/crystal-cerberus.webp?v=mwi3wtf4",
+      "baseName": "Cerberus",
+      "mutation": "Crystal"
+    },
+    {
+      "id": 56,
+      "name": "Ketupat Bros",
+      "price": 488.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/ketupat-bros.webp?v=mv9kyl1c"
+    },
+    {
+      "id": 10190,
+      "name": "Gold Ketupat Bros",
+      "price": 500.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/gold-ketupat-bros.webp?v=mwi3wtf4",
+      "baseName": "Ketupat Bros",
+      "mutation": "Gold"
+    },
+    {
+      "id": 10139,
+      "name": "Puppetmaster",
+      "price": 515.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/puppetmaster.webp?v=mwhzv8og"
+    },
+    {
+      "id": 67,
+      "name": "Rosey and Teddy",
+      "price": 525.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/rosey-and-teddy.webp?v=mv9kypo0"
+    },
+    {
+      "id": 10191,
+      "name": "Diamond Ketupat Bros",
+      "price": 532.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/diamond-ketupat-bros.webp?v=mwi3wtf4",
+      "baseName": "Ketupat Bros",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 66,
+      "name": "La Casa Boo",
+      "price": 551.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/la-casa-boo.webp?v=mv9kyl1c"
+    },
+    {
+      "id": 10162,
+      "name": "Gold La Casa Boo",
+      "price": 643.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/gold-la-casa-boo.webp?v=mwi3wtf4",
+      "baseName": "La Casa Boo",
+      "mutation": "Gold"
+    },
+    {
+      "id": 10137,
+      "name": "Skelly and Coffy",
+      "price": 660.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/skelly-and-coffy.webp?v=mwhzv2i8"
+    },
+    {
+      "id": 10182,
+      "name": "Gold Rosey and Teddy",
+      "price": 686.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/gold-rosey-and-teddy.webp?v=mwi3wtf4",
+      "baseName": "Rosey and Teddy",
+      "mutation": "Gold"
+    },
+    {
+      "id": 10183,
+      "name": "Diamond Rosey and Teddy",
+      "price": 695.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/diamond-rosey-and-teddy.webp?v=mwi3wtf4",
+      "baseName": "Rosey and Teddy",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 57,
+      "name": "Venuspino",
+      "price": 700.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/venuspino.webp?v=mv9kyqfs"
+    },
+    {
+      "id": 63,
+      "name": "Capitano Americano",
+      "price": 720.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/capitano-americano.webp?v=mv9kyhy8"
+    },
+    {
+      "id": 10194,
+      "name": "Gold Venuspino",
+      "price": 770.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/gold-venuspino.webp?v=mwi3wtf4",
+      "baseName": "Venuspino",
+      "mutation": "Gold"
+    },
+    {
+      "id": 3257,
+      "name": "Sammyni Cakini",
+      "price": 787.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/sammyni-cakini.webp?v=mvbgorq8"
+    },
+    {
+      "id": 10195,
+      "name": "Diamond Venuspino",
+      "price": 805.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/diamond-venuspino.webp?v=mwi3wtf4",
+      "baseName": "Venuspino",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 60,
+      "name": "Grabatron",
+      "price": 820.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/grabatron.webp?v=mv9kyk9k"
+    },
+    {
+      "id": 10189,
+      "name": "Candy Foxini Lanternini",
+      "price": 916.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/candy-foxini-lanternini.webp?v=mwi3wtf4",
+      "baseName": "Foxini Lanternini",
+      "mutation": "Candy"
+    },
+    {
+      "id": 10167,
+      "name": "Crystal La Breakfast Combinasion",
+      "price": 969.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/crystal-la-breakfast-combinasion.webp?v=mwi3wtf4",
+      "baseName": "La Breakfast Combinasion",
+      "mutation": "Crystal"
+    },
+    {
+      "id": 10168,
+      "name": "Galaxy La Breakfast Combinasion",
+      "price": 972.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/galaxy-la-breakfast-combinasion.webp?v=mwi3wtf4",
+      "baseName": "La Breakfast Combinasion",
+      "mutation": "Galaxy"
+    },
+    {
+      "id": 62,
+      "name": "Dragon Cannelloni",
+      "price": 974.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/dragon-cannelloni.webp?v=mv9kyiq0"
+    },
+    {
+      "id": 10169,
+      "name": "Phantom La Breakfast Combinasion",
+      "price": 980.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/phantom-la-breakfast-combinasion.webp?v=mwi3wtf4",
+      "baseName": "La Breakfast Combinasion",
+      "mutation": "Phantom"
+    },
+    {
+      "id": 10141,
+      "name": "Gold Dragon Cannelloni",
+      "price": 983.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/gold-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Dragon Cannelloni",
+      "mutation": "Gold"
+    },
+    {
+      "id": 10188,
+      "name": "Galaxy Foxini Lanternini",
+      "price": 983.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/galaxy-foxini-lanternini.webp?v=mwi3wtf4",
+      "baseName": "Foxini Lanternini",
+      "mutation": "Galaxy"
+    },
+    {
+      "id": 10142,
+      "name": "Diamond Dragon Cannelloni",
+      "price": 1005.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/diamond-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Dragon Cannelloni",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 61,
+      "name": "Pancake and Syrup",
+      "price": 1009.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/pancake-and-syrup.webp?v=mv9kyow8"
+    },
+    {
+      "id": 10171,
+      "name": "Lava Fortunu and Cashuru",
+      "price": 1043.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/lava-fortunu-and-cashuru.webp?v=mwi3wtf4",
+      "baseName": "Fortunu and Cashuru",
+      "mutation": "Lava"
+    },
+    {
+      "id": 10172,
+      "name": "Galaxy Fortunu and Cashuru",
+      "price": 1045.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/galaxy-fortunu-and-cashuru.webp?v=mwi3wtf4",
+      "baseName": "Fortunu and Cashuru",
+      "mutation": "Galaxy"
+    },
+    {
+      "id": 10192,
+      "name": "Cursed Ketupat Bros",
+      "price": 1058.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/cursed-ketupat-bros.webp?v=mwi3wtf4",
+      "baseName": "Ketupat Bros",
+      "mutation": "Cursed"
+    },
+    {
+      "id": 10184,
+      "name": "Galaxy Rosey and Teddy",
+      "price": 1103.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/galaxy-rosey-and-teddy.webp?v=mwi3wtf4",
+      "baseName": "Rosey and Teddy",
+      "mutation": "Galaxy"
+    },
+    {
+      "id": 10163,
+      "name": "Lava La Casa Boo",
+      "price": 1133.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/lava-la-casa-boo.webp?v=mwi3wtf4",
+      "baseName": "La Casa Boo",
+      "mutation": "Lava"
+    },
+    {
+      "id": 10165,
+      "name": "Yin Yang La Casa Boo",
+      "price": 1133.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/yin-yang-la-casa-boo.webp?v=mwi3wtf4",
+      "baseName": "La Casa Boo",
+      "mutation": "Yin Yang"
+    },
+    {
+      "id": 10164,
+      "name": "Galaxy La Casa Boo",
+      "price": 1150.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/galaxy-la-casa-boo.webp?v=mwi3wtf4",
+      "baseName": "La Casa Boo",
+      "mutation": "Galaxy"
+    },
+    {
+      "id": 10173,
+      "name": "Radioactive Fortunu and Cashuru",
+      "price": 1158.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/radioactive-fortunu-and-cashuru.webp?v=mwi3wtf4",
+      "baseName": "Fortunu and Cashuru",
+      "mutation": "Radioactive"
+    },
+    {
+      "id": 3251,
+      "name": "Jelly Moby",
+      "price": 1160.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/jelly-moby.webp?v=mvbgn868"
+    },
+    {
+      "id": 10193,
+      "name": "Candy Ketupat Bros",
+      "price": 1240.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/candy-ketupat-bros.webp?v=mwi3wtf4",
+      "baseName": "Ketupat Bros",
+      "mutation": "Candy"
+    },
+    {
+      "id": 10145,
+      "name": "Candy Dragon Cannelloni",
+      "price": 1244.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/candy-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Dragon Cannelloni",
+      "mutation": "Candy"
+    },
+    {
+      "id": 10185,
+      "name": "Radioactive Rosey and Teddy",
+      "price": 1316.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/radioactive-rosey-and-teddy.webp?v=mwi3wtf4",
+      "baseName": "Rosey and Teddy",
+      "mutation": "Radioactive"
+    },
+    {
+      "id": 59,
+      "name": "Hydra Dragon Cannelloni",
+      "price": 1386.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/hydra-dragon-cannelloni.webp?v=mv9kyl1c"
+    },
+    {
+      "id": 10196,
+      "name": "Phantom Venuspino",
+      "price": 1386.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/phantom-venuspino.webp?v=mwi3wtf4",
+      "baseName": "Venuspino",
+      "mutation": "Phantom"
+    },
+    {
+      "id": 10144,
+      "name": "Lava Dragon Cannelloni",
+      "price": 1413.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/lava-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Dragon Cannelloni",
+      "mutation": "Lava"
+    },
+    {
+      "id": 58,
+      "name": "Tirilikalika Tirilikalako",
+      "price": 1500.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/tirilikalika-tirilikalako.webp?v=mv9kyqfs"
+    },
+    {
+      "id": 10199,
+      "name": "Gold Hydra Dragon Cannelloni",
+      "price": 1524.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/gold-hydra-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Hydra Dragon Cannelloni",
+      "mutation": "Gold"
+    },
+    {
+      "id": 10143,
+      "name": "Yin Yang Dragon Cannelloni",
+      "price": 1573.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/yin-yang-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Dragon Cannelloni",
+      "mutation": "Yin Yang"
+    },
+    {
+      "id": 10200,
+      "name": "Diamond Hydra Dragon Cannelloni",
+      "price": 1593.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/diamond-hydra-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Hydra Dragon Cannelloni",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 55,
+      "name": "Moby Bros",
+      "price": 1604.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/moby-bros.webp?v=mv9kyo4g"
+    },
+    {
+      "id": 10197,
+      "name": "Rainbow Venuspino",
+      "price": 1656.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/rainbow-venuspino.webp?v=mwi3wtf4",
+      "baseName": "Venuspino",
+      "mutation": "Rainbow"
+    },
+    {
+      "id": 10198,
+      "name": "Cyber Venuspino",
+      "price": 1656.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/cyber-venuspino.webp?v=mwi3wtf4",
+      "baseName": "Venuspino",
+      "mutation": "Cyber"
+    },
+    {
+      "id": 10136,
+      "name": "Scarino Crowino",
+      "price": 1740.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/scarino-crowino.webp?v=mwhzv06w"
+    },
+    {
+      "id": 50,
+      "name": "Ginger Gerat",
+      "price": 1965.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/ginger-gerat.webp?v=mv9kyk9k"
+    },
+    {
+      "id": 54,
+      "name": "Hydra Bunny",
+      "price": 2022.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/hydra-bunny.webp?v=mv9kyl1c"
+    },
+    {
+      "id": 10146,
+      "name": "Bloodrot Dragon Cannelloni",
+      "price": 2113.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/bloodrot-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Dragon Cannelloni",
+      "mutation": "Bloodrot"
+    },
+    {
+      "id": 47,
+      "name": "Digi Narwhal",
+      "price": 2139.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/digi-narwhal.webp?v=mv9kyiq0"
+    },
+    {
+      "id": 10201,
+      "name": "Lava Hydra Dragon Cannelloni",
+      "price": 2146.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/lava-hydra-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Hydra Dragon Cannelloni",
+      "mutation": "Lava"
+    },
+    {
+      "id": 10204,
+      "name": "Gold Hydra Bunny",
+      "price": 2224.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/gold-hydra-bunny.webp?v=mwi3wtf4",
+      "baseName": "Hydra Bunny",
+      "mutation": "Gold"
+    },
+    {
+      "id": 51,
+      "name": "La Supreme Combinasion",
+      "price": 2304.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/la-supreme-combinasion.webp?v=mv9kylt4"
+    },
+    {
+      "id": 10205,
+      "name": "Diamond Hydra Bunny",
+      "price": 2325.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/diamond-hydra-bunny.webp?v=mwi3wtf4",
+      "baseName": "Hydra Bunny",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 52,
+      "name": "Kraken",
+      "price": 2330.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/kraken.webp?v=mv9kyl1c"
+    },
+    {
+      "id": 10213,
+      "name": "Gold Digi Narwhal",
+      "price": 2390.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/gold-digi-narwhal.webp?v=mwi3wtf4",
+      "baseName": "Digi Narwhal",
+      "mutation": "Gold"
+    },
+    {
+      "id": 3256,
+      "name": "Fishino Clownino",
+      "price": 2500.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/fishino-clownino.webp?v=mvbgmsqo"
+    },
+    {
+      "id": 10214,
+      "name": "Diamond Digi Narwhal",
+      "price": 2514.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/diamond-digi-narwhal.webp?v=mwi3wtf4",
+      "baseName": "Digi Narwhal",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 10209,
+      "name": "Gold Kraken",
+      "price": 2563.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/gold-kraken.webp?v=mwi3wtf4",
+      "baseName": "Kraken",
+      "mutation": "Gold"
+    },
+    {
+      "id": 10202,
+      "name": "Divine Hydra Dragon Cannelloni",
+      "price": 2663.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/divine-hydra-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Hydra Dragon Cannelloni",
+      "mutation": "Divine"
+    },
+    {
+      "id": 10210,
+      "name": "Diamond Kraken",
+      "price": 2679.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/diamond-kraken.webp?v=mwi3wtf4",
+      "baseName": "Kraken",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 10138,
+      "name": "Cola Cat",
+      "price": 3200.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/cola-cat.webp?v=mwhzv5lc"
+    },
+    {
+      "id": 10203,
+      "name": "Bloodrot Hydra Dragon Cannelloni",
+      "price": 3367.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/bloodrot-hydra-dragon-cannelloni.webp?v=mwi3wtf4",
+      "baseName": "Hydra Dragon Cannelloni",
+      "mutation": "Bloodrot"
+    },
+    {
+      "id": 10206,
+      "name": "Radioactive Hydra Bunny",
+      "price": 3469.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/radioactive-hydra-bunny.webp?v=mwi3wtf4",
+      "baseName": "Hydra Bunny",
+      "mutation": "Radioactive"
+    },
+    {
+      "id": 49,
+      "name": "Kalika Bros",
+      "price": 3470.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/kalika-bros.webp?v=mv9kyl1c"
+    },
+    {
+      "id": 10207,
+      "name": "Cursed Hydra Bunny",
+      "price": 3488.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/cursed-hydra-bunny.webp?v=mwi3wtf4",
+      "baseName": "Hydra Bunny",
+      "mutation": "Cursed"
+    },
+    {
+      "id": 3246,
+      "name": "Phoenix",
+      "price": 3500.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/phoenix.webp?v=mvbgohp4"
+    },
+    {
+      "id": 48,
+      "name": "Dragon Aquanini",
+      "price": 3701.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/dragon-aquanini.webp?v=mv9kyiq0"
+    },
+    {
+      "id": 10212,
+      "name": "Candy Kraken",
+      "price": 4077.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/candy-kraken.webp?v=mwi3wtf4",
+      "baseName": "Kraken",
+      "mutation": "Candy"
+    },
+    {
+      "id": 10208,
+      "name": "Rainbow Hydra Bunny",
+      "price": 4212.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/rainbow-hydra-bunny.webp?v=mwi3wtf4",
+      "baseName": "Hydra Bunny",
+      "mutation": "Rainbow"
+    },
+    {
+      "id": 10216,
+      "name": "Radioactive Digi Narwhal",
+      "price": 4640.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/radioactive-digi-narwhal.webp?v=mwi3wtf4",
+      "baseName": "Digi Narwhal",
+      "mutation": "Radioactive"
+    },
+    {
+      "id": 10215,
+      "name": "Cyber Digi Narwhal",
+      "price": 4675.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/cyber-digi-narwhal.webp?v=mwi3wtf4",
+      "baseName": "Digi Narwhal",
+      "mutation": "Cyber"
+    },
+    {
+      "id": 10211,
+      "name": "Galaxy Kraken",
+      "price": 4783.0,
+      "rarity": "epic",
+      "image": "/img/brainrots/galaxy-kraken.webp?v=mwi3wtf4",
+      "baseName": "Kraken",
+      "mutation": "Galaxy"
+    },
+    {
+      "id": 3247,
+      "name": "Dragon Gingerini",
+      "price": 4913.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/dragon-gingerini.webp?v=mvbgmge8"
+    },
+    {
+      "id": 44,
+      "name": "Los Dragons",
+      "price": 5000.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/los-dragons.webp?v=mv9kymkw"
+    },
+    {
+      "id": 3255,
+      "name": "Antonio",
+      "price": 5500.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/antonio.webp?v=mvbglxvk"
+    },
+    {
+      "id": 10221,
+      "name": "Gold Antonio",
+      "price": 6200.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/gold-antonio.webp?v=mwi3wtf4",
+      "baseName": "Antonio",
+      "mutation": "Gold"
+    },
+    {
+      "id": 3248,
+      "name": "Love Love Bear",
+      "price": 6300.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/love-love-bear.webp?v=mvbgo0q0"
+    },
+    {
+      "id": 46,
+      "name": "Griffin",
+      "price": 6307.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/griffin.webp?v=mv9kyk9k"
+    },
+    {
+      "id": 10222,
+      "name": "Diamond Antonio",
+      "price": 6400.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/diamond-antonio.webp?v=mwi3wtf4",
+      "baseName": "Antonio",
+      "mutation": "Diamond"
+    },
+    {
+      "id": 10178,
+      "name": "Lava Griffin",
+      "price": 9077.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/lava-griffin.webp?v=mwi3wtf4",
+      "baseName": "Griffin",
+      "mutation": "Lava"
+    },
+    {
+      "id": 10179,
+      "name": "Galaxy Griffin",
+      "price": 9464.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/galaxy-griffin.webp?v=mwi3wtf4",
+      "baseName": "Griffin",
+      "mutation": "Galaxy"
+    },
+    {
+      "id": 10180,
+      "name": "Radioactive Griffin",
+      "price": 9466.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/radioactive-griffin.webp?v=mwi3wtf4",
+      "baseName": "Griffin",
+      "mutation": "Radioactive"
+    },
+    {
+      "id": 10181,
+      "name": "Cursed Griffin",
+      "price": 9466.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/cursed-griffin.webp?v=mwi3wtf4",
+      "baseName": "Griffin",
+      "mutation": "Cursed"
+    },
+    {
+      "id": 10140,
+      "name": "Dragon Skeletonini",
+      "price": 10000.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/dragon-skeletonini.webp?v=mwhzva80"
+    },
+    {
+      "id": 10223,
+      "name": "Candy Antonio",
+      "price": 10000.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/candy-antonio.webp?v=mwi3wtf4",
+      "baseName": "Antonio",
+      "mutation": "Candy"
+    },
+    {
+      "id": 45,
+      "name": "Arcadragon",
+      "price": 10860.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/arcadragon.webp?v=mv9kyh6g"
+    },
+    {
+      "id": 10224,
+      "name": "Rainbow Antonio",
+      "price": 11983.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/rainbow-antonio.webp?v=mwi3wtf4",
+      "baseName": "Antonio",
+      "mutation": "Rainbow"
+    },
+    {
+      "id": 3250,
+      "name": "Elefanto frigo",
+      "price": 12000.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/elefanto-frigo.webp?v=mvbgmmkg"
+    },
+    {
+      "id": 3245,
+      "name": "Skibidi Toilet",
+      "price": 13154.0,
+      "rarity": "og",
+      "image": "/img/brainrots/skibidi-toilet.webp?v=mvbgmdb4"
+    },
+    {
+      "id": 3244,
+      "name": "John Pork",
+      "price": 14530.0,
+      "rarity": "og",
+      "image": "/img/brainrots/john-pork.webp?v=mvbgnahk"
+    },
+    {
+      "id": 43,
+      "name": "Orchidox",
+      "price": 14932.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/orchidox.webp?v=mv9kyow8"
+    },
+    {
+      "id": 3243,
+      "name": "Meowl",
+      "price": 16820.0,
+      "rarity": "og",
+      "image": "/img/brainrots/meowl.webp?v=mvbgo64g"
+    },
+    {
+      "id": 42,
+      "name": "Signore Carapace",
+      "price": 33024.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/signore-carapace.webp?v=mv9kyiq0"
+    },
+    {
+      "id": 3271,
+      "name": "Pollaroidini",
+      "price": 40120.0,
+      "rarity": "legendary",
+      "image": "/img/brainrots/polaroidini.webp?v=mvbgug7c"
+    },
+    {
+      "id": 41,
+      "name": "Strawberry Elephant",
+      "price": 42509.0,
+      "rarity": "og",
+      "image": "/img/brainrots/strawberry-elephant.webp?v=mv9kyqfs"
+    },
+    {
+      "id": 5933,
+      "name": "10 монет",
+      "price": 10.0,
+      "rarity": "common",
+      "image": "/img/coins/10.webp?v=mvfhyu4w",
+      "coins": true
+    },
+    {
+      "id": 5932,
+      "name": "5 монет",
+      "price": 5.0,
+      "rarity": "common",
+      "image": "/img/coins/5.webp?v=mvfhyu4w",
+      "coins": true
+    },
+    {
+      "id": 5931,
+      "name": "3 монеты",
+      "price": 3.0,
+      "rarity": "common",
+      "image": "/img/coins/3.webp?v=mvfhyu4w",
+      "coins": true
+    },
+    {
+      "id": 5930,
+      "name": "2 монеты",
+      "price": 2.0,
+      "rarity": "common",
+      "image": "/img/coins/2.webp?v=mvfhyu4w",
+      "coins": true
+    },
+    {
+      "id": 126,
+      "name": "Lava Slap",
+      "price": 9.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/lava-slap.webp?v=mv9kylt4"
+    },
+    {
+      "id": 157,
+      "name": "La Grande Combinasion",
+      "price": 9.0,
+      "rarity": "common",
+      "image": "/img/brainrots/la-grande-combinasion.webp?v=mv9kyl1c"
+    },
+    {
+      "id": 119,
+      "name": "Phantom Slap",
+      "price": 7.0,
+      "rarity": "rare",
+      "image": "/img/brainrots/phantom-slap.webp?v=mv9kyow8"
     }
   ],
   "cases": [
     {
       "id": 29,
       "name": "За подписку",
-      "price": 0,
+      "image": "/img/cases/free-sub.webp?v=mve2n6pc",
+      "price": 0.0,
       "category": "free",
       "freeKind": "daily",
-      "image": "/img/cases/free-sub.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 62,
-          "weight": 1
+          "weight": 15.51
         },
         {
           "itemId": 3273,
-          "weight": 1
+          "weight": 1380.29
         },
         {
           "itemId": 117,
-          "weight": 1
+          "weight": 1851.34
         },
         {
           "itemId": 125,
-          "weight": 1
+          "weight": 3333.33
         },
         {
           "itemId": 134,
-          "weight": 1
+          "weight": 9369.71
         },
         {
           "itemId": 144,
-          "weight": 1
+          "weight": 16387.11
         },
         {
           "itemId": 151,
-          "weight": 1
+          "weight": 44194.17
         },
         {
           "itemId": 155,
-          "weight": 1
+          "weight": 68041.38
+        },
+        {
+          "itemId": 5933,
+          "weight": 89442.72
+        },
+        {
+          "itemId": 5932,
+          "weight": 252982.21
+        },
+        {
+          "itemId": 5931,
+          "weight": 544331.05
+        },
+        {
+          "itemId": 5930,
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 30,
       "name": "За тег",
-      "price": 0,
+      "image": "/img/cases/free-tag.webp?v=mve2n6pc",
+      "price": 0.0,
       "category": "free",
       "freeKind": "daily",
-      "image": "/img/cases/free-tag.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 62,
-          "weight": 1
+          "weight": 15.51
         },
         {
           "itemId": 103,
-          "weight": 1
+          "weight": 896.52
         },
         {
           "itemId": 114,
-          "weight": 1
+          "weight": 1647.02
         },
         {
           "itemId": 118,
-          "weight": 1
+          "weight": 1969.91
         },
         {
           "itemId": 125,
-          "weight": 1
+          "weight": 3333.33
         },
         {
           "itemId": 134,
-          "weight": 1
+          "weight": 9369.71
         },
         {
           "itemId": 144,
-          "weight": 1
+          "weight": 16387.11
         },
         {
           "itemId": 155,
-          "weight": 1
+          "weight": 68041.38
+        },
+        {
+          "itemId": 5933,
+          "weight": 89442.72
+        },
+        {
+          "itemId": 5932,
+          "weight": 252982.21
+        },
+        {
+          "itemId": 5931,
+          "weight": 544331.05
+        },
+        {
+          "itemId": 5930,
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 43,
       "name": "Базовый",
-      "price": 14,
+      "image": "/img/cases/bazovy.webp?v=mvnvamyw",
+      "price": 14.0,
       "category": "start",
       "freeKind": null,
-      "image": "/img/cases/bazovy.webp",
+      "isNew": false,
       "items": [
         {
-          "itemId": 8145,
-          "weight": 1
+          "itemId": 10156,
+          "weight": 11116.34
         },
         {
-          "itemId": 10130,
-          "weight": 1
+          "itemId": 10155,
+          "weight": 14229.95
+        },
+        {
+          "itemId": 10161,
+          "weight": 47728.7
+        },
+        {
+          "itemId": 10160,
+          "weight": 98141.62
+        },
+        {
+          "itemId": 8145,
+          "weight": 328602.65
         },
         {
           "itemId": 10134,
-          "weight": 1
+          "weight": 494105.88
+        },
+        {
+          "itemId": 10130,
+          "weight": 494105.88
         },
         {
           "itemId": 8139,
-          "weight": 1
+          "weight": 544331.05
         },
         {
           "itemId": 10128,
-          "weight": 1
+          "weight": 674660.01
         },
         {
           "itemId": 10132,
-          "weight": 1
+          "weight": 760725.77
         },
         {
           "itemId": 10131,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
+    },
+    {
+      "id": 54,
+      "name": "Алмазный",
+      "image": "/img/cases/lim-almazny.webp?v=mwtb0v28",
+      "price": 300.0,
+      "category": "limited",
+      "freeKind": null,
+      "isNew": false,
+      "items": [
+        {
+          "itemId": 47,
+          "weight": 4043.37
+        },
+        {
+          "itemId": 58,
+          "weight": 6885.3
+        },
+        {
+          "itemId": 3251,
+          "weight": 10124.49
+        },
+        {
+          "itemId": 62,
+          "weight": 13158.96
+        },
+        {
+          "itemId": 3257,
+          "weight": 18117.48
+        },
+        {
+          "itemId": 56,
+          "weight": 37104.81
+        },
+        {
+          "itemId": 53,
+          "weight": 45653.76
+        },
+        {
+          "itemId": 64,
+          "weight": 54427.99
+        },
+        {
+          "itemId": 3252,
+          "weight": 192450.09
+        },
+        {
+          "itemId": 72,
+          "weight": 256048.64
+        },
+        {
+          "itemId": 73,
+          "weight": 353553.39
+        },
+        {
+          "itemId": 94,
+          "weight": 518206.02
+        },
+        {
+          "itemId": 101,
+          "weight": 715541.75
+        },
+        {
+          "itemId": 93,
+          "weight": 1000000.0
+        }
+      ],
+      "limit": 500
     },
     {
       "id": 45,
       "name": "Нубини",
-      "price": 23,
+      "image": "/img/cases/nubinni.webp?v=mvnxrqj4",
+      "price": 23.0,
       "category": "start",
       "freeKind": null,
-      "image": "/img/cases/nubinni.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 88,
-          "weight": 1
+          "weight": 3333.33
+        },
+        {
+          "itemId": 10149,
+          "weight": 4516.6
+        },
+        {
+          "itemId": 10154,
+          "weight": 25365.86
+        },
+        {
+          "itemId": 10153,
+          "weight": 26501.55
         },
         {
           "itemId": 117,
-          "weight": 1
+          "weight": 27209.03
+        },
+        {
+          "itemId": 10152,
+          "weight": 94108.72
         },
         {
           "itemId": 134,
-          "weight": 1
+          "weight": 137706.07
         },
         {
           "itemId": 144,
-          "weight": 1
+          "weight": 240840.39
         },
         {
           "itemId": 3260,
-          "weight": 1
+          "weight": 252982.21
         },
         {
           "itemId": 140,
-          "weight": 1
+          "weight": 280565.86
         },
         {
           "itemId": 142,
-          "weight": 1
+          "weight": 296296.3
         },
         {
           "itemId": 145,
-          "weight": 1
+          "weight": 332553.76
         },
         {
           "itemId": 147,
-          "weight": 1
+          "weight": 376860.06
         },
         {
           "itemId": 148,
-          "weight": 1
+          "weight": 402844.88
         },
         {
           "itemId": 5467,
-          "weight": 1
+          "weight": 464758.0
         },
         {
           "itemId": 151,
-          "weight": 1
+          "weight": 649519.05
         },
         {
           "itemId": 153,
-          "weight": 1
+          "weight": 715541.75
         },
         {
           "itemId": 154,
-          "weight": 1
+          "weight": 793560.09
         },
         {
           "itemId": 155,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
+    },
+    {
+      "id": 55,
+      "name": "Кристальный",
+      "image": "/img/cases/lim-kristalny.webp?v=mwtb0v28",
+      "price": 600.0,
+      "category": "limited",
+      "freeKind": null,
+      "isNew": false,
+      "items": [
+        {
+          "itemId": 41,
+          "weight": 12.91
+        },
+        {
+          "itemId": 3243,
+          "weight": 51.86
+        },
+        {
+          "itemId": 10138,
+          "weight": 6250.0
+        },
+        {
+          "itemId": 52,
+          "weight": 10059.38
+        },
+        {
+          "itemId": 50,
+          "weight": 12988.56
+        },
+        {
+          "itemId": 58,
+          "weight": 19474.58
+        },
+        {
+          "itemId": 3251,
+          "weight": 28636.37
+        },
+        {
+          "itemId": 62,
+          "weight": 37219.16
+        },
+        {
+          "itemId": 3257,
+          "weight": 51243.98
+        },
+        {
+          "itemId": 56,
+          "weight": 104948.26
+        },
+        {
+          "itemId": 53,
+          "weight": 129128.35
+        },
+        {
+          "itemId": 71,
+          "weight": 347026.36
+        },
+        {
+          "itemId": 3259,
+          "weight": 197642.35
+        },
+        {
+          "itemId": 72,
+          "weight": 724214.93
+        },
+        {
+          "itemId": 73,
+          "weight": 1000000.0
+        }
+      ],
+      "limit": 500
     },
     {
       "id": 40,
       "name": "Слепы",
-      "price": 30,
+      "image": "/img/cases/slepy.webp?v=mveawg3c",
+      "price": 30.0,
       "category": "start",
       "freeKind": null,
-      "image": "/img/cases/slepy.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 3272,
-          "weight": 1
+          "weight": 1187.96
         },
         {
           "itemId": 85,
-          "weight": 1
+          "weight": 6429.88
+        },
+        {
+          "itemId": 10170,
+          "weight": 6510.42
+        },
+        {
+          "itemId": 10154,
+          "weight": 35449.87
+        },
+        {
+          "itemId": 10153,
+          "weight": 37037.04
         },
         {
           "itemId": 102,
-          "weight": 1
+          "weight": 17530.45
         },
         {
           "itemId": 115,
-          "weight": 1
+          "weight": 33829.12
         },
         {
           "itemId": 120,
-          "weight": 1
+          "weight": 61000.73
         },
         {
           "itemId": 104,
-          "weight": 1
+          "weight": 68465.32
         },
         {
           "itemId": 125,
-          "weight": 1
+          "weight": 68465.32
         },
         {
           "itemId": 128,
-          "weight": 1
+          "weight": 68465.32
         },
         {
           "itemId": 99,
-          "weight": 1
+          "weight": 68465.32
         },
         {
           "itemId": 131,
-          "weight": 1
+          "weight": 169372.45
+        },
+        {
+          "itemId": 10151,
+          "weight": 174692.81
         },
         {
           "itemId": 134,
-          "weight": 1
+          "weight": 192450.09
         },
         {
           "itemId": 137,
-          "weight": 1
+          "weight": 238528.34
         },
         {
           "itemId": 144,
-          "weight": 1
+          "weight": 336584.68
         },
         {
           "itemId": 3260,
-          "weight": 1
+          "weight": 353553.39
         },
         {
           "itemId": 142,
-          "weight": 1
+          "weight": 414086.66
         },
         {
           "itemId": 145,
-          "weight": 1
+          "weight": 464758.0
         },
         {
           "itemId": 147,
-          "weight": 1
+          "weight": 526677.95
         },
         {
           "itemId": 148,
-          "weight": 1
+          "weight": 562992.83
         },
         {
           "itemId": 3284,
-          "weight": 1
-        },
-        {
-          "itemId": 5467,
-          "weight": 1
+          "weight": 603681.61
         },
         {
           "itemId": 3266,
-          "weight": 1
+          "weight": 649519.05
+        },
+        {
+          "itemId": 5467,
+          "weight": 649519.05
         },
         {
           "itemId": 151,
-          "weight": 1
+          "weight": 907730.47
         },
         {
           "itemId": 153,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
+      "id": 53,
+      "name": "GTA VI",
+      "image": "/img/cases/lim-gta.webp?v=mwtb0v28",
+      "price": 1500.0,
+      "category": "limited",
+      "freeKind": null,
+      "isNew": false,
+      "items": [
+        {
+          "itemId": 3248,
+          "weight": 7008.62
+        },
+        {
+          "itemId": 3247,
+          "weight": 10177.08
+        },
+        {
+          "itemId": 48,
+          "weight": 38913.9
+        },
+        {
+          "itemId": 10138,
+          "weight": 48401.46
+        },
+        {
+          "itemId": 3256,
+          "weight": 70092.8
+        },
+        {
+          "itemId": 50,
+          "weight": 100586.47
+        },
+        {
+          "itemId": 10136,
+          "weight": 120714.52
+        },
+        {
+          "itemId": 58,
+          "weight": 150815.68
+        },
+        {
+          "itemId": 3251,
+          "weight": 221766.74
+        },
+        {
+          "itemId": 62,
+          "weight": 288233.83
+        },
+        {
+          "itemId": 3257,
+          "weight": 396845.35
+        },
+        {
+          "itemId": 67,
+          "weight": 728357.24
+        },
+        {
+          "itemId": 53,
+          "weight": 1000000.0
+        }
+      ],
+      "limit": 500
+    },
+    {
       "id": 44,
       "name": "Копейка",
-      "price": 50,
+      "image": "/img/cases/kopeyka.webp?v=mvnwlqyg",
+      "price": 50.0,
       "category": "start",
       "freeKind": null,
-      "image": "/img/cases/kopeyka.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 61,
-          "weight": 1
+          "weight": 465.11
         },
         {
           "itemId": 68,
-          "weight": 1
+          "weight": 5236.38
         },
         {
           "itemId": 88,
-          "weight": 1
+          "weight": 7172.19
+        },
+        {
+          "itemId": 10170,
+          "weight": 10023.44
         },
         {
           "itemId": 86,
-          "weight": 1
+          "weight": 10684.2
+        },
+        {
+          "itemId": 10150,
+          "weight": 14229.95
+        },
+        {
+          "itemId": 10174,
+          "weight": 17268.68
+        },
+        {
+          "itemId": 10158,
+          "weight": 17583.6
         },
         {
           "itemId": 102,
-          "weight": 1
+          "weight": 26989.9
         },
         {
           "itemId": 111,
-          "weight": 1
+          "weight": 43648.57
         },
         {
           "itemId": 117,
-          "weight": 1
+          "weight": 58544.51
         },
         {
           "itemId": 104,
-          "weight": 1
+          "weight": 105409.26
         },
         {
           "itemId": 99,
-          "weight": 1
+          "weight": 105409.26
         },
         {
           "itemId": 131,
-          "weight": 1
+          "weight": 260765.94
         },
         {
           "itemId": 81,
-          "weight": 1
+          "weight": 115661.01
         },
         {
           "itemId": 106,
-          "weight": 1
+          "weight": 159095.67
         },
         {
           "itemId": 3260,
-          "weight": 1
+          "weight": 544331.05
         },
         {
           "itemId": 142,
-          "weight": 1
+          "weight": 637528.12
         },
         {
           "itemId": 145,
-          "weight": 1
+          "weight": 715541.75
         },
         {
           "itemId": 3284,
-          "weight": 1
+          "weight": 929428.64
         },
         {
           "itemId": 5467,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 22,
       "name": "Секретный",
-      "price": 60,
+      "image": "/img/cases/sekretny.webp?v=mvdwsa40",
+      "price": 60.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/sekretny.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 51,
-          "weight": 1
+          "weight": 247.63
+        },
+        {
+          "itemId": 10176,
+          "weight": 6784.15
         },
         {
           "itemId": 70,
-          "weight": 1
+          "weight": 7982.7
+        },
+        {
+          "itemId": 10186,
+          "weight": 8040.19
         },
         {
           "itemId": 77,
-          "weight": 1
+          "weight": 11685.45
         },
         {
           "itemId": 78,
-          "weight": 1
+          "weight": 11794.16
         },
         {
           "itemId": 76,
-          "weight": 1
+          "weight": 19628.13
         },
         {
           "itemId": 92,
-          "weight": 1
+          "weight": 29322.54
         },
         {
           "itemId": 97,
-          "weight": 1
+          "weight": 41331.25
         },
         {
           "itemId": 103,
-          "weight": 1
+          "weight": 52083.33
         },
         {
           "itemId": 3273,
-          "weight": 1
+          "weight": 80187.54
         },
         {
           "itemId": 118,
-          "weight": 1
+          "weight": 114441.39
+        },
+        {
+          "itemId": 10152,
+          "weight": 371997.39
         },
         {
           "itemId": 109,
-          "weight": 1
+          "weight": 159095.67
         },
         {
           "itemId": 125,
-          "weight": 1
+          "weight": 193649.17
+        },
+        {
+          "itemId": 10151,
+          "weight": 494105.88
         },
         {
           "itemId": 134,
-          "weight": 1
-        },
-        {
-          "itemId": 135,
-          "weight": 1
+          "weight": 544331.05
         },
         {
           "itemId": 136,
-          "weight": 1
+          "weight": 625901.65
+        },
+        {
+          "itemId": 135,
+          "weight": 625901.65
         },
         {
           "itemId": 3275,
-          "weight": 1
+          "weight": 649519.05
         },
         {
           "itemId": 106,
-          "weight": 1
+          "weight": 292277.41
         },
         {
           "itemId": 3260,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 12,
       "name": "Обжорка",
-      "price": 70,
+      "image": "/img/cases/obzhorka.webp?v=mv9m2gzs",
+      "price": 70.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/obzhorka.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 61,
-          "weight": 1
+          "weight": 1266.51
+        },
+        {
+          "itemId": 10191,
+          "weight": 3308.1
+        },
+        {
+          "itemId": 10190,
+          "weight": 3630.7
         },
         {
           "itemId": 56,
-          "weight": 1
+          "weight": 3765.44
+        },
+        {
+          "itemId": 10166,
+          "weight": 10286.06
         },
         {
           "itemId": 78,
-          "weight": 1
+          "weight": 17481.63
         },
         {
           "itemId": 3252,
-          "weight": 1
+          "weight": 19530.07
         },
         {
           "itemId": 82,
-          "weight": 1
+          "weight": 22132.07
         },
         {
           "itemId": 83,
-          "weight": 1
+          "weight": 24488.16
         },
         {
           "itemId": 85,
-          "weight": 1
+          "weight": 26956.45
         },
         {
           "itemId": 73,
-          "weight": 1
+          "weight": 35879.03
         },
         {
-          "itemId": 97,
-          "weight": 1
+          "itemId": 10157,
+          "weight": 46603.84
         },
         {
           "itemId": 87,
-          "weight": 1
+          "weight": 56938.98
+        },
+        {
+          "itemId": 97,
+          "weight": 61262.34
         },
         {
           "itemId": 98,
-          "weight": 1
+          "weight": 69262.97
         },
         {
           "itemId": 101,
-          "weight": 1
+          "weight": 72614.05
         },
         {
           "itemId": 3261,
-          "weight": 1
+          "weight": 77199.38
         },
         {
           "itemId": 105,
-          "weight": 1
+          "weight": 97080.01
         },
         {
           "itemId": 111,
-          "weight": 1
+          "weight": 118856.22
         },
         {
           "itemId": 112,
-          "weight": 1
+          "weight": 127244.2
         },
         {
           "itemId": 115,
-          "weight": 1
+          "weight": 141824.31
         },
         {
           "itemId": 120,
-          "weight": 1
-        },
-        {
-          "itemId": 99,
-          "weight": 1
-        },
-        {
-          "itemId": 104,
-          "weight": 1
+          "weight": 255737.86
         },
         {
           "itemId": 128,
-          "weight": 1
+          "weight": 287032.23
+        },
+        {
+          "itemId": 99,
+          "weight": 287032.23
+        },
+        {
+          "itemId": 104,
+          "weight": 287032.23
         },
         {
           "itemId": 125,
-          "weight": 1
+          "weight": 287032.23
         },
         {
           "itemId": 131,
-          "weight": 1
+          "weight": 710072.66
         },
         {
           "itemId": 137,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 13,
       "name": "Куш",
-      "price": 90,
+      "image": "/img/cases/kush.webp?v=mv9m2gzs",
+      "price": 90.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/kush.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 51,
-          "weight": 1
+          "weight": 516.92
+        },
+        {
+          "itemId": 10172,
+          "weight": 4230.66
+        },
+        {
+          "itemId": 10171,
+          "weight": 4242.84
+        },
+        {
+          "itemId": 10183,
+          "weight": 3120.08
+        },
+        {
+          "itemId": 10187,
+          "weight": 15698.32
         },
         {
           "itemId": 70,
-          "weight": 1
+          "weight": 16663.33
         },
         {
           "itemId": 68,
-          "weight": 1
+          "weight": 20080.77
         },
         {
           "itemId": 78,
-          "weight": 1
+          "weight": 24619.49
         },
         {
           "itemId": 88,
-          "weight": 1
-        },
-        {
-          "itemId": 84,
-          "weight": 1
+          "weight": 27504.33
         },
         {
           "itemId": 86,
-          "weight": 1
+          "weight": 40972.37
+        },
+        {
+          "itemId": 84,
+          "weight": 64477.69
         },
         {
           "itemId": 96,
-          "weight": 1
+          "weight": 84459.86
         },
         {
           "itemId": 102,
-          "weight": 1
+          "weight": 103502.38
         },
         {
           "itemId": 103,
-          "weight": 1
+          "weight": 108720.39
         },
         {
           "itemId": 108,
-          "weight": 1
+          "weight": 159352.34
         },
         {
           "itemId": 116,
-          "weight": 1
+          "weight": 207463.15
         },
         {
           "itemId": 117,
-          "weight": 1
+          "weight": 224509.8
         },
         {
           "itemId": 118,
-          "weight": 1
+          "weight": 238888.56
         },
         {
           "itemId": 109,
-          "weight": 1
+          "weight": 332101.31
         },
         {
           "itemId": 131,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 27,
       "name": "Красный",
-      "price": 200,
+      "image": "/img/cases/krasny.webp?v=mve0f2g0",
+      "price": 200.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/krasny.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 45,
-          "weight": 1
+          "weight": 207.14
         },
         {
           "itemId": 3248,
-          "weight": 1
+          "weight": 468.81
+        },
+        {
+          "itemId": 10197,
+          "weight": 8696.69
+        },
+        {
+          "itemId": 10200,
+          "weight": 9217.66
+        },
+        {
+          "itemId": 10184,
+          "weight": 15998.57
         },
         {
           "itemId": 3257,
-          "weight": 1
+          "weight": 26544.98
         },
         {
           "itemId": 63,
-          "weight": 1
+          "weight": 30335.13
         },
         {
           "itemId": 57,
-          "weight": 1
+          "weight": 31644.45
         },
         {
           "itemId": 67,
-          "weight": 1
+          "weight": 48719.81
+        },
+        {
+          "itemId": 10177,
+          "weight": 164316.77
         },
         {
           "itemId": 64,
-          "weight": 1
+          "weight": 79745.62
         },
         {
           "itemId": 76,
-          "weight": 1
+          "weight": 420042.09
         },
         {
           "itemId": 94,
-          "weight": 1
-        },
-        {
-          "itemId": 97,
-          "weight": 1
+          "weight": 759253.88
         },
         {
           "itemId": 89,
-          "weight": 1
+          "weight": 884489.15
         },
         {
           "itemId": 3278,
-          "weight": 1
+          "weight": 884489.15
+        },
+        {
+          "itemId": 97,
+          "weight": 884489.15
         },
         {
           "itemId": 98,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 28,
       "name": "Комбо",
-      "price": 200,
-      "category": "standard",
+      "image": "/img/cases/kombo.webp?v=mwhy8uts",
+      "price": 200.0,
+      "category": "pixel",
       "freeKind": null,
-      "image": "/img/cases/kombo.webp",
+      "isNew": true,
       "items": [
         {
           "itemId": 44,
-          "weight": 1
+          "weight": 473.06
         },
         {
           "itemId": 51,
-          "weight": 1
+          "weight": 3780.87
         },
         {
           "itemId": 55,
-          "weight": 1
+          "weight": 6508.93
+        },
+        {
+          "itemId": 10143,
+          "weight": 6702.28
+        },
+        {
+          "itemId": 10193,
+          "weight": 9575.98
+        },
+        {
+          "itemId": 10192,
+          "weight": 12150.31
+        },
+        {
+          "itemId": 10191,
+          "weight": 34075.98
         },
         {
           "itemId": 56,
-          "weight": 1
+          "weight": 38786.99
         },
         {
           "itemId": 70,
-          "weight": 1
+          "weight": 121880.66
         },
         {
           "itemId": 78,
-          "weight": 1
+          "weight": 180074.43
         },
         {
           "itemId": 91,
-          "weight": 1
+          "weight": 396009.67
         },
         {
           "itemId": 96,
-          "weight": 1
-        },
-        {
-          "itemId": 97,
-          "weight": 1
+          "weight": 617765.03
         },
         {
           "itemId": 89,
-          "weight": 1
+          "weight": 631050.02
+        },
+        {
+          "itemId": 97,
+          "weight": 631050.02
         },
         {
           "itemId": 3278,
-          "weight": 1
+          "weight": 631050.02
         },
         {
           "itemId": 101,
-          "weight": 1
+          "weight": 747981.43
         },
         {
           "itemId": 105,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 24,
       "name": "Галактический",
-      "price": 220,
+      "image": "/img/cases/galakticheskiy.webp?v=mvdwsa40",
+      "price": 220.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/galakticheskiy.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 49,
-          "weight": 1
+          "weight": 1956.89
+        },
+        {
+          "itemId": 10209,
+          "weight": 3082.74
         },
         {
           "itemId": 52,
-          "weight": 1
+          "weight": 3556.53
+        },
+        {
+          "itemId": 10205,
+          "weight": 3568.01
         },
         {
           "itemId": 54,
-          "weight": 1
+          "weight": 4399.35
+        },
+        {
+          "itemId": 10199,
+          "weight": 6723.3
         },
         {
           "itemId": 58,
-          "weight": 1
+          "weight": 6885.3
         },
         {
           "itemId": 3251,
-          "weight": 1
+          "weight": 10124.49
         },
         {
           "itemId": 57,
-          "weight": 1
+          "weight": 21597.97
         },
         {
           "itemId": 3272,
-          "weight": 1
+          "weight": 49076.94
         },
         {
           "itemId": 68,
-          "weight": 1
+          "weight": 140506.82
         },
         {
           "itemId": 76,
-          "weight": 1
-        },
-        {
-          "itemId": 91,
-          "weight": 1
-        },
-        {
-          "itemId": 92,
-          "weight": 1
-        },
-        {
-          "itemId": 93,
-          "weight": 1
-        },
-        {
-          "itemId": 94,
-          "weight": 1
-        },
-        {
-          "itemId": 80,
-          "weight": 1
-        },
-        {
-          "itemId": 3277,
-          "weight": 1
+          "weight": 286687.16
         },
         {
           "itemId": 86,
-          "weight": 1
+          "weight": 286687.16
+        },
+        {
+          "itemId": 91,
+          "weight": 378834.87
+        },
+        {
+          "itemId": 92,
+          "weight": 428283.16
+        },
+        {
+          "itemId": 10175,
+          "weight": 451155.88
+        },
+        {
+          "itemId": 94,
+          "weight": 518206.02
+        },
+        {
+          "itemId": 3277,
+          "weight": 544331.05
+        },
+        {
+          "itemId": 80,
+          "weight": 544331.05
         },
         {
           "itemId": 98,
-          "weight": 1
+          "weight": 682520.08
         },
         {
           "itemId": 101,
-          "weight": 1
+          "weight": 715541.75
+        },
+        {
+          "itemId": 93,
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 41,
       "name": "Тако Блок",
-      "price": 230,
+      "image": "/img/cases/taco-blok.webp?v=mveawg3c",
+      "price": 230.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/taco-blok.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 51,
-          "weight": 1
+          "weight": 3616.9
+        },
+        {
+          "itemId": 10144,
+          "weight": 7530.9
         },
         {
           "itemId": 3257,
-          "weight": 1
+          "weight": 18117.48
+        },
+        {
+          "itemId": 10220,
+          "weight": 107979.7
         },
         {
           "itemId": 70,
-          "weight": 1
+          "weight": 116594.74
+        },
+        {
+          "itemId": 10219,
+          "weight": 150777.99
         },
         {
           "itemId": 78,
-          "weight": 1
+          "weight": 172264.67
         },
         {
           "itemId": 3259,
-          "weight": 1
+          "weight": 69877.12
         },
         {
           "itemId": 82,
-          "weight": 1
+          "weight": 218090.31
         },
         {
           "itemId": 83,
-          "weight": 1
+          "weight": 241307.29
         },
         {
           "itemId": 85,
-          "weight": 1
+          "weight": 265629.9
         },
         {
           "itemId": 73,
-          "weight": 1
-        },
-        {
-          "itemId": 93,
-          "weight": 1
-        },
-        {
-          "itemId": 97,
-          "weight": 1
+          "weight": 353553.39
         },
         {
           "itemId": 87,
-          "weight": 1
+          "weight": 561078.98
+        },
+        {
+          "itemId": 97,
+          "weight": 603681.61
         },
         {
           "itemId": 98,
-          "weight": 1
+          "weight": 682520.08
+        },
+        {
+          "itemId": 10148,
+          "weight": 682520.08
         },
         {
           "itemId": 101,
-          "weight": 1
+          "weight": 715541.75
+        },
+        {
+          "itemId": 93,
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 25,
       "name": "Драконий клад",
-      "price": 240,
+      "image": "/img/cases/drakoniy-klad.webp?v=mvdwsa40",
+      "price": 240.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/drakoniy-klad.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 3247,
-          "weight": 1
+          "weight": 464.62
         },
         {
           "itemId": 48,
-          "weight": 1
+          "weight": 1776.57
+        },
+        {
+          "itemId": 10202,
+          "weight": 2910.74
+        },
+        {
+          "itemId": 10146,
+          "weight": 4118.23
         },
         {
           "itemId": 59,
-          "weight": 1
+          "weight": 7752.02
+        },
+        {
+          "itemId": 10164,
+          "weight": 10256.83
         },
         {
           "itemId": 62,
-          "weight": 1
+          "weight": 13158.96
         },
         {
-          "itemId": 56,
-          "weight": 1
+          "itemId": 10168,
+          "weight": 32998.99
         },
         {
           "itemId": 57,
-          "weight": 1
+          "weight": 21597.97
+        },
+        {
+          "itemId": 56,
+          "weight": 37104.81
         },
         {
           "itemId": 70,
-          "weight": 1
+          "weight": 116594.74
         },
         {
           "itemId": 75,
-          "weight": 1
+          "weight": 140506.82
         },
         {
           "itemId": 78,
-          "weight": 1
+          "weight": 172264.67
         },
         {
           "itemId": 72,
-          "weight": 1
-        },
-        {
-          "itemId": 69,
-          "weight": 1
-        },
-        {
-          "itemId": 90,
-          "weight": 1
-        },
-        {
-          "itemId": 84,
-          "weight": 1
-        },
-        {
-          "itemId": 93,
-          "weight": 1
+          "weight": 256048.64
         },
         {
           "itemId": 86,
-          "weight": 1
+          "weight": 286687.16
+        },
+        {
+          "itemId": 69,
+          "weight": 353553.39
+        },
+        {
+          "itemId": 90,
+          "weight": 431959.4
+        },
+        {
+          "itemId": 84,
+          "weight": 451155.88
         },
         {
           "itemId": 3278,
-          "weight": 1
+          "weight": 603681.61
         },
         {
           "itemId": 98,
-          "weight": 1
+          "weight": 682520.08
         },
         {
           "itemId": 103,
-          "weight": 1
+          "weight": 760725.77
+        },
+        {
+          "itemId": 10147,
+          "weight": 832496.34
+        },
+        {
+          "itemId": 93,
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 16,
       "name": "Механика",
-      "price": 320,
+      "image": "/img/cases/mehanika.webp?v=mv9m2gzs",
+      "price": 320.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/mehanika.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 46,
-          "weight": 1
+          "weight": 739.51
+        },
+        {
+          "itemId": 10214,
+          "weight": 7346.31
+        },
+        {
+          "itemId": 10213,
+          "weight": 7925.38
+        },
+        {
+          "itemId": 10204,
+          "weight": 8829.07
         },
         {
           "itemId": 47,
-          "weight": 1
+          "weight": 9360.54
+        },
+        {
+          "itemId": 10169,
+          "weight": 75460.2
         },
         {
           "itemId": 60,
-          "weight": 1
+          "weight": 39436.31
         },
         {
           "itemId": 53,
-          "weight": 1
+          "weight": 105689.94
         },
         {
           "itemId": 64,
-          "weight": 1
+          "weight": 126002.56
         },
         {
           "itemId": 3262,
-          "weight": 1
+          "weight": 127517.61
         },
         {
           "itemId": 74,
-          "weight": 1
+          "weight": 320073.46
         },
         {
           "itemId": 75,
-          "weight": 1
+          "weight": 325277.85
         },
         {
           "itemId": 78,
-          "weight": 1
+          "weight": 398798.29
         },
         {
           "itemId": 88,
-          "weight": 1
+          "weight": 445528.19
         },
         {
           "itemId": 3264,
-          "weight": 1
+          "weight": 190455.81
         },
         {
           "itemId": 72,
-          "weight": 1
+          "weight": 592760.9
         },
         {
           "itemId": 85,
-          "weight": 1
+          "weight": 614941.81
         },
         {
           "itemId": 76,
-          "weight": 1
+          "weight": 663690.07
         },
         {
           "itemId": 3269,
-          "weight": 1
+          "weight": 663690.07
         },
         {
           "itemId": 69,
-          "weight": 1
+          "weight": 818487.55
         },
         {
           "itemId": 92,
-          "weight": 1
+          "weight": 991489.39
         },
         {
           "itemId": 90,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 26,
       "name": "Кошмары",
-      "price": 400,
+      "image": "/img/cases/koshmary.webp?v=mvdwsa40",
+      "price": 400.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/koshmary.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 3247,
-          "weight": 1
+          "weight": 1620.66
+        },
+        {
+          "itemId": 10215,
+          "weight": 4364.95
+        },
+        {
+          "itemId": 10210,
+          "weight": 10062.19
         },
         {
           "itemId": 51,
-          "weight": 1
+          "weight": 12616.18
         },
         {
           "itemId": 47,
-          "weight": 1
+          "weight": 14103.78
         },
         {
           "itemId": 50,
-          "weight": 1
+          "weight": 16017.99
+        },
+        {
+          "itemId": 10165,
+          "weight": 36585.32
+        },
+        {
+          "itemId": 10188,
+          "weight": 113177.86
         },
         {
           "itemId": 3257,
-          "weight": 1
+          "weight": 63196.01
         },
         {
           "itemId": 57,
-          "weight": 1
+          "weight": 75336.37
         },
         {
           "itemId": 66,
-          "weight": 1
+          "weight": 107875.88
         },
         {
           "itemId": 53,
-          "weight": 1
+          "weight": 159245.93
         },
         {
           "itemId": 71,
-          "weight": 1
+          "weight": 427965.95
         },
         {
           "itemId": 64,
-          "weight": 1
+          "weight": 189851.51
         },
         {
           "itemId": 3262,
-          "weight": 1
+          "weight": 192134.27
         },
         {
           "itemId": 3259,
-          "weight": 1
+          "weight": 243739.98
         },
         {
           "itemId": 3252,
-          "weight": 1
+          "weight": 671289.53
         },
         {
           "itemId": 3264,
-          "weight": 1
+          "weight": 286964.98
         },
         {
           "itemId": 82,
-          "weight": 1
+          "weight": 760725.77
         },
         {
           "itemId": 83,
-          "weight": 1
+          "weight": 841709.43
         },
         {
           "itemId": 72,
-          "weight": 1
+          "weight": 893129.09
         },
         {
           "itemId": 76,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 18,
       "name": "Глубина",
-      "price": 650,
+      "image": "/img/cases/glubina.webp?v=mv9m2hrk",
+      "price": 650.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/glubina.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 3250,
-          "weight": 1
+          "weight": 713.14
+        },
+        {
+          "itemId": 10208,
+          "weight": 8573.39
+        },
+        {
+          "itemId": 10212,
+          "weight": 9002.72
         },
         {
           "itemId": 48,
-          "weight": 1
+          "weight": 10408.94
+        },
+        {
+          "itemId": 10203,
+          "weight": 11995.56
         },
         {
           "itemId": 3256,
-          "weight": 1
-        },
-        {
-          "itemId": 47,
-          "weight": 1
+          "weight": 18748.87
         },
         {
           "itemId": 52,
-          "weight": 1
+          "weight": 20837.77
+        },
+        {
+          "itemId": 10201,
+          "weight": 23574.39
+        },
+        {
+          "itemId": 47,
+          "weight": 23690.21
         },
         {
           "itemId": 54,
-          "weight": 1
+          "weight": 25775.87
         },
         {
           "itemId": 55,
-          "weight": 1
+          "weight": 36481.99
         },
         {
           "itemId": 59,
-          "weight": 1
+          "weight": 45419.27
         },
         {
           "itemId": 3251,
-          "weight": 1
+          "weight": 59319.58
         },
         {
           "itemId": 63,
-          "weight": 1
-        },
-        {
-          "itemId": 3272,
-          "weight": 1
+          "weight": 121307.12
         },
         {
           "itemId": 70,
-          "weight": 1
+          "weight": 683131.02
         },
         {
           "itemId": 71,
-          "weight": 1
+          "weight": 718857.0
+        },
+        {
+          "itemId": 3272,
+          "weight": 287542.8
         },
         {
           "itemId": 3262,
-          "weight": 1
+          "weight": 322729.1
         },
         {
           "itemId": 68,
-          "weight": 1
+          "weight": 823232.4
         },
         {
           "itemId": 77,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 42,
       "name": "Rolex",
-      "price": 1000,
+      "image": "/img/cases/rolex.webp?v=mveawg3c",
+      "price": 1000.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/rolex.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 43,
-          "weight": 1
+          "weight": 1786.76
+        },
+        {
+          "itemId": 10221,
+          "weight": 6678.13
         },
         {
           "itemId": 3247,
-          "weight": 1
+          "weight": 9467.22
+        },
+        {
+          "itemId": 10208,
+          "weight": 29816.04
         },
         {
           "itemId": 48,
-          "weight": 1
+          "weight": 36199.61
+        },
+        {
+          "itemId": 10203,
+          "weight": 41717.46
+        },
+        {
+          "itemId": 10214,
+          "weight": 64659.84
         },
         {
           "itemId": 47,
-          "weight": 1
+          "weight": 82388.45
         },
         {
           "itemId": 54,
-          "weight": 1
+          "weight": 89641.85
         },
         {
           "itemId": 55,
-          "weight": 1
+          "weight": 126874.98
         },
         {
           "itemId": 58,
-          "weight": 1
+          "weight": 140296.12
         },
         {
           "itemId": 59,
-          "weight": 1
+          "weight": 157956.57
         },
         {
           "itemId": 62,
-          "weight": 1
+          "weight": 268129.19
         },
         {
           "itemId": 63,
-          "weight": 1
-        },
-        {
-          "itemId": 56,
-          "weight": 1
+          "weight": 421875.0
         },
         {
           "itemId": 57,
-          "weight": 1
+          "weight": 440083.89
         },
         {
           "itemId": 66,
-          "weight": 1
+          "weight": 630166.25
+        },
+        {
+          "itemId": 56,
+          "weight": 756053.98
         },
         {
           "itemId": 53,
-          "weight": 1
+          "weight": 930248.85
         },
         {
           "itemId": 3272,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 20,
       "name": "Логово драконов",
-      "price": 2500,
+      "image": "/img/cases/drakony.webp?v=mv9m2hrk",
+      "price": 2500.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/drakony.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 45,
-          "weight": 1
+          "weight": 10743.7
+        },
+        {
+          "itemId": 10223,
+          "weight": 12159.02
+        },
+        {
+          "itemId": 10180,
+          "weight": 13202.27
         },
         {
           "itemId": 46,
-          "weight": 1
+          "weight": 24275.28
         },
         {
           "itemId": 3248,
-          "weight": 1
+          "weight": 24315.75
         },
         {
           "itemId": 44,
-          "weight": 1
+          "weight": 34390.89
         },
         {
           "itemId": 48,
-          "weight": 1
+          "weight": 135008.09
         },
         {
           "itemId": 3246,
-          "weight": 1
+          "weight": 146803.49
         },
         {
           "itemId": 49,
-          "weight": 1
+          "weight": 148711.39
         },
         {
           "itemId": 51,
-          "weight": 1
+          "weight": 274862.01
+        },
+        {
+          "itemId": 10201,
+          "weight": 305769.29
+        },
+        {
+          "itemId": 10146,
+          "weight": 312960.26
         },
         {
           "itemId": 59,
-          "weight": 1
+          "weight": 589106.2
         },
         {
           "itemId": 62,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 21,
       "name": "ОГ",
-      "price": 9800,
+      "image": "/img/cases/og.webp?v=mvbitxi8",
+      "price": 9800.0,
       "category": "standard",
       "freeKind": null,
-      "image": "/img/cases/og.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 41,
-          "weight": 1
+          "weight": 11634.9
         },
         {
           "itemId": 3243,
-          "weight": 1
+          "weight": 46746.06
         },
         {
           "itemId": 3244,
-          "weight": 1
+          "weight": 58221.8
         },
         {
           "itemId": 3245,
-          "weight": 1
+          "weight": 67592.31
         },
         {
           "itemId": 3250,
-          "weight": 1
+          "weight": 310293.13
+        },
+        {
+          "itemId": 10224,
+          "weight": 310953.68
         },
         {
           "itemId": 45,
-          "weight": 1
+          "weight": 360412.04
+        },
+        {
+          "itemId": 10223,
+          "weight": 407890.92
+        },
+        {
+          "itemId": 10178,
+          "weight": 471661.61
         },
         {
           "itemId": 46,
-          "weight": 1
+          "weight": 814347.54
         },
         {
           "itemId": 3248,
-          "weight": 1
+          "weight": 815705.16
         },
         {
           "itemId": 3255,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 35,
       "name": "Платина 1",
-      "price": 250,
+      "image": "/img/cases/platina-1.webp?v=mve4jy0g",
+      "price": 250.0,
       "category": "platina",
       "freeKind": null,
-      "image": "/img/cases/platina-1.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 49,
-          "weight": 1
+          "weight": 2734.83
         },
         {
           "itemId": 50,
-          "weight": 1
+          "weight": 6417.73
+        },
+        {
+          "itemId": 10198,
+          "weight": 8295.35
+        },
+        {
+          "itemId": 10185,
+          "weight": 11709.58
+        },
+        {
+          "itemId": 10173,
+          "weight": 35465.18
+        },
+        {
+          "itemId": 10163,
+          "weight": 14658.18
+        },
+        {
+          "itemId": 10167,
+          "weight": 46331.82
         },
         {
           "itemId": 57,
-          "weight": 1
-        },
-        {
-          "itemId": 70,
-          "weight": 1
+          "weight": 30184.08
         },
         {
           "itemId": 67,
-          "weight": 1
+          "weight": 46471.43
+        },
+        {
+          "itemId": 70,
+          "weight": 162946.11
         },
         {
           "itemId": 78,
-          "weight": 1
-        },
-        {
-          "itemId": 69,
-          "weight": 1
-        },
-        {
-          "itemId": 92,
-          "weight": 1
-        },
-        {
-          "itemId": 90,
-          "weight": 1
-        },
-        {
-          "itemId": 84,
-          "weight": 1
+          "weight": 240747.2
         },
         {
           "itemId": 86,
-          "weight": 1
+          "weight": 400657.49
+        },
+        {
+          "itemId": 69,
+          "weight": 494105.88
+        },
+        {
+          "itemId": 92,
+          "weight": 598543.91
+        },
+        {
+          "itemId": 90,
+          "weight": 603681.61
+        },
+        {
+          "itemId": 84,
+          "weight": 630509.5
         },
         {
           "itemId": 96,
-          "weight": 1
+          "weight": 825909.58
         },
         {
           "itemId": 98,
-          "weight": 1
+          "weight": 953850.81
         },
         {
           "itemId": 101,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 36,
       "name": "Платина 2",
-      "price": 500,
+      "image": "/img/cases/platina-2.webp?v=mve4jys8",
+      "price": 500.0,
       "category": "platina",
       "freeKind": null,
-      "image": "/img/cases/platina-2.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 3248,
-          "weight": 1
+          "weight": 1857.43
         },
         {
-          "itemId": 47,
-          "weight": 1
+          "itemId": 10211,
+          "weight": 7019.61
+        },
+        {
+          "itemId": 10215,
+          "weight": 7264.26
+        },
+        {
+          "itemId": 10207,
+          "weight": 11271.95
         },
         {
           "itemId": 52,
-          "weight": 1
+          "weight": 20645.71
+        },
+        {
+          "itemId": 47,
+          "weight": 23471.86
+        },
+        {
+          "itemId": 10142,
+          "weight": 72881.06
         },
         {
           "itemId": 62,
-          "weight": 1
-        },
-        {
-          "itemId": 53,
-          "weight": 1
+          "weight": 76388.04
         },
         {
           "itemId": 67,
-          "weight": 1
+          "weight": 193030.0
+        },
+        {
+          "itemId": 53,
+          "weight": 265021.06
         },
         {
           "itemId": 64,
-          "weight": 1
+          "weight": 315955.61
         },
         {
           "itemId": 74,
-          "weight": 1
+          "weight": 802594.87
         },
         {
           "itemId": 68,
-          "weight": 1
+          "weight": 815645.04
         },
         {
           "itemId": 75,
-          "weight": 1
+          "weight": 815645.04
         },
         {
           "itemId": 78,
-          "weight": 1
+          "weight": 1000000.0
         },
         {
           "itemId": 3264,
-          "weight": 1
+          "weight": 477574.28
         }
       ]
     },
     {
       "id": 37,
       "name": "Платина 3",
-      "price": 1000,
+      "image": "/img/cases/platina-3.webp?v=mve4jys8",
+      "price": 1000.0,
       "category": "platina",
       "freeKind": null,
-      "image": "/img/cases/platina-3.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 45,
-          "weight": 1
+          "weight": 2880.7
+        },
+        {
+          "itemId": 10222,
+          "weight": 6367.55
+        },
+        {
+          "itemId": 10216,
+          "weight": 25787.28
         },
         {
           "itemId": 47,
-          "weight": 1
+          "weight": 82388.45
         },
         {
           "itemId": 54,
-          "weight": 1
+          "weight": 89641.85
         },
         {
           "itemId": 55,
-          "weight": 1
+          "weight": 126874.98
         },
         {
           "itemId": 59,
-          "weight": 1
+          "weight": 157956.57
+        },
+        {
+          "itemId": 10141,
+          "weight": 264455.29
         },
         {
           "itemId": 62,
-          "weight": 1
+          "weight": 268129.19
         },
         {
           "itemId": 60,
-          "weight": 1
+          "weight": 347105.71
         },
         {
           "itemId": 3257,
-          "weight": 1
+          "weight": 369164.93
         },
         {
           "itemId": 63,
-          "weight": 1
+          "weight": 421875.0
         },
         {
           "itemId": 57,
-          "weight": 1
+          "weight": 440083.89
         },
         {
-          "itemId": 56,
-          "weight": 1
+          "itemId": 10162,
+          "weight": 499880.36
         },
         {
           "itemId": 66,
-          "weight": 1
+          "weight": 630166.25
+        },
+        {
+          "itemId": 56,
+          "weight": 756053.98
         },
         {
           "itemId": 53,
-          "weight": 1
+          "weight": 930248.85
         },
         {
           "itemId": 3272,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 38,
       "name": "Платина 4",
-      "price": 2000,
+      "image": "/img/cases/platina-4.webp?v=mve4jys8",
+      "price": 2000.0,
       "category": "platina",
       "freeKind": null,
-      "image": "/img/cases/platina-4.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 3271,
-          "weight": 1
+          "weight": 1595.35
         },
         {
           "itemId": 43,
-          "weight": 1
+          "weight": 7026.19
+        },
+        {
+          "itemId": 10224,
+          "weight": 9773.46
         },
         {
           "itemId": 45,
-          "weight": 1
+          "weight": 11327.97
         },
         {
           "itemId": 3248,
-          "weight": 1
+          "weight": 25638.1
+        },
+        {
+          "itemId": 10211,
+          "weight": 96891.61
+        },
+        {
+          "itemId": 10207,
+          "weight": 155586.54
         },
         {
           "itemId": 49,
-          "weight": 1
+          "weight": 156798.73
         },
         {
-          "itemId": 51,
-          "weight": 1
-        },
-        {
-          "itemId": 47,
-          "weight": 1
+          "itemId": 10202,
+          "weight": 233227.63
         },
         {
           "itemId": 52,
-          "weight": 1
+          "weight": 284972.44
+        },
+        {
+          "itemId": 51,
+          "weight": 289809.78
+        },
+        {
+          "itemId": 47,
+          "weight": 323981.77
         },
         {
           "itemId": 54,
-          "weight": 1
+          "weight": 352504.79
         },
         {
           "itemId": 55,
-          "weight": 1
+          "weight": 498919.18
         },
         {
           "itemId": 58,
-          "weight": 1
+          "weight": 551696.03
         },
         {
           "itemId": 59,
-          "weight": 1
+          "weight": 621143.44
         },
         {
           "itemId": 3251,
-          "weight": 1
+          "weight": 811240.76
         },
         {
           "itemId": 61,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 39,
       "name": "Платина 5",
-      "price": 3000,
+      "image": "/img/cases/platina-5.webp?v=mve4jys8",
+      "price": 3000.0,
       "category": "platina",
       "freeKind": null,
-      "image": "/img/cases/platina-5.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 42,
-          "weight": 1
+          "weight": 3872.15
         },
         {
           "itemId": 45,
-          "weight": 1
+          "weight": 20532.99
+        },
+        {
+          "itemId": 10181,
+          "weight": 25231.74
+        },
+        {
+          "itemId": 10179,
+          "weight": 25239.73
         },
         {
           "itemId": 46,
-          "weight": 1
+          "weight": 46394.09
         },
         {
           "itemId": 3247,
-          "weight": 1
+          "weight": 67480.26
+        },
+        {
+          "itemId": 10212,
+          "weight": 223164.87
         },
         {
           "itemId": 48,
-          "weight": 1
+          "weight": 258022.91
         },
         {
           "itemId": 49,
-          "weight": 1
+          "weight": 284212.17
+        },
+        {
+          "itemId": 10206,
+          "weight": 284335.08
         },
         {
           "itemId": 3256,
-          "weight": 1
-        },
-        {
-          "itemId": 51,
-          "weight": 1
-        },
-        {
-          "itemId": 47,
-          "weight": 1
+          "weight": 464758.0
         },
         {
           "itemId": 52,
-          "weight": 1
+          "weight": 516538.87
         },
         {
-          "itemId": 50,
-          "weight": 1
+          "itemId": 51,
+          "weight": 525306.99
+        },
+        {
+          "itemId": 47,
+          "weight": 587246.87
         },
         {
           "itemId": 54,
-          "weight": 1
+          "weight": 638947.48
+        },
+        {
+          "itemId": 50,
+          "weight": 666949.66
         },
         {
           "itemId": 55,
-          "weight": 1
+          "weight": 904337.09
         },
         {
           "itemId": 58,
-          "weight": 1
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 31,
       "name": "Skibidi ALL-IN",
-      "price": 29,
+      "image": "/img/cases/allin-skibidi.webp?v=mve2n6pc",
+      "price": 29.0,
       "category": "allin",
       "freeKind": null,
-      "image": "/img/cases/allin-skibidi.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 3245,
-          "weight": 1
+          "weight": 0.3
+        },
+        {
+          "itemId": 130,
+          "weight": 308363.88
+        },
+        {
+          "itemId": 126,
+          "weight": 416666.67
         },
         {
           "itemId": 157,
-          "weight": 1
+          "weight": 1000000.0
+        },
+        {
+          "itemId": 119,
+          "weight": 607442.9
         }
       ]
     },
     {
       "id": 32,
       "name": "Meowl ALL-IN",
-      "price": 39,
+      "image": "/img/cases/allin-meowl.webp?v=mve2n6pc",
+      "price": 39.0,
       "category": "allin",
       "freeKind": null,
-      "image": "/img/cases/allin-meowl.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 3243,
-          "weight": 1
+          "weight": 0.36
         },
         {
           "itemId": 153,
-          "weight": 1
+          "weight": 806822.76
+        },
+        {
+          "itemId": 8139,
+          "weight": 806822.76
         },
         {
           "itemId": 154,
-          "weight": 1
+          "weight": 894793.82
+        },
+        {
+          "itemId": 10128,
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 33,
       "name": "Pork ALL-IN",
-      "price": 39,
+      "image": "/img/cases/allin-pork.webp?v=mve2n5xk",
+      "price": 39.0,
       "category": "allin",
       "freeKind": null,
-      "image": "/img/cases/allin-pork.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 3244,
-          "weight": 1
+          "weight": 0.45
         },
         {
           "itemId": 153,
-          "weight": 1
+          "weight": 806822.76
+        },
+        {
+          "itemId": 8139,
+          "weight": 806822.76
         },
         {
           "itemId": 154,
-          "weight": 1
+          "weight": 894793.82
+        },
+        {
+          "itemId": 10128,
+          "weight": 1000000.0
         }
       ]
     },
     {
       "id": 34,
       "name": "Elephant ALL-IN",
-      "price": 39,
+      "image": "/img/cases/allin-elephant.webp?v=mve2n5xk",
+      "price": 39.0,
       "category": "allin",
       "freeKind": null,
-      "image": "/img/cases/allin-elephant.webp",
+      "isNew": false,
       "items": [
         {
           "itemId": 41,
-          "weight": 1
+          "weight": 0.09
         },
         {
           "itemId": 153,
-          "weight": 1
+          "weight": 806822.76
+        },
+        {
+          "itemId": 8139,
+          "weight": 806822.76
         },
         {
           "itemId": 154,
-          "weight": 1
+          "weight": 894793.82
+        },
+        {
+          "itemId": 10128,
+          "weight": 1000000.0
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Шоколадный",
+      "image": "/img/cases/shokoladny.webp?v=mwhy8uts",
+      "price": 150.0,
+      "category": "pixel",
+      "freeKind": null,
+      "isNew": true,
+      "items": [
+        {
+          "itemId": 10145,
+          "weight": 7783.83
+        },
+        {
+          "itemId": 10193,
+          "weight": 7821.52
+        },
+        {
+          "itemId": 61,
+          "weight": 10655.82
+        },
+        {
+          "itemId": 10189,
+          "weight": 30797.86
+        },
+        {
+          "itemId": 3257,
+          "weight": 15468.98
+        },
+        {
+          "itemId": 10220,
+          "weight": 92194.68
+        },
+        {
+          "itemId": 83,
+          "weight": 206031.78
+        },
+        {
+          "itemId": 85,
+          "weight": 226798.78
+        },
+        {
+          "itemId": 73,
+          "weight": 301869.18
+        },
+        {
+          "itemId": 10218,
+          "weight": 385203.64
+        },
+        {
+          "itemId": 10217,
+          "weight": 417950.6
+        },
+        {
+          "itemId": 79,
+          "weight": 469444.61
+        },
+        {
+          "itemId": 87,
+          "weight": 479057.63
+        },
+        {
+          "itemId": 103,
+          "weight": 649519.05
+        },
+        {
+          "itemId": 111,
+          "weight": 1000000.0
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Реактивный",
+      "image": "/img/cases/reaktivny.webp?v=mwi50u08",
+      "price": 500.0,
+      "category": "pixel",
+      "freeKind": null,
+      "isNew": true,
+      "items": [
+        {
+          "itemId": 10215,
+          "weight": 2773.71
+        },
+        {
+          "itemId": 10216,
+          "weight": 2805.15
+        },
+        {
+          "itemId": 10206,
+          "weight": 4339.37
+        },
+        {
+          "itemId": 10185,
+          "weight": 18571.61
+        },
+        {
+          "itemId": 10173,
+          "weight": 56248.45
+        },
+        {
+          "itemId": 60,
+          "weight": 37758.31
+        },
+        {
+          "itemId": 53,
+          "weight": 101192.89
+        },
+        {
+          "itemId": 10219,
+          "weight": 334203.75
+        },
+        {
+          "itemId": 72,
+          "weight": 567539.2
+        },
+        {
+          "itemId": 90,
+          "weight": 957450.45
+        },
+        {
+          "itemId": 84,
+          "weight": 1000000.0
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "Растение",
+      "image": "/img/cases/rastenie.webp?v=mwhyffpk",
+      "price": 750.0,
+      "category": "pixel",
+      "freeKind": null,
+      "isNew": true,
+      "items": [
+        {
+          "itemId": 10136,
+          "weight": 28636.37
+        },
+        {
+          "itemId": 10197,
+          "weight": 30842.63
+        },
+        {
+          "itemId": 10198,
+          "weight": 30842.63
+        },
+        {
+          "itemId": 10196,
+          "weight": 40280.7
+        },
+        {
+          "itemId": 10185,
+          "weight": 43536.95
+        },
+        {
+          "itemId": 10184,
+          "weight": 56738.6
+        },
+        {
+          "itemId": 10195,
+          "weight": 91001.4
+        },
+        {
+          "itemId": 10194,
+          "weight": 97276.02
+        },
+        {
+          "itemId": 63,
+          "weight": 107582.87
+        },
+        {
+          "itemId": 57,
+          "weight": 112226.34
+        },
+        {
+          "itemId": 10183,
+          "weight": 113439.59
+        },
+        {
+          "itemId": 10182,
+          "weight": 115679.31
+        },
+        {
+          "itemId": 67,
+          "weight": 172783.76
+        },
+        {
+          "itemId": 10139,
+          "weight": 177840.65
+        },
+        {
+          "itemId": 88,
+          "weight": 1000000.0
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "Реферальный",
+      "image": "/img/cases/referalny.webp?v=mwi15sls",
+      "price": 0.0,
+      "category": "free",
+      "freeKind": "starter",
+      "isNew": false,
+      "items": [
+        {
+          "itemId": 10141,
+          "weight": 15.3
+        },
+        {
+          "itemId": 103,
+          "weight": 896.52
+        },
+        {
+          "itemId": 3273,
+          "weight": 1380.29
+        },
+        {
+          "itemId": 114,
+          "weight": 1647.02
+        },
+        {
+          "itemId": 117,
+          "weight": 1851.34
+        },
+        {
+          "itemId": 118,
+          "weight": 1969.91
+        },
+        {
+          "itemId": 125,
+          "weight": 3333.33
+        },
+        {
+          "itemId": 10151,
+          "weight": 8505.17
+        },
+        {
+          "itemId": 144,
+          "weight": 16387.11
+        },
+        {
+          "itemId": 151,
+          "weight": 44194.17
+        },
+        {
+          "itemId": 155,
+          "weight": 68041.38
+        },
+        {
+          "itemId": 5933,
+          "weight": 89442.72
+        },
+        {
+          "itemId": 5932,
+          "weight": 252982.21
+        },
+        {
+          "itemId": 5931,
+          "weight": 544331.05
+        },
+        {
+          "itemId": 5930,
+          "weight": 1000000.0
         }
       ]
     }
