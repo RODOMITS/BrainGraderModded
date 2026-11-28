@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 log = logging.getLogger('brainrot.telegram')
-DEFAULT_APP_URL = 'https://bot-1793525010-3877-rodomits.bothost.tech/'
+DEFAULT_APP_URL = 'https://brainrotgradermodded.bothost.tech/'
 CHANNEL_USERNAME = '@rodomitsssab'
 CHANNEL_URL = 'https://t.me/' + CHANNEL_USERNAME[1:]
 
