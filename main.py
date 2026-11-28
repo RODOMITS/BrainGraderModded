@@ -85,9 +85,20 @@ def import_status(kind):
 def load_original_import():
     global IMPORTED_ORIGINAL
     with app.app_context():
-        row = db().execute("SELECT value FROM settings WHERE key='original-import-v1'").fetchone()
-    if row:
-        IMPORTED_ORIGINAL = json.loads(row[0])
+        con = db()
+        with con:
+            migrated = con.execute(
+                "INSERT OR IGNORE INTO settings VALUES ('catalog-release-gta-vi', '1')"
+            ).rowcount
+            row = con.execute("SELECT value FROM settings WHERE key='original-import-v1'").fetchone()
+            snapshot = json.loads(row[0]) if row else {}
+            saved = snapshot.get('catalog')
+            if migrated and saved and not any(case['id'] == 53 and case['name'] == 'GTA VI' for case in saved['cases']):
+                con.execute("INSERT OR IGNORE INTO settings VALUES ('catalog-before-gta-vi', ?)",
+                            (json.dumps(snapshot.pop('catalog'), ensure_ascii=False),))
+                con.execute("UPDATE settings SET value=? WHERE key='original-import-v1'",
+                            (json.dumps(snapshot, ensure_ascii=False),))
+    IMPORTED_ORIGINAL = snapshot
 
 
 def custom_session(create=False):
@@ -761,7 +772,7 @@ def showcase_cases(cat):
         first = min(standard, key=lambda cs: cs['price'])
         cases.append(dict(first, id=STARTER_CASE_ID, name='Кейс новичка', price=0,
                           category='free', freeKind='starter'))
-    if not any(cs.get('limit') for cs in cat['cases']):
+    if not any(cs.get('limit') or cs.get('category') == 'limited' for cs in cat['cases']):
         limited = standard[len(standard) // 2]
         cases.append(dict(limited, id=LIMITED_CASE_ID, name='Лимитированный кейс',
                           category='limited', freeKind=None, limit=LIMITED_CASE_CAP))
