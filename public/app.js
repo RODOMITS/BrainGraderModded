@@ -3497,8 +3497,9 @@
       let revealedFloor;
       const root = h(`<div class="tw-wrap">
         <section class="tw-stage">
+          <div class="tw-wing l" aria-hidden="true"></div><div class="tw-wing r" aria-hidden="true"></div>
           <header class="tw-head"><div class="tw-title"><b>Гнездо Грифона</b><span>Найди золотое яйцо — поднимайся выше</span></div><div class="tw-peak" data-peak></div></header>
-          <div class="tw-tower nest-floors" aria-label="Этажи гнезда"></div>
+          <div class="tw-tower"><div class="nest-floors" aria-label="Этажи гнезда"></div><img class="tw-masc" src="/img/sticker-luck.webp" alt=""></div>
           <div class="nest-feedback" role="status"></div>
         </section>
         <form class="tw-panel">
@@ -3509,6 +3510,7 @@
           <div class="tw-chips">${['1/2', '×2', '+10', '+100', 'Макс'].map((label, i) => `<button type="button" data-chip="${i}">${label}</button>`).join('')}</div>
           <div class="nest-limits tw-lim muted"></div>
           <button type="submit" class="btn tw-go"></button>
+          <div class="tw-info"></div>
           <div class="tw-hist-h">Твои башни</div><div class="nest-history tw-hist"></div>
         </form>
       </div>`);
@@ -3537,12 +3539,20 @@
             const label = revealed ? lost ? 'Пусто' : 'Золотое яйцо' : `Гнездо ${nest + 1}`;
             return `<button type="button" class="tw-nest ${revealed ? 'tw-pk' : ''} ${shaking?.floor === floor && shaking.nest === nest ? 'shaking' : ''}"
               data-nest="${nest}" aria-label="${label}" ${open && !busy ? '' : 'disabled'}>
-              ${revealed ? `<span class="nest-result ${lost ? 'miss' : 'egg'} ${revealedFloor === floor ? 'pop' : ''}"></span>` : ''}<span class="nest-art" aria-hidden="true"></span>
+              <img class="tw-nimg" src="/img/tower/nest.webp" alt="">
+              ${revealed ? `<img class="tw-egg ${lost ? 'bad' : ''} ${revealedFloor === floor ? 'pop' : ''}" src="/img/tower/${lost ? 'egg-broken' : 'egg'}.webp" alt="">` : ''}
             </button>`;
           }).join('');
           return `<div class="tw-row ${open ? 'cur' : lost ? 'lost' : floor < current ? 'done' : 'idle'} ${revealedFloor === floor ? (lost ? 'boom' : 'ok') : ''}"><span class="tw-m"><small>${floor + 1}</small>×${fmt(board.mults[floor])}</span>
             <div class="tw-nests n${count}">${cells}</div></div>`;
         }).reverse().join('');
+        const stage = $('.tw-stage', root);
+        stage.classList.toggle('playing', active);
+        const mascot = $('.tw-masc', root);
+        const row = floors.children[board.shape.length - 1 - Math.min(current, board.shape.length - 1)];
+        if (row) mascot.style.transform = `translate3d(0,${row.offsetTop + (row.offsetHeight - mascot.offsetHeight) / 2}px,0)`;
+        mascot.classList.toggle('gone', game?.status === 'lost');
+        mascot.classList.toggle('top', game?.status === 'won' && current === board.shape.length);
         bet.disabled = active || busy;
         $$('[data-diff]', form).forEach(item => {
           item.disabled = active || busy;
@@ -3556,6 +3566,12 @@
         $('.nest-limits', root).textContent = `${fmt(settings.min)}–${fmt(diff.maxBet)} BG · максимум ${fmt(settings.maxWin)} BG за раунд`;
         button.disabled = busy || (active ? current === 0 : !settings.enabled);
         button.textContent = active ? current ? `Забрать ${fmt(game.cashout)} BG` : 'Выбери гнездо' : 'Начать раунд';
+        button.classList.toggle('cash', active && current > 0);
+        button.classList.toggle('wait', active && current === 0);
+        const displayReward = multiplier => price(Math.min(settings.maxWin, Math.floor(Number(bet.value) * multiplier * 100) / 100));
+        $('.tw-info', root).innerHTML = active
+          ? `<div><span>Ставка</span><b>${price(game.bet)}</b></div><div><span>Этаж</span><b>${current} / ${board.shape.length}</b></div><div><span>Следующий ×${fmt(board.mults[current])}</span><b>${displayReward(board.mults[current])}</b></div>`
+          : `<div><span>1-й этаж ×${fmt(diff.mults[0])}</span><b>${displayReward(diff.mults[0])}</b></div><div><span>Вершина ×${fmt(diff.mults.at(-1))}</span><b>${displayReward(diff.mults.at(-1))}</b></div><div><span>Шанс пройти этаж</span><b>${Math.round(diff.eggs / diff.nests * 100)}%</b></div>`;
         const message = { lost: 'Пустое гнездо', won: `+${fmt(game?.payout || 0)} BG`, cashed: `+${fmt(game?.payout || 0)} BG` };
         $('.nest-feedback', root).textContent = message[game?.status] || '';
         $('.nest-history', root).innerHTML = history.length ? `<h3>Последние раунды</h3><ul>${history.slice(0, 5).map(result =>
@@ -3598,8 +3614,10 @@
           const amount = Number(bet.value);
           const max = Math.min(Number(bet.max), state.me.balance);
           bet.value = Math.max(settings.min, Math.min(max, Math.floor([amount / 2, amount * 2, amount + 10, amount + 100, max][Number(chip.dataset.chip)] * 100) / 100));
+          draw();
         }
       };
+      bet.oninput = draw;
       form.onsubmit = event => {
         event.preventDefault();
         if (game?.status === 'active') play('cashout', { gameId: game.id });

@@ -2633,7 +2633,8 @@ def health():
 
 @app.get('/img/<path:name>')
 def image(name):
-    if name in ['logo.svg','coin.webp','custom/horseman.webp']:
+    if name in ('logo.svg', 'coin.webp', 'custom/horseman.webp', 'sticker-luck.webp',
+                'tower/nest.webp', 'tower/egg.webp', 'tower/egg-broken.webp', 'tower/wing.webp'):
         return send_from_directory(ROOT/'public'/'img',name)
     if '..' in name or any(ch not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_-.' for ch in name):
         raise Problem('Неверный путь',status=404)
