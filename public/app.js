@@ -1801,9 +1801,32 @@
       ...[...groups].filter(([key]) => !firstSections.includes(key))];
     $('#cases').innerHTML = state.cases.length
       ? sections.map(([key, list]) => key === 'partner'
-        ? `<section class="partner-sec"><header class="ps-head"><span class="ps-live">СТРИМЕРЫ</span><h2><span class="ps-t">${CASE_SECTIONS[key]}</span></h2><p>Кейсы наших партнёров — открывай вместе со стримом</p></header><div class="pc-row">${list.map(card).join('')}</div></section>`
+        ? `<section class="partner-sec"><header class="ps-head"><span class="ps-live"><i></i>СТРИМЕРЫ</span><h2><span class="ps-t">${CASE_SECTIONS[key]}</span></h2><p>Кейсы наших партнёров — открывай вместе со стримом</p></header><div class="pc-wrap"><button class="pc-nav prev" aria-label="Назад">‹</button><div class="pc-row">${list.map(card).join('')}</div><button class="pc-nav next" aria-label="Дальше">›</button></div></section>`
         : `<h2>${esc(CASE_SECTIONS[key] || key)}</h2><div class="case-grid">${list.map(card).join('')}</div>`).join('')
       : '<h2>Кейсы</h2><div class="empty">Кейсы скоро появятся</div>';
+    const track = $('.partner-sec .pc-row');
+    if (track) {
+      const wrap = track.parentElement;
+      const previous = $('.prev', wrap);
+      const next = $('.next', wrap);
+      const update = () => {
+        const max = track.scrollWidth - track.clientWidth;
+        wrap.classList.toggle('over', max > 4);
+        previous.hidden = track.scrollLeft < 4;
+        next.hidden = track.scrollLeft >= max - 4;
+      };
+      const move = direction => track.scrollBy({left: direction * track.clientWidth * .8,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+      previous.onclick = () => move(-1);
+      next.onclick = () => move(1);
+      track.addEventListener('scroll', update, {passive:true});
+      const observer = new ResizeObserver(() => {
+        if (track.isConnected) update();
+        else observer.disconnect();
+      });
+      observer.observe(track);
+      update();
+    }
   }
 
   // =====================================================================
@@ -3470,6 +3493,8 @@
       let game = settings.game;
       let history = settings.history;
       let busy = false;
+      let shaking;
+      let revealedFloor;
       const root = h(`<div class="tw-wrap">
         <section class="tw-stage">
           <header class="tw-head"><div class="tw-title"><b>Гнездо Грифона</b><span>Найди золотое яйцо — поднимайся выше</span></div><div class="tw-peak" data-peak></div></header>
@@ -3510,12 +3535,12 @@
           const cells = Array.from({ length: count }, (_, nest) => {
             const revealed = chosen === nest;
             const label = revealed ? lost ? 'Пусто' : 'Золотое яйцо' : `Гнездо ${nest + 1}`;
-            return `<button type="button" class="tw-nest ${revealed ? 'tw-pk' : ''}"
+            return `<button type="button" class="tw-nest ${revealed ? 'tw-pk' : ''} ${shaking?.floor === floor && shaking.nest === nest ? 'shaking' : ''}"
               data-nest="${nest}" aria-label="${label}" ${open && !busy ? '' : 'disabled'}>
-              ${revealed ? `<span class="nest-result ${lost ? 'miss' : 'egg'}">${lost ? '×' : '◆'}</span>` : ''}<span class="nest-art" aria-hidden="true"></span>
+              ${revealed ? `<span class="nest-result ${lost ? 'miss' : 'egg'} ${revealedFloor === floor ? 'pop' : ''}"></span>` : ''}<span class="nest-art" aria-hidden="true"></span>
             </button>`;
           }).join('');
-          return `<div class="tw-row ${open ? 'cur' : lost ? 'lost' : floor < current ? 'done' : 'idle'}"><span class="tw-m"><small>${floor + 1}</small>×${fmt(board.mults[floor])}</span>
+          return `<div class="tw-row ${open ? 'cur' : lost ? 'lost' : floor < current ? 'done' : 'idle'} ${revealedFloor === floor ? (lost ? 'boom' : 'ok') : ''}"><span class="tw-m"><small>${floor + 1}</small>×${fmt(board.mults[floor])}</span>
             <div class="tw-nests n${count}">${cells}</div></div>`;
         }).reverse().join('');
         bet.disabled = active || busy;
@@ -3540,12 +3565,19 @@
       const play = async (action, values) => {
         if (busy) return;
         busy = true;
+        revealedFloor = undefined;
+        shaking = action === 'pick' ? values : undefined;
         draw();
         try {
-          const response = await api('/api/tower/' + action, { method: 'POST', body: { ...values, key: newKey() } });
+          const delay = shaking && !matchMedia('(prefers-reduced-motion: reduce)').matches ? sleep(420) : null;
+          const [response] = await Promise.all([
+            api('/api/tower/' + action, { method: 'POST', body: { ...values, key: newKey() } }),
+            delay,
+          ]);
           setBalance(response.balance);
           if (stale(render)) return;
           game = response.game;
+          if (shaking) revealedFloor = shaking.floor;
           if (game.status !== 'active') history = [game, ...history.filter(result => result.id !== game.id)];
         } catch (error) {
           if (!stale(render)) {
@@ -3553,6 +3585,7 @@
             if (error.code === 'floor_changed' || error.code === 'round_active') return renderGriffinNest();
           }
         } finally {
+          shaking = undefined;
           busy = false;
           if (!stale(render) && root.isConnected) draw();
         }
