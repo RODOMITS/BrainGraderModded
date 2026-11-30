@@ -566,6 +566,7 @@
     if (path === '/owner') return 'owner';
     if (path.startsWith('/upgrade')) return 'upgrade';
     if (path.startsWith('/mystery')) return 'mystery';
+    if (path === '/tower') return 'tower';
     if (path.startsWith('/dice')) return 'dice';
     if (path.startsWith('/pass')) return 'pass';
     if (path.startsWith('/mines')) return 'mines';
