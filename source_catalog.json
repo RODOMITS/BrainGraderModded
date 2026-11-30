@@ -4662,6 +4662,238 @@
           "weight": 1000000.0
         }
       ]
+    },
+    {
+      "id": 64,
+      "slug": "kalimba",
+      "name": "KALIMBA",
+      "image": "/img/cases/kalimba.webp?v=mx26tza8",
+      "price": 70,
+      "category": "partner",
+      "isNew": true,
+      "itemsCount": 9,
+      "items": [
+        {
+          "itemId": 10215,
+          "weight": 1
+        },
+        {
+          "itemId": 72,
+          "weight": 1
+        },
+        {
+          "itemId": 10170,
+          "weight": 1
+        },
+        {
+          "itemId": 86,
+          "weight": 1
+        },
+        {
+          "itemId": 10150,
+          "weight": 1
+        },
+        {
+          "itemId": 10158,
+          "weight": 1
+        },
+        {
+          "itemId": 10154,
+          "weight": 1
+        },
+        {
+          "itemId": 117,
+          "weight": 1
+        },
+        {
+          "itemId": 131,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "slug": "dad-sert",
+      "name": "DAD_SERT",
+      "image": "/img/cases/dad-sert.webp?v=mx26tza8",
+      "price": 60,
+      "category": "partner",
+      "isNew": true,
+      "itemsCount": 13,
+      "items": [
+        {
+          "itemId": 54,
+          "weight": 1
+        },
+        {
+          "itemId": 10218,
+          "weight": 1
+        },
+        {
+          "itemId": 10175,
+          "weight": 1
+        },
+        {
+          "itemId": 94,
+          "weight": 1
+        },
+        {
+          "itemId": 10148,
+          "weight": 1
+        },
+        {
+          "itemId": 10156,
+          "weight": 1
+        },
+        {
+          "itemId": 108,
+          "weight": 1
+        },
+        {
+          "itemId": 10152,
+          "weight": 1
+        },
+        {
+          "itemId": 134,
+          "weight": 1
+        },
+        {
+          "itemId": 10160,
+          "weight": 1
+        },
+        {
+          "itemId": 135,
+          "weight": 1
+        },
+        {
+          "itemId": 138,
+          "weight": 1
+        },
+        {
+          "itemId": 142,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "slug": "dima-kris",
+      "name": "DIMA&KRIS",
+      "image": "/img/cases/dima-kris.webp?v=mx26tza8",
+      "price": 120,
+      "category": "partner",
+      "isNew": true,
+      "itemsCount": 11,
+      "items": [
+        {
+          "itemId": 48,
+          "weight": 1
+        },
+        {
+          "itemId": 10188,
+          "weight": 1
+        },
+        {
+          "itemId": 10169,
+          "weight": 1
+        },
+        {
+          "itemId": 10168,
+          "weight": 1
+        },
+        {
+          "itemId": 10177,
+          "weight": 1
+        },
+        {
+          "itemId": 10149,
+          "weight": 1
+        },
+        {
+          "itemId": 76,
+          "weight": 1
+        },
+        {
+          "itemId": 10157,
+          "weight": 1
+        },
+        {
+          "itemId": 89,
+          "weight": 1
+        },
+        {
+          "itemId": 10161,
+          "weight": 1
+        },
+        {
+          "itemId": 138,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "slug": "akvaticheskiy",
+      "name": "Акватический",
+      "image": "/img/cases/akvaticheskiy.webp?v=mx26tza8",
+      "price": 400,
+      "category": "pixel",
+      "isNew": true,
+      "itemsCount": 13,
+      "items": [
+        {
+          "itemId": 42,
+          "weight": 1
+        },
+        {
+          "itemId": 10211,
+          "weight": 1
+        },
+        {
+          "itemId": 10216,
+          "weight": 1
+        },
+        {
+          "itemId": 48,
+          "weight": 1
+        },
+        {
+          "itemId": 10209,
+          "weight": 1
+        },
+        {
+          "itemId": 10214,
+          "weight": 1
+        },
+        {
+          "itemId": 3256,
+          "weight": 1
+        },
+        {
+          "itemId": 52,
+          "weight": 1
+        },
+        {
+          "itemId": 55,
+          "weight": 1
+        },
+        {
+          "itemId": 59,
+          "weight": 1
+        },
+        {
+          "itemId": 3251,
+          "weight": 1
+        },
+        {
+          "itemId": 3272,
+          "weight": 1
+        },
+        {
+          "itemId": 83,
+          "weight": 1
+        }
+      ]
     }
   ]
 }

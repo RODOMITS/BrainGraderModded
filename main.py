@@ -17,8 +17,6 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qsl
 
 import grader_pass
-import named_cases
-from PIL import Image
 
 from flask import Flask, Response, g, jsonify, redirect, request, send_file, send_from_directory
 
@@ -26,6 +24,8 @@ ROOT = Path(__file__).resolve().parent
 STREAK_SOURCE=(ROOT/'source_streak.json').read_bytes()
 DEFAULT_STREAK=json.loads(STREAK_SOURCE)['track']
 STREAK_VERSION=hashlib.sha256(STREAK_SOURCE).hexdigest()[:12]
+DEFAULT_TOWER = json.loads((ROOT / 'source_tower.json').read_text(encoding='utf-8'))
+NEW_CASE_IDS = frozenset({64, 65, 66, 67})
 FRONTEND_BUILD = hashlib.sha256(b''.join(
     (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','ui-audio.js','telegram-web-app.js')
     if (ROOT/'public'/name).is_file()
@@ -96,6 +96,18 @@ def load_original_import():
             if migrated and saved and not any(case['id'] == 53 and case['name'] == 'GTA VI' for case in saved['cases']):
                 con.execute("INSERT OR IGNORE INTO settings VALUES ('catalog-before-gta-vi', ?)",
                             (json.dumps(snapshot.pop('catalog'), ensure_ascii=False),))
+                con.execute("UPDATE settings SET value=? WHERE key='original-import-v1'",
+                            (json.dumps(snapshot, ensure_ascii=False),))
+            saved = snapshot.get('catalog')
+            if saved and con.execute("INSERT OR IGNORE INTO settings VALUES ('catalog-release-partner-cases', '1')").rowcount:
+                bundled = json.loads((ROOT / 'source_catalog.json').read_text(encoding='utf-8-sig'))
+                existing = {case['id'] for case in saved['cases']}
+                cases = [case for case in bundled['cases'] if case['id'] in NEW_CASE_IDS - existing]
+                items = {item['id']: item for item in saved['items']}
+                needed = {drop['itemId'] for case in cases for drop in case['items']} - items.keys()
+                items.update((item['id'], item) for item in bundled['items'] if item['id'] in needed)
+                apply_case_rarity_weights(dict(items=items.values(), cases=cases))
+                snapshot['catalog'] = dict(items=list(items.values()), cases=[*saved['cases'], *cases])
                 con.execute("UPDATE settings SET value=? WHERE key='original-import-v1'",
                             (json.dumps(snapshot, ensure_ascii=False),))
     IMPORTED_ORIGINAL = snapshot
@@ -279,7 +291,15 @@ def init_db():
         if 'slot' not in {row['name'] for row in c.execute('PRAGMA table_info(fake_withdrawals)')}:
             c.execute('ALTER TABLE fake_withdrawals ADD COLUMN slot REAL')
         c.executescript(grader_pass.SCHEMA)
-        c.executescript(named_cases.SCHEMA)
+        c.executescript("""
+            CREATE TABLE IF NOT EXISTS tower_games(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL REFERENCES users(id),
+                status TEXT NOT NULL, bet REAL NOT NULL, definition TEXT NOT NULL,
+                eggs TEXT NOT NULL, picks TEXT NOT NULL DEFAULT '[]', payout REAL NOT NULL DEFAULT 0
+            );
+            CREATE INDEX IF NOT EXISTS tower_recent ON tower_games(user_id,id DESC);
+            CREATE UNIQUE INDEX IF NOT EXISTS tower_active ON tower_games(user_id) WHERE status='active';
+        """)
         c.execute('BEGIN IMMEDIATE')
         c.execute("DELETE FROM settings WHERE key='original-session-v1'")
         c.execute('CREATE TABLE IF NOT EXISTS welcome_share_rollout_users(user_id TEXT PRIMARY KEY, seen INTEGER NOT NULL DEFAULT 0)')
@@ -357,8 +377,8 @@ def base_catalog():
 
 
 HORSEMAN_ID = 600_000_001
-RODOMITS_CASE_ID = 600_000_001
-RODOMITS_DROPS = (45, 3245, 3243, 42, 41)
+RETIRED_CASE_ID = 600_000_001
+RETIRED_CASE_BASE = 610_000_000
 
 
 def custom_content_enabled():
@@ -374,7 +394,7 @@ def catalog():
         known = {item['id'] for item in data['items']}
         data['items'].extend(dict(item) for item in session['items'] if item['id'] not in known)
     items = [item for item in data['items'] if item['id'] != HORSEMAN_ID]
-    cases = [cs for cs in data['cases'] if cs['id'] < named_cases.CASE_BASE and cs['id'] != RODOMITS_CASE_ID]
+    cases = [cs for cs in data['cases'] if cs['id'] < RETIRED_CASE_BASE and cs['id'] != RETIRED_CASE_ID and cs.get('category') != 'named']
     if not custom_content_enabled():
         cases = [dict(cs, items=[drop for drop in cs['items'] if drop['itemId'] != HORSEMAN_ID])
                  for cs in cases if not cs['items'] or any(drop['itemId'] != HORSEMAN_ID for drop in cs['items'])]
@@ -383,17 +403,7 @@ def catalog():
     horseman = dict(id=HORSEMAN_ID, name='Headless Horseman', price=74500, rarity='og',
                     image='/img/custom/horseman.webp')
     items.append(horseman)
-    known = {item['id'] for item in items}
-    missing = set(RODOMITS_DROPS) - known
-    if missing:
-        source = json.loads((ROOT / 'source_catalog.json').read_text(encoding='utf-8-sig'))
-        items.extend(item for item in source['items'] if item['id'] in missing)
-    rodomits = dict(id=RODOMITS_CASE_ID, name='RODOMITS', price=20000, category='named',
-                    description='Именной кейс RODOMITS.',
-                    image='/img/custom/rodomits.webp', freeKind=None,
-                    items=[dict(itemId=item_id) for item_id in (*RODOMITS_DROPS, HORSEMAN_ID)])
-    apply_case_rarity_weights(dict(items=items, cases=[rodomits]))
-    return dict(items=items, cases=[*cases, rodomits])
+    return dict(items=items, cases=cases)
 
 
 def user():
@@ -786,11 +796,6 @@ def starter_status():
 
 def case(i):
     i = integer(i)
-    if i > named_cases.CASE_BASE and custom_content_enabled():
-        row = db().execute('SELECT definition FROM named_cases WHERE id=? AND expires>?',
-                           (i - named_cases.CASE_BASE, time.time())).fetchone()
-        if row:
-            return published_case(i - named_cases.CASE_BASE, row['definition'])
     cat = catalog()
     cases = showcase_cases(cat) if i in (STARTER_CASE_ID, LIMITED_CASE_ID) else cat['cases']
     cs = next((x for x in cases if x['id']==i), None)
@@ -809,12 +814,6 @@ def case_view(cs, pool, opened=0):
     if cs.get('limit'):
         result['remaining'] = max(0, cs['limit'] - opened)
     return result
-
-
-def published_case(row_id, definition):
-    data = json.loads(definition)
-    return dict(data, id=named_cases.CASE_BASE + row_id, category='named', freeKind=None,
-                image=f'/img/named/{row_id}.png', itemsCount=len(data['items']))
 
 
 def config():
@@ -1061,6 +1060,104 @@ def crash_round(path, body):
               (multiplier,json.dumps(payout),game_id))
     row = c.execute('SELECT * FROM crash_games WHERE id=?', (game_id,)).fetchone()
     return dict(game=crash_view(row,now),balance=user()['balance'])
+
+
+def tower_config():
+    return imported_data('tower') or DEFAULT_TOWER
+
+
+def imported_tower(raw):
+    floors = integer(raw['floors'], 1, 30)
+    minimum = number(raw['min'], .01)
+    if not isinstance(raw['diffs'], list) or not 1 <= len(raw['diffs']) <= 8:
+        raise ValueError('Неверный список сложностей')
+    diffs = []
+    for row in raw['diffs']:
+        diff = dict(id=grader_pass.label(row['id'], 40), name=grader_pass.label(row['name'], 60),
+                    maxBet=number(row['maxBet'], minimum))
+        if any(old['id'] == diff['id'] for old in diffs) or any(
+            not isinstance(row[key], list) or len(row[key]) != floors for key in ('shape', 'eggsBy', 'mults')
+        ):
+            raise ValueError('Неверные параметры этажей')
+        diff['shape'] = [integer(value, 2, 12) for value in row['shape']]
+        diff['eggsBy'] = [integer(value, 1, nests - 1) for value, nests in zip(row['eggsBy'], diff['shape'])]
+        diff['mults'] = [number(value, 1) for value in row['mults']]
+        diff.update(nests=diff['shape'][0], eggs=diff['eggsBy'][0])
+        diffs.append(diff)
+    return dict(enabled=raw.get('enabled') is True, floors=floors, min=minimum,
+                maxWin=number(raw['maxWin'], minimum), diffs=diffs)
+
+
+def tower_view(row):
+    definition = json.loads(row['definition'])
+    picks = json.loads(row['picks'])
+    floor = len(picks) - (row['status'] == 'lost')
+    stake = row['bet']
+    return dict(id=row['id'], status=row['status'], diff=definition['id'], bet=stake,
+                picks=picks, floor=floor, payout=row['payout'],
+                cashout=min(definition['maxWin'], round(stake * definition['mults'][floor - 1], 2)) if floor else 0,
+                shape=definition['shape'], mults=definition['mults'], eggsBy=definition['eggsBy'])
+
+
+def tower_round(path, body):
+    c = db()
+    settings = tower_config()
+    recent = c.execute("SELECT * FROM tower_games WHERE user_id=? ORDER BY id DESC LIMIT 12", (g.uid,)).fetchall()
+    active = next((row for row in recent if row['status'] == 'active'), None)
+    if path == 'tower':
+        return dict(settings, game=tower_view(active) if active else None,
+                    history=[tower_view(row) for row in recent if row['status'] != 'active'])
+    if path == 'tower/start':
+        if not settings['enabled']:
+            raise Problem('Гнездо Грифона сейчас закрыто')
+        if active:
+            raise Problem('Сначала заверши текущий раунд', 'round_active', 409)
+        diff = next((diff for diff in settings['diffs'] if diff['id'] == body.get('diff')), None)
+        if not diff:
+            raise Problem('Выбери сложность')
+        bet = number(body.get('bet'), settings['min'], diff['maxBet'])
+        charged = c.execute('UPDATE users SET balance=round(balance-?,2) WHERE id=? AND balance>=?',
+                            (bet, g.uid, bet)).rowcount
+        if not charged:
+            raise Problem('Не хватает BG')
+        eggs = [RNG.sample(range(nests), count) for nests, count in zip(diff['shape'], diff['eggsBy'])]
+        game_id = c.execute("""INSERT INTO tower_games(user_id,status,bet,definition,eggs)
+                              VALUES (?,'active',?,?,?)""",
+                            (g.uid, bet, json.dumps(dict(diff, maxWin=settings['maxWin'])), json.dumps(eggs))).lastrowid
+        return dict(game=tower_view(c.execute('SELECT * FROM tower_games WHERE id=?', (game_id,)).fetchone()),
+                    balance=user()['balance'])
+
+    game_id = integer(body.get('gameId'))
+    row = c.execute('SELECT * FROM tower_games WHERE id=? AND user_id=?', (game_id, g.uid)).fetchone()
+    if not row:
+        raise Problem('Раунд не найден', 'not_found', 404)
+    state = tower_view(row)
+    if state['status'] != 'active':
+        return dict(game=state, balance=user()['balance'])
+    floor, picks = state['floor'], state['picks']
+    status, payout = 'active', 0
+    if path == 'tower/pick':
+        if integer(body.get('floor'), 0, len(state['shape']) - 1) != floor:
+            raise Problem('Этаж уже пройден. Обнови раунд.', 'floor_changed', 409)
+        nest = integer(body.get('nest'), 0, state['shape'][floor] - 1)
+        picks.append(nest)
+        definition = json.loads(row['definition'])
+        if nest not in json.loads(row['eggs'])[floor]:
+            status = 'lost'
+        else:
+            win = round(row['bet'] * definition['mults'][floor], 2)
+            if len(picks) == len(state['shape']) or win >= definition['maxWin']:
+                status, payout = 'won', min(win, definition['maxWin'])
+    else:
+        if not floor:
+            raise Problem('Сначала найди золотое яйцо')
+        status, payout = 'cashed', state['cashout']
+    c.execute('UPDATE tower_games SET status=?,picks=?,payout=? WHERE id=?',
+              (status, json.dumps(picks), payout, game_id))
+    if payout:
+        c.execute('UPDATE users SET balance=round(balance+?,2) WHERE id=?', (payout, g.uid))
+    return dict(game=tower_view(c.execute('SELECT * FROM tower_games WHERE id=?', (game_id,)).fetchone()),
+                balance=user()['balance'])
 
 
 REFERRAL_STATS = {
@@ -1321,7 +1418,8 @@ def dispatch(path, body):
             record_pass_play('visit', 0)
         return me()
     if path=='config':
-        return dict(config(), dragonExchange=dragon_exchange_config(), **{'pass': {'enabled': True}})
+        return dict(config(), dragonExchange=dragon_exchange_config(), tower={'enabled': tower_config()['enabled']},
+                    **{'pass': {'enabled': True}})
     if path == 'pass' and not post:
         return pass_view()
     if path == 'pass/claim' and post:
@@ -1330,6 +1428,8 @@ def dispatch(path, body):
         return save_pass(body) if post else admin_pass()
     if (path == 'crash/current' and not post) or (path in ('crash/start', 'crash/cashout') and post):
         return crash_round(path, body)
+    if (path == 'tower' and not post) or (path in ('tower/start', 'tower/pick', 'tower/cashout') and post):
+        return tower_round(path, body)
     if path=='mines/current' and not post:
         row=mines_current()
         return dict(game=mines_view(row) if row else None)
@@ -1377,9 +1477,6 @@ def dispatch(path, body):
         pool = {item['id']: item for item in cat['items']}
         used = dict(c.execute('SELECT case_id,opened FROM case_limits'))
         cases = [case_view(cs, pool, used.get(cs['id'], 0)) for cs in cat['cases'] + showcase_cases(cat)]
-        if custom_content_enabled():
-            cases.extend(published_case(row['id'], row['definition']) for row in c.execute(
-                'SELECT id,definition FROM named_cases WHERE expires>? ORDER BY id', (time.time(),)))
         return cases
     if path.startswith('cases/') and len(parts)==2 and not post: return case(parts[1])
     if path.startswith('cases/') and path.endswith('/free') and not post:
@@ -1793,10 +1890,6 @@ def dispatch(path, body):
         return dict(ok=True,ids=[add_item(it,'admin',uid=uid) for _ in range(qty)])
     if path=='admin/catalog' and post:
         body = {k:v for k,v in body.items() if k!='key'}
-        if isinstance(body.get('cases'), list):
-            for cs in body['cases']:
-                if isinstance(cs, dict) and cs.get('id') == RODOMITS_CASE_ID:
-                    cs['category'] = 'standard'
         validate_catalog(body)
         if any(item.get('customSession') for item in body['items']):
             custom_session(create=True)['catalog']=body
@@ -1852,7 +1945,7 @@ def validate_catalog(cat):
         seen.add(cid); cs['price']=number(cs.get('price'))
         if not isinstance(cs.get('name'),str) or not 1<=len(cs['name'])<=100: raise Problem('Нужно название кейса')
         validate_image(cs.get('image',''))
-        if cs.get('category','standard') not in ['free','limited','start','pixel','standard','platina','allin']: raise Problem('Неизвестная категория')
+        if cs.get('category','standard') not in ['free','limited','start','pixel','standard','platina','partner','allin']: raise Problem('Неизвестная категория')
         if cs.get('freeKind') not in (None, 'daily', 'ref', 'starter'):
             raise Problem('Неизвестный тип бесплатного кейса')
         if 'limit' in cs:
@@ -1886,8 +1979,11 @@ def imported_catalog(raw):
     for row in raw['cases']:
         drops = [dict(itemId=integer(entry['itemId']), weight=number(entry['weight'], .01, 1_000_000)
                       if entry.get('weight') is not None else None) for entry in row['items']]
+        free_kind = row.get('freeKind')
+        if free_kind in ('channel', 'tag'):
+            free_kind = 'daily'
         case = dict(id=integer(row['id']), name=row['name'], image=row['image'], price=number(row['price']),
-                    category=row.get('category', 'standard'), freeKind=row.get('freeKind'),
+                    category=row.get('category', 'standard'), freeKind=free_kind,
                     isNew=row.get('isNew') is True, items=drops)
         if row.get('limit') is not None:
             case['limit'] = integer(row['limit'])
@@ -1932,7 +2028,7 @@ def normalize_original_import(data):
     section = 'catalog'
     try:
         result['catalog'] = imported_catalog(data['catalog'])
-        for section in ('pass', 'streak', 'deposit', 'deposit_catalog', 'crypto', 'stars', 'dragon', 'giveaways', 'bonus'):
+        for section in ('tower', 'pass', 'streak', 'deposit', 'deposit_catalog', 'crypto', 'stars', 'dragon', 'giveaways', 'bonus'):
             if section not in data:
                 continue
             raw = data[section]
@@ -1940,6 +2036,8 @@ def normalize_original_import(data):
                 result[section] = None
             elif section == 'pass':
                 result[section] = grader_pass.original_definition(raw)
+            elif section == 'tower':
+                result[section] = imported_tower(raw)
             elif section == 'streak':
                 result[section] = imported_streak(raw)
             elif section == 'deposit':
@@ -2535,99 +2633,11 @@ def health():
 
 @app.get('/img/<path:name>')
 def image(name):
-    match = re.fullmatch(r'named/([0-9]{1,9})\.png', name)
-    if match:
-        row = db().execute('SELECT cover FROM named_cases WHERE id=? AND expires>?',
-                           (int(match[1]), time.time())).fetchone()
-        if not row:
-            raise Problem('Обложка недоступна', 'not_found', 404)
-        return Response(row['cover'], mimetype='image/png', headers={'Cache-Control': 'no-store'})
-    if name in ['logo.svg','coin.webp','custom/horseman.webp','custom/rodomits.webp']:
+    if name in ['logo.svg','coin.webp','custom/horseman.webp']:
         return send_from_directory(ROOT/'public'/'img',name)
     if '..' in name or any(ch not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_-.' for ch in name):
         raise Problem('Неверный путь',status=404)
     return redirect('https://brainrotgrader.com/img/'+name,302)
-
-
-@app.post('/api/named-cases')
-def create_named_case():
-    from telegram_bot import call, TelegramError
-
-    token = os.getenv('BOT_TOKEN', '').strip()
-    if not token or not g.uid.startswith('tg:') or not custom_content_enabled():
-        raise Problem('Открой мини-приложение в Telegram и включи кастомный контент', status=403)
-    name = request.form.get('name', '').strip()
-    description = request.form.get('description', '').strip()
-    if not 1 <= len(name) <= 40 or not 1 <= len(description) <= 300:
-        raise Problem('Название до 40 символов, описание до 300')
-    price = integer(request.form.get('price'))
-    ids = list(dict.fromkeys(integer(value) for value in request.form.getlist('drop')))
-    if not 2 <= len(ids) <= 20:
-        raise Problem('Выбери от 2 до 20 предметов')
-    pool = {item['id']: item for item in named_case_items()}
-    if any(item_id not in pool for item_id in ids):
-        raise Problem('Один из предметов отсутствует в общем каталоге')
-    upload = request.files.get('cover')
-    try:
-        if not upload:
-            raise ValueError
-        with Image.open(upload.stream) as img:
-            if img.format not in ('PNG', 'JPEG', 'WEBP') or img.width * img.height > 4_000_000 or getattr(img, 'n_frames', 1) != 1:
-                raise ValueError
-            img = img.convert('RGBA')
-            img.thumbnail((768, 768))
-            output = BytesIO()
-            img.save(output, 'PNG')
-        cover = output.getvalue()
-    except (OSError, ValueError, Image.DecompressionBombError):
-        raise Problem('Загрузи обычную PNG, JPEG или WebP до 4 мегапикселей') from None
-    c = db()
-    now = time.time()
-    with c:
-        c.execute('BEGIN IMMEDIATE')
-        if named_cases.active_case(c, g.uid):
-            raise Problem('У тебя уже есть активный именной кейс', status=409)
-        key = 'named-cover:' + g.uid
-        last = c.execute('SELECT value FROM settings WHERE key=?', (key,)).fetchone()
-        if last and now - float(last[0]) < 30:
-            raise Problem('Подожди 30 секунд перед новой проверкой', status=429)
-        c.execute('INSERT OR REPLACE INTO settings VALUES (?,?)', (key, str(now)))
-    try:
-        named_cases.check_cover(cover)
-        bot = call(token, 'getMe', {}, timeout=5)
-    except ValueError as error:
-        raise Problem(str(error)) from None
-    except TelegramError:
-        raise Problem('Бот временно недоступен', status=503) from None
-    items = [pool[item_id] for item_id in ids]
-    weights = dict(items=[dict(itemId=item_id) for item_id in ids])
-    apply_case_rarity_weights(dict(items=items, cases=[weights]))
-    definition = dict(name=name, description=description, price=price,
-                      items=[dict(item, weight=drop['weight']) for item, drop in zip(items, weights['items'])])
-    order = secrets.token_urlsafe(24)
-    with c:
-        c.execute('BEGIN IMMEDIATE')
-        if named_cases.active_case(c, g.uid):
-            raise Problem('У тебя уже есть активный именной кейс', status=409)
-        c.execute('DELETE FROM named_cases WHERE charge IS NULL AND created<?', (now - 7 * 86400,))
-        c.execute('INSERT INTO named_cases(author,token,definition,cover,created) VALUES (?,?,?,?,?)',
-                  (g.uid, order, json.dumps(definition), cover, now))
-    return jsonify(url='https://t.me/' + bot['username'] + '?start=' + named_cases.PREFIX + order)
-
-
-def named_case_items():
-    source = imported_data('catalog') or json.loads((ROOT / 'source_catalog.json').read_text(encoding='utf-8-sig'))
-    items = [item for item in source['items'] if not item.get('coins') and item['id'] != HORSEMAN_ID]
-    items.append(dict(id=HORSEMAN_ID, name='Headless Horseman', price=74500, rarity='og',
-                      image='/img/custom/horseman.webp'))
-    return sorted(items, key=lambda item: item['price'])
-
-
-@app.get('/api/named-cases/items')
-def named_case_item_options():
-    if not custom_content_enabled():
-        raise Problem('Включи кастомный контент', status=403)
-    return jsonify(named_case_items())
 
 
 @app.get('/fonts/<path:name>')

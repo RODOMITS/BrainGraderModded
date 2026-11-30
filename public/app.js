@@ -539,6 +539,7 @@
         { id: 'home', label: 'Кейсы', href: '#/', icon: 'cases' },
         { id: 'upgrade', label: 'Апгрейдер', href: '#/upgrade', icon: 'upgrade' },
         { id: 'mystery', label: 'Мистери', href: '#/mystery', icon: 'mystery', show: () => state.cfg?.mystery?.enabled !== false },
+        { id: 'tower', label: 'Гнездо Грифона', href: '#/tower', icon: 'gift', badge: 'NEW', show: () => !!state.cfg?.tower?.enabled },
         { id: 'dice', label: 'Колор Дайс', href: '#/dice', icon: 'dice', show: () => !!state.cfg?.dice?.enabled },
         { id: 'pass', label: 'Grader Pass', href: '#/pass', icon: 'pass', badge: 'NEW' },
         { id: 'mines', label: 'Мины', href: '#/mines', icon: 'mines', badge: 'NEW', show: () => prefs.customContent },
@@ -1554,7 +1555,7 @@
     closeMenu();
     stopTimers();
     newRender();
-    const tab = path.startsWith('/upgrade') ? 'upgrade' : path.startsWith('/mystery') ? 'mystery' : path.startsWith('/pass') ? 'pass' : path.startsWith('/dice') ? 'dice' : path.startsWith('/mines') ? 'mines' : path.startsWith('/crash') ? 'crash' : path.startsWith('/giveaways') ? 'giveaways' : path.startsWith('/profile') ? 'profile' : path.startsWith('/referrals') ? 'referrals' : path.startsWith('/partner') ? 'partner' : path.startsWith('/faq') ? 'faq' : 'home';
+    const tab = path.startsWith('/upgrade') ? 'upgrade' : path.startsWith('/mystery') ? 'mystery' : path === '/tower' ? 'tower' : path.startsWith('/pass') ? 'pass' : path.startsWith('/dice') ? 'dice' : path.startsWith('/mines') ? 'mines' : path.startsWith('/crash') ? 'crash' : path.startsWith('/giveaways') ? 'giveaways' : path.startsWith('/profile') ? 'profile' : path.startsWith('/referrals') ? 'referrals' : path.startsWith('/partner') ? 'partner' : path.startsWith('/faq') ? 'faq' : 'home';
     const m = /^\/case\/(\d+)$/.exec(path);
     view.dataset.page = m ? 'case' : tab; // для раскладки на компьютере
     drawTopnav();
@@ -1572,6 +1573,7 @@
     if (m) return renderCase(Number(m[1]));
     if (tab === 'upgrade') return renderUpgrade(new URLSearchParams(qs || ''));
     if (tab === 'mystery') return renderMystery(new URLSearchParams(qs || ''));
+    if (tab === 'tower') return renderGriffinNest();
     if (tab === 'pass') return renderPass();
     if (tab === 'dice') return renderDice();
     if (tab === 'mines') return renderMines();
@@ -1730,7 +1732,7 @@
 
   // Названия разделов кейсов на главной (новый раздел = новая строка здесь + category у кейса)
   const limitedBar = c => c.limit ? `<div class="release-limit"><span>${c.remaining ? `Осталось ${fmt(c.remaining)} из ${fmt(c.limit)}` : 'Кейс исчерпан'}</span><progress max="${c.limit}" value="${c.remaining}"></progress></div>` : '';
-  const CASE_SECTIONS = { limited: 'Лимитированные кейсы', free: 'Бесплатные кейсы', start: 'Лёгкий Старт', pixel: 'Пиксельный рай', standard: 'Стандартные кейсы', platina: 'Платиновые кейсы', allin: 'ALL-IN кейсы' };
+  const CASE_SECTIONS = { limited: 'Лимитированные кейсы', free: 'Бесплатные кейсы', start: 'Лёгкий Старт', pixel: 'Пиксельный рай', standard: 'Стандартные кейсы', platina: 'Платиновые кейсы', partner: 'Партнёрские кейсы', allin: 'ALL-IN кейсы' };
 
   async function renderHome() {
     const t = state.render;
@@ -1793,90 +1795,14 @@
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(c);
     }
-    const firstSections = ['free', 'limited', 'start', 'pixel'];
+    const firstSections = ['free', 'limited', 'start', 'pixel', 'standard', 'platina', 'partner'];
     const sections = [...firstSections.filter(key => groups.has(key)).map(key => [key, groups.get(key)]),
-      ...[...groups].filter(([key]) => key !== 'named' && !firstSections.includes(key))];
-    if (groups.has('named')) {
-      const platinum = sections.findIndex(([key]) => key === 'platina');
-      sections.splice(platinum < 0 ? sections.length : platinum, 0, ['named', groups.get('named')]);
-    }
+      ...[...groups].filter(([key]) => !firstSections.includes(key))];
     $('#cases').innerHTML = state.cases.length
-      ? sections.map(([k, list]) => `${k === 'named'
-        ? '<div class="named-heading" data-guide-named><h2>Именные кейсы</h2><button type="button" id="namedCreate">Создать свой +</button></div>'
-        : `<h2>${esc(CASE_SECTIONS[k] || k)}</h2>`}<div class="case-grid">${list.map(card).join('')}</div>`).join('')
+      ? sections.map(([key, list]) => key === 'partner'
+        ? `<section class="partner-cases"><h2>${CASE_SECTIONS[key]}</h2><div class="case-grid partner-cases-track">${list.map(card).join('')}</div></section>`
+        : `<h2>${esc(CASE_SECTIONS[key] || key)}</h2><div class="case-grid">${list.map(card).join('')}</div>`).join('')
       : '<h2>Кейсы</h2><div class="empty">Кейсы скоро появятся</div>';
-    const create = $('#namedCreate');
-    if (create) create.onclick = openNamedCaseCreator;
-  }
-
-  async function openNamedCaseCreator() {
-    if (!TG?.initData) return toast('Открой мини-приложение в Telegram');
-    const form = h(`<form class="named-form">
-      <label>Название<input name="name" maxlength="40" required></label>
-      <label>Цена крутки в BG<input name="price" type="number" min="1" max="1000000000" required></label>
-      <label>Обложка<input name="cover" type="file" accept="image/png,image/jpeg,image/webp" required></label>
-      <label>Описание<textarea name="description" maxlength="300" rows="3" required></textarea></label>
-      <label>Найти брейнрота<input type="search" data-search placeholder="Название предмета"></label>
-      <div class="named-options" data-options></div>
-      <p class="muted" data-selected>Выбери от 2 до 20 предметов</p>
-      <p class="muted">Кейс появится в общем каталоге на 168 часов после оплаты. Обложка проверяется перед оплатой.</p>
-      <button type="submit" class="btn" disabled>Создать (15⭐)</button>
-      <p data-status role="status"></p>
-    </form>`);
-    openSheet('Именной кейс', form);
-    const options = $('[data-options]', form);
-    const search = $('[data-search]', form);
-    const status = $('[data-status]', form);
-    const selected = $('[data-selected]', form);
-    const submit = $('button[type="submit"]', form);
-    const drops = new Set();
-    let items;
-    try {
-      items = await api('/api/named-cases/items');
-    } catch (error) {
-      status.textContent = error.message;
-      return;
-    }
-    const draw = () => {
-      const term = search.value.trim().toLowerCase();
-      options.innerHTML = items.filter(item => item.name.toLowerCase().includes(term)).map(item => `
-        <label><input type="checkbox" value="${item.id}" ${drops.has(item.id) ? 'checked' : ''}>
-        ${itemPicture(item)}<span>${esc(item.name)} · ${fmt(item.price)} BG</span></label>`).join('');
-    };
-    search.oninput = draw;
-    options.onchange = event => {
-      const input = event.target;
-      const id = Number(input.value);
-      if (input.checked && drops.size >= 20) {
-        input.checked = false;
-        return;
-      }
-      if (input.checked) drops.add(id);
-      else drops.delete(id);
-      selected.textContent = `Выбрано: ${drops.size} / 20`;
-      submit.disabled = drops.size < 2;
-    };
-    draw();
-    form.onsubmit = async event => {
-      event.preventDefault();
-      submit.disabled = true;
-      status.textContent = 'Проверяю обложку…';
-      const body = new FormData(form);
-      for (const id of drops) body.append('drop', id);
-      try {
-        const { url } = await api('/api/named-cases', { method: 'POST', body });
-        const link = document.createElement('a');
-        link.href = url;
-        link.textContent = 'Перейти к оплате в боте';
-        status.replaceChildren(link);
-        submit.hidden = true;
-        TG.openTelegramLink(url);
-      } catch (error) {
-        if (!submit.hidden) status.textContent = error.message;
-      } finally {
-        submit.disabled = drops.size < 2;
-      }
-    };
   }
 
   // =====================================================================
@@ -2448,7 +2374,6 @@
       </div>
       ${cs.freeKind ? '<div class="free-box hidden" id="freeBox"></div>' : ''}
       <button class="btn open-btn" id="open"></button>
-      ${cs.description ? `<p class="named-description">${esc(cs.description)}</p>` : ''}
       ${cs.freeKind ? '' : '<button class="link-btn promo-open" id="promoOpen">Открыть по промокоду</button>'}
       <h2>Что внутри</h2>
       <div class="items">${cs.items.map((i) => itemCard(i)).join('')}</div>`;
@@ -3529,6 +3454,121 @@
       }
     }
     return { item: best, coins: Math.round((total - (best?.price || 0)) * 100) / 100, total };
+  }
+
+  async function renderGriffinNest() {
+    const render = state.render;
+    view.innerHTML = '<div class="skeleton"></div>';
+    try {
+      const settings = await api('/api/tower');
+      if (stale(render)) return;
+      if (!settings.enabled && !settings.game) {
+        view.innerHTML = '<div class="empty">Гнездо Грифона сейчас закрыто</div>';
+        return;
+      }
+      let game = settings.game;
+      let history = settings.history;
+      let busy = false;
+      const root = h(`<div class="nest-layout">
+        <section class="nest-board panel">
+          <h1>Гнездо Грифона</h1>
+          <p class="muted">Найди золотое яйцо, чтобы подняться выше.</p>
+          <div class="nest-floors" aria-label="Этажи гнезда"></div>
+        </section>
+        <form class="nest-controls panel">
+          <label>Сложность<select name="diff">${settings.diffs.map(diff =>
+            `<option value="${esc(diff.id)}">${esc(diff.name)}</option>`).join('')}</select></label>
+          <label>Ставка в BG<input name="bet" type="number" inputmode="decimal" step="0.01" required></label>
+          <div class="nest-limits muted"></div>
+          <button type="submit" class="btn"></button>
+          <div class="nest-feedback" role="status"></div>
+          <div class="nest-history"></div>
+        </form>
+      </div>`);
+      view.replaceChildren(root);
+      const form = $('form', root);
+      const difficulty = form.elements.diff;
+      const bet = form.elements.bet;
+      const button = $('button[type=submit]', form);
+      const floors = $('.nest-floors', root);
+      if (game && settings.diffs.some(diff => diff.id === game.diff)) difficulty.value = game.diff;
+      else if (settings.diffs.some(diff => diff.id === 'medium')) difficulty.value = 'medium';
+      bet.value = game?.bet ?? settings.min;
+
+      const draw = () => {
+        const active = game?.status === 'active';
+        const diff = settings.diffs.find(option => option.id === difficulty.value) || settings.diffs[0];
+        const board = game || diff;
+        const current = game?.floor ?? 0;
+        const show = game?.picks || [];
+        floors.innerHTML = board.shape.map((count, floor) => {
+          const open = active && floor === current;
+          const chosen = show[floor];
+          const lost = game?.status === 'lost' && floor === current;
+          const cells = Array.from({ length: count }, (_, nest) => {
+            const revealed = chosen === nest;
+            const label = revealed ? lost ? 'Пусто' : 'Золотое яйцо' : `Гнездо ${nest + 1}`;
+            return `<button type="button" class="nest-cell ${revealed ? lost ? 'miss' : 'egg' : ''}"
+              data-nest="${nest}" aria-label="${label}" ${open && !busy ? '' : 'disabled'}>
+              ${revealed ? lost ? '×' : '◆' : nest + 1}
+            </button>`;
+          }).join('');
+          return `<div class="nest-floor ${open ? 'current' : ''}"><span>${floor + 1}</span>
+            <div class="nest-cells">${cells}</div><b>×${fmt(board.mults[floor])}</b></div>`;
+        }).reverse().join('');
+        difficulty.disabled = bet.disabled = active || busy;
+        bet.min = settings.min;
+        bet.max = diff.maxBet;
+        $('.nest-limits', root).textContent = `${fmt(settings.min)}–${fmt(diff.maxBet)} BG · максимум ${fmt(settings.maxWin)} BG за раунд`;
+        button.disabled = busy || (active ? current === 0 : !settings.enabled);
+        button.textContent = active ? current ? `Забрать ${fmt(game.cashout)} BG` : 'Выбери гнездо' : 'Начать раунд';
+        const message = { lost: 'Пустое гнездо', won: `+${fmt(game?.payout || 0)} BG`, cashed: `+${fmt(game?.payout || 0)} BG` };
+        $('.nest-feedback', root).textContent = message[game?.status] || '';
+        $('.nest-history', root).innerHTML = history.length ? `<h3>Последние раунды</h3><ul>${history.slice(0, 5).map(result =>
+          `<li><span>${result.floor} / ${result.shape.length}</span><b>${result.payout ? '+' + fmt(result.payout) : '−' + fmt(result.bet)} BG</b></li>`).join('')}</ul>` : '';
+      };
+
+      const play = async (action, values) => {
+        if (busy) return;
+        busy = true;
+        draw();
+        try {
+          const response = await api('/api/tower/' + action, { method: 'POST', body: { ...values, key: newKey() } });
+          setBalance(response.balance);
+          if (stale(render)) return;
+          game = response.game;
+          if (game.status !== 'active') history = [game, ...history.filter(result => result.id !== game.id)];
+        } catch (error) {
+          if (!stale(render)) {
+            fail(error);
+            if (error.code === 'floor_changed' || error.code === 'round_active') return renderGriffinNest();
+          }
+        } finally {
+          busy = false;
+          if (!stale(render) && root.isConnected) draw();
+        }
+      };
+      difficulty.onchange = () => { game = null; draw(); };
+      form.onsubmit = event => {
+        event.preventDefault();
+        if (game?.status === 'active') play('cashout', { gameId: game.id });
+        else play('start', { bet: Number(bet.value), diff: difficulty.value });
+      };
+      floors.onclick = event => {
+        const cell = event.target.closest('[data-nest]');
+        if (cell && game?.status === 'active') {
+          play('pick', { gameId: game.id, floor: game.floor, nest: Number(cell.dataset.nest) });
+        }
+      };
+      draw();
+    } catch (error) {
+      if (!stale(render)) {
+        const message = document.createElement('div');
+        message.className = 'empty';
+        message.textContent = error.message;
+        view.replaceChildren(message);
+      }
+    }
   }
 
   async function renderCrash() {
@@ -6317,13 +6357,8 @@
         return {text:'Вот тут теперь есть мины, которых ещё нет в оригинале.',
           instruction:board ? '' : state.currentHash === '#/mines' ? 'Загружаю поле…' : 'Открой «Мины» в навигации.',
           target:board || (state.currentHash === '#/mines' ? null : navigation('a[href="#/mines"]')), locked:Boolean(board),
-          button:board ? 'К именным кейсам' : null,
+          button:board ? 'Дальше' : null,
           action:() => { location.hash = '#/'; advance(8); }, emotion:'luck'};
-      }
-      if (step === 8) {
-        const heading = $('[data-guide-named]');
-        return {text:'А вот именные кейсы. Кстати, ты можешь купить себе такой же за 15⭐, его увидят все.',
-          target:heading, locked:true, button:heading ? 'Дальше' : null, action:() => advance(9), emotion:'think'};
       }
       return {text:'Всё, теперь ты готов веселиться! В админке также есть ещё пару интересных штук, посмотри их тоже как-нибудь :)',
         button:'Готово', action:finish, emotion:'celebrate'};
@@ -6445,7 +6480,7 @@
       if (counter.textContent !== `Шаг ${step} из 9`) counter.textContent = `Шаг ${step} из 9`;
       if (progress.getAttribute('aria-valuenow') !== String(step)) {
         progress.setAttribute('aria-valuenow', step);
-        $('i', progress).style.width = (step / 9 * 100) + '%';
+        $('i', progress).style.width = (step / 8 * 100) + '%';
       }
       if (griffin.getAttribute('src') !== portraits[options.emotion]) griffin.src = portraits[options.emotion];
       next.hidden = !options.button;
