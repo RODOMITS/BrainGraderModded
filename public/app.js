@@ -3499,7 +3499,7 @@
           <div class="tw-wing l" aria-hidden="true"></div><div class="tw-wing r" aria-hidden="true"></div>
           <header class="tw-head"><div class="tw-title"><b>Гнездо Грифона</b><span>Найди золотое яйцо — поднимайся выше</span></div><div class="tw-peak" data-peak></div></header>
           <div class="tw-tower"><div class="nest-floors" aria-label="Этажи гнезда"></div><img class="tw-masc" src="/img/sticker-luck.webp" alt=""></div>
-          <div class="nest-feedback" role="status"></div>
+          <div class="tw-res" role="status"></div>
         </section>
         <form class="tw-panel">
           <input type="hidden" name="diff">
@@ -3572,14 +3572,23 @@
         $('.tw-info', root).innerHTML = active
           ? `<div><span>Ставка</span><b>${price(game.bet)}</b></div><div><span>Этаж</span><b>${current} / ${board.shape.length}</b></div><div><span>Следующий ×${fmt(board.mults[current])}</span><b>${displayReward(board.mults[current])}</b></div>`
           : `<div><span>1-й этаж ×${fmt(diff.mults[0])}</span><b>${displayReward(diff.mults[0])}</b></div><div><span>Вершина ×${fmt(diff.mults.at(-1))}</span><b>${displayReward(diff.mults.at(-1))}</b></div><div><span>Шанс пройти этаж</span><b>${Math.round(diff.eggs / diff.nests * 100)}%</b></div>`;
-        const message = { lost: 'Пустое гнездо', won: `+${fmt(game?.payout || 0)} BG`, cashed: `+${fmt(game?.payout || 0)} BG` };
-        $('.nest-feedback', root).textContent = message[game?.status] || '';
+        const result = $('.tw-res', root);
+        const lost = game?.status === 'lost';
+        const paid = game?.status === 'won' || game?.status === 'cashed';
+        result.className = `tw-res${lost ? ' lose show' : paid ? ' win show' : ''}`;
+        result.innerHTML = lost
+          ? `<b>Пустое гнездо</b><span>Ставка ${fmt(game.bet)} BG сгорела на ${current + 1}-м этаже</span>`
+          : paid ? `<b>${current === board.shape.length ? 'Вершина!' : 'Забрал'} +${fmt(game.payout)} BG</b><span>×${fmt(board.mults[current - 1])} · ${current}-й этаж</span>` : '';
         $('.nest-history', root).innerHTML = history.length ? `<h3>Последние раунды</h3><ul>${history.slice(0, 5).map(result =>
           `<li><span>${result.floor} / ${result.shape.length}</span><b>${result.payout ? '+' + fmt(result.payout) : '−' + fmt(result.bet)} BG</b></li>`).join('')}</ul>` : '';
       };
 
       const play = async (action, values) => {
         if (busy) return;
+        if (prefs.sound) {
+          sfx.unlock();
+          if (action === 'pick') sfx.clack();
+        }
         busy = true;
         shaking = action === 'pick' ? values : undefined;
         draw();
@@ -3599,11 +3608,20 @@
             cell.classList.add('tw-pk');
             cell.insertAdjacentHTML('beforeend', `<img class="tw-egg ${lost ? 'bad' : 'gold'} pop" src="/img/tower/${lost ? 'egg-broken' : 'egg'}.webp" alt="">`);
             row.classList.add(lost ? 'boom' : 'ok');
+            if (prefs.sound) {
+              if (lost) sfx.upLose();
+              else sfx.chime(Math.min(1, (shaking.floor + 1) / settings.floors));
+            }
+            haptic(lost ? 'error' : 'success');
             if (motion) await sleep(lost ? 650 : 380);
           }
           setBalance(response.balance);
           if (stale(render)) return;
           game = response.game;
+          if (prefs.sound) {
+            if (action === 'start') sfx.clack();
+            if (game.status === 'won' || game.status === 'cashed') sfx.upWin();
+          }
           if (game.status !== 'active') {
             history = [game, ...history.filter(result => result.id !== game.id)];
             const id = game.id;
