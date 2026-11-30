@@ -1801,7 +1801,7 @@
       ...[...groups].filter(([key]) => !firstSections.includes(key))];
     $('#cases').innerHTML = state.cases.length
       ? sections.map(([key, list]) => key === 'partner'
-        ? `<section class="partner-cases"><h2>${CASE_SECTIONS[key]}</h2><div class="case-grid partner-cases-track">${list.map(card).join('')}</div></section>`
+        ? `<section class="partner-sec"><header class="ps-head"><span class="ps-live">СТРИМЕРЫ</span><h2><span class="ps-t">${CASE_SECTIONS[key]}</span></h2><p>Кейсы наших партнёров — открывай вместе со стримом</p></header><div class="pc-row">${list.map(card).join('')}</div></section>`
         : `<h2>${esc(CASE_SECTIONS[key] || key)}</h2><div class="case-grid">${list.map(card).join('')}</div>`).join('')
       : '<h2>Кейсы</h2><div class="empty">Кейсы скоро появятся</div>';
   }
@@ -3470,20 +3470,21 @@
       let game = settings.game;
       let history = settings.history;
       let busy = false;
-      const root = h(`<div class="nest-layout">
-        <section class="nest-board panel">
-          <h1>Гнездо Грифона</h1>
-          <p class="muted">Найди золотое яйцо, чтобы подняться выше.</p>
-          <div class="nest-floors" aria-label="Этажи гнезда"></div>
-        </section>
-        <form class="nest-controls panel">
-          <label>Сложность<select name="diff">${settings.diffs.map(diff =>
-            `<option value="${esc(diff.id)}">${esc(diff.name)}</option>`).join('')}</select></label>
-          <label>Ставка в BG<input name="bet" type="number" inputmode="decimal" step="0.01" required></label>
-          <div class="nest-limits muted"></div>
-          <button type="submit" class="btn"></button>
+      const root = h(`<div class="tw-wrap">
+        <section class="tw-stage">
+          <header class="tw-head"><div class="tw-title"><b>Гнездо Грифона</b><span>Найди золотое яйцо — поднимайся выше</span></div><div class="tw-peak" data-peak></div></header>
+          <div class="tw-tower nest-floors" aria-label="Этажи гнезда"></div>
           <div class="nest-feedback" role="status"></div>
-          <div class="nest-history"></div>
+        </section>
+        <form class="tw-panel">
+          <input type="hidden" name="diff">
+          <div class="tw-seg">${settings.diffs.map(diff =>
+            `<button type="button" data-diff="${esc(diff.id)}"><b>${esc(diff.name)}</b><small>${diff.eggs} из ${diff.nests}</small></button>`).join('')}</div>
+          <label class="tw-bet"><span class="tw-bet-l">Ставка</span><span class="tw-bet-in"><input name="bet" type="number" inputmode="decimal" step="0.01" required></span></label>
+          <div class="tw-chips">${['1/2', '×2', '+10', '+100', 'Макс'].map((label, i) => `<button type="button" data-chip="${i}">${label}</button>`).join('')}</div>
+          <div class="nest-limits tw-lim muted"></div>
+          <button type="submit" class="btn tw-go"></button>
+          <div class="tw-hist-h">Твои башни</div><div class="nest-history tw-hist"></div>
         </form>
       </div>`);
       view.replaceChildren(root);
@@ -3509,15 +3510,22 @@
           const cells = Array.from({ length: count }, (_, nest) => {
             const revealed = chosen === nest;
             const label = revealed ? lost ? 'Пусто' : 'Золотое яйцо' : `Гнездо ${nest + 1}`;
-            return `<button type="button" class="nest-cell ${revealed ? lost ? 'miss' : 'egg' : ''}"
+            return `<button type="button" class="tw-nest ${revealed ? 'tw-pk' : ''}"
               data-nest="${nest}" aria-label="${label}" ${open && !busy ? '' : 'disabled'}>
-              ${revealed ? lost ? '×' : '◆' : nest + 1}
+              ${revealed ? `<span class="nest-result ${lost ? 'miss' : 'egg'}">${lost ? '×' : '◆'}</span>` : ''}<span class="nest-art" aria-hidden="true"></span>
             </button>`;
           }).join('');
-          return `<div class="nest-floor ${open ? 'current' : ''}"><span>${floor + 1}</span>
-            <div class="nest-cells">${cells}</div><b>×${fmt(board.mults[floor])}</b></div>`;
+          return `<div class="tw-row ${open ? 'cur' : lost ? 'lost' : floor < current ? 'done' : 'idle'}"><span class="tw-m"><small>${floor + 1}</small>×${fmt(board.mults[floor])}</span>
+            <div class="tw-nests n${count}">${cells}</div></div>`;
         }).reverse().join('');
-        difficulty.disabled = bet.disabled = active || busy;
+        bet.disabled = active || busy;
+        $$('[data-diff]', form).forEach(item => {
+          item.disabled = active || busy;
+          item.classList.toggle('on', item.dataset.diff === difficulty.value);
+        });
+        $$('[data-chip]', form).forEach(item => { item.disabled = active || busy; });
+        const odds = board.shape.reduce((chance, count, index) => chance * board.eggsBy[index] / count, 1);
+        $('[data-peak]', root).innerHTML = `<span>Вершина · 1 из ${fmt(Math.round(1 / odds))}</span><b>×${fmt(board.mults.at(-1))}</b>`;
         bet.min = settings.min;
         bet.max = diff.maxBet;
         $('.nest-limits', root).textContent = `${fmt(settings.min)}–${fmt(diff.maxBet)} BG · максимум ${fmt(settings.maxWin)} BG за раунд`;
@@ -3549,7 +3557,16 @@
           if (!stale(render) && root.isConnected) draw();
         }
       };
-      difficulty.onchange = () => { game = null; draw(); };
+      form.onclick = event => {
+        const option = event.target.closest('[data-diff]');
+        const chip = event.target.closest('[data-chip]');
+        if (option) { difficulty.value = option.dataset.diff; game = null; draw(); }
+        if (chip) {
+          const amount = Number(bet.value);
+          const max = Math.min(Number(bet.max), state.me.balance);
+          bet.value = Math.max(settings.min, Math.min(max, Math.floor([amount / 2, amount * 2, amount + 10, amount + 100, max][Number(chip.dataset.chip)] * 100) / 100));
+        }
+      };
       form.onsubmit = event => {
         event.preventDefault();
         if (game?.status === 'active') play('cashout', { gameId: game.id });
