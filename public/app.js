@@ -3494,7 +3494,6 @@
       let history = settings.history;
       let busy = false;
       let shaking;
-      let revealedFloor;
       const root = h(`<div class="tw-wrap">
         <section class="tw-stage">
           <div class="tw-wing l" aria-hidden="true"></div><div class="tw-wing r" aria-hidden="true"></div>
@@ -3540,10 +3539,11 @@
             return `<button type="button" class="tw-nest ${revealed ? 'tw-pk' : ''} ${shaking?.floor === floor && shaking.nest === nest ? 'shaking' : ''}"
               data-nest="${nest}" aria-label="${label}" ${open && !busy ? '' : 'disabled'}>
               <img class="tw-nimg" src="/img/tower/nest.webp" alt="">
-              ${revealed ? `<img class="tw-egg ${lost ? 'bad' : ''} ${revealedFloor === floor ? 'pop' : ''}" src="/img/tower/${lost ? 'egg-broken' : 'egg'}.webp" alt="">` : ''}
+              ${revealed ? `<img class="tw-egg ${lost ? 'bad' : 'gold'}" src="/img/tower/${lost ? 'egg-broken' : 'egg'}.webp" alt="">` : ''}
             </button>`;
           }).join('');
-          return `<div class="tw-row ${open ? 'cur' : lost ? 'lost' : floor < current ? 'done' : 'idle'} ${revealedFloor === floor ? (lost ? 'boom' : 'ok') : ''}"><span class="tw-m"><small>${floor + 1}</small>×${fmt(board.mults[floor])}</span>
+          const harder = board.eggsBy[floor] / count < diff.eggs / diff.nests;
+          return `<div data-floor="${floor}" class="tw-row ${open ? 'cur' : lost ? 'lost' : floor < current ? 'done' : active ? 'lock' : game ? 'over' : 'idle'}${harder ? ' hardf' : ''}"><span class="tw-m"><small>${floor + 1}${harder ? ` · <em>${board.eggsBy[floor]} из ${count}</em>` : ''}</small>×${fmt(board.mults[floor])}</span>
             <div class="tw-nests n${count}">${cells}</div></div>`;
         }).reverse().join('');
         const stage = $('.tw-stage', root);
@@ -3565,7 +3565,7 @@
         bet.max = diff.maxBet;
         $('.nest-limits', root).textContent = `${fmt(settings.min)}–${fmt(diff.maxBet)} BG · максимум ${fmt(settings.maxWin)} BG за раунд`;
         button.disabled = busy || (active ? current === 0 : !settings.enabled);
-        button.textContent = active ? current ? `Забрать ${fmt(game.cashout)} BG` : 'Выбери гнездо' : 'Начать раунд';
+        button.innerHTML = active ? current ? `Забрать ${price(game.cashout)}` : 'Выбери гнездо на 1-м этаже' : game ? 'Играть ещё' : 'Начать';
         button.classList.toggle('cash', active && current > 0);
         button.classList.toggle('wait', active && current === 0);
         const displayReward = multiplier => price(Math.min(settings.maxWin, Math.floor(Number(bet.value) * multiplier * 100) / 100));
@@ -3581,20 +3581,41 @@
       const play = async (action, values) => {
         if (busy) return;
         busy = true;
-        revealedFloor = undefined;
         shaking = action === 'pick' ? values : undefined;
         draw();
         try {
-          const delay = shaking && !matchMedia('(prefers-reduced-motion: reduce)').matches ? sleep(420) : null;
+          const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const delay = shaking && motion ? sleep(420) : null;
           const [response] = await Promise.all([
             api('/api/tower/' + action, { method: 'POST', body: { ...values, key: newKey() } }),
             delay,
           ]);
+          if (stale(render)) return;
+          if (shaking) {
+            const row = $(`[data-floor="${shaking.floor}"]`, floors);
+            const cell = $(`[data-nest="${shaking.nest}"]`, row);
+            const lost = response.game.status === 'lost';
+            cell.classList.remove('shaking');
+            cell.classList.add('tw-pk');
+            cell.insertAdjacentHTML('beforeend', `<img class="tw-egg ${lost ? 'bad' : 'gold'} pop" src="/img/tower/${lost ? 'egg-broken' : 'egg'}.webp" alt="">`);
+            row.classList.add(lost ? 'boom' : 'ok');
+            if (motion) await sleep(lost ? 650 : 380);
+          }
           setBalance(response.balance);
           if (stale(render)) return;
           game = response.game;
-          if (shaking) revealedFloor = shaking.floor;
-          if (game.status !== 'active') history = [game, ...history.filter(result => result.id !== game.id)];
+          if (game.status !== 'active') {
+            history = [game, ...history.filter(result => result.id !== game.id)];
+            const id = game.id;
+            setTimeout(() => {
+              if (stale(render) || busy || game?.id !== id) return;
+              game = null;
+              const tower = $('.tw-tower', root);
+              tower.classList.add('fresh');
+              draw();
+              setTimeout(() => tower.classList.remove('fresh'), 400);
+            }, 2200);
+          }
         } catch (error) {
           if (!stale(render)) {
             fail(error);

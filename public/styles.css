@@ -2203,13 +2203,13 @@ html.lite .tw-row.cur:after{animation:none}
 .pc-nav {position:absolute;top:50%;z-index:2;transform:translateY(-50%);width:32px;height:38px;border:1px solid #ffffff50;border-radius:10px;background:#24182e;color:#fff;font-size:24px;cursor:pointer}
 .pc-nav.prev {left:0}
 .pc-nav.next {right:0}
-@keyframes twShake {25%{transform:translateX(-3px) rotate(-5deg)}75%{transform:translateX(3px) rotate(5deg)}}
-@keyframes twGlow {50%{opacity:.28}}
-@keyframes twBoom {25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-@keyframes nestReveal {from{opacity:0;transform:translate(-50%,9px) scale(.42)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+
+
+
 .tw-wing{position:absolute;top:-40px;width:70%;aspect-ratio:640 / 600;z-index:-1;opacity:.22;pointer-events:none;background:url(/img/tower/wing.webp) center / 100% 100% no-repeat}
 .tw-nest.shaking .tw-nimg{animation:twShake .14s linear infinite}
-.tw-egg.pop{animation:nestReveal .42s cubic-bezier(.3,1.6,.5,1) both}
+.tw-egg.pop{animation:twPop .42s cubic-bezier(.3,1.6,.5,1)}
 @media(prefers-reduced-motion:reduce){.tw-nest.shaking .tw-nimg,.tw-egg.pop,.tw-row.cur:after,.tw-row.boom{animation:none}}
 .nest-feedback {text-align:center;color:#ffd56a;font-weight:800;margin-top:6px;}
 
@@ -2578,5 +2578,13 @@ html.lite .tw-row.cur:after{animation:none}
 .release-cart { border-color:var(--ridge-2); background:var(--stone-2); }
 .release-minus,.release-withdraw select { background:var(--stone); border-color:var(--ridge-2); color:var(--text); }
 
-@keyframes twGone {to{opacity:0;scale:.7}}
-@keyframes twHop {50%{translate:0 -8px}}
+
+
+
+@keyframes twPop{0%{transform:translate(-50%) translateY(10px) scale(.2);opacity:0}to{transform:translate(-50%) scale(1);opacity:1}}
+@keyframes twGlow{50%{opacity:.2}}
+@keyframes twShake{25%{transform:translate(-2px) rotate(-2deg)}75%{transform:translate(2px) rotate(2deg)}}
+@keyframes twBoom{20%{transform:translate(-6px)}40%{transform:translate(6px)}60%{transform:translate(-4px)}80%{transform:translate(3px)}}
+@keyframes twGone{0%{opacity:1;scale:1}15%{translate:-3px 0}30%{translate:3px 0}45%{translate:0 0;opacity:1;scale:1}to{opacity:0;scale:.4;translate:0 10px}}
+@keyframes twFresh{0%{opacity:.4}}
+@keyframes twHop{50%{translate:0 -12px}}
