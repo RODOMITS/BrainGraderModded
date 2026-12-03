@@ -81,18 +81,23 @@ def is_channel_subscriber(token, user_id):
     return status in ('creator', 'administrator', 'member')
 
 
-def welcome(token, app_url, message):
+def welcome(token, app_url, message, database_path, bot_key):
     if message.get('chat', {}).get('type') != 'private':
         return
     text = message.get('text', '')
     command = text.split(maxsplit=1)[0].split('@', 1)[0] if text else ''
     if command != '/start':
         return
+    chat_id = message['chat']['id']
+    welcome_key = f'{bot_key}:welcome:{chat_id}'
+    with closing(sqlite3.connect(database_path, timeout=15)) as conn:
+        previous = conn.execute('SELECT value FROM settings WHERE key=?', (welcome_key,)).fetchone()
+    name = escape(message.get('from', {}).get('first_name') or 'игрок')
     payload = {
-        'chat_id': message['chat']['id'],
+        'chat_id': chat_id,
         'parse_mode': 'HTML',
         'text': (
-            'Добро пожаловать в <b>Brainrot Grader ‼️MODDED‼️</b>, RODOMITS! 👋\n\n'
+            f'Добро пожаловать в <b>Brainrot Grader ‼️MODDED‼️</b>, {name}! 👋\n\n'
             'Кейсы, апгрейдер и мистери с брейнротами из Steal a Brainrot.\n'
             'Sandbox версия @brainrotgrader'
         ),
@@ -106,9 +111,31 @@ def welcome(token, app_url, message):
     photo_path = Path(__file__).resolve().parent / 'assets' / 'welcome-modded.png'
     if photo_path.is_file():
         payload['caption'] = payload.pop('text')
-        call(token, 'sendPhoto', payload, photo=photo_path.read_bytes())
+        sent = call(token, 'sendPhoto', payload, photo=photo_path.read_bytes())
     else:
-        call(token, 'sendMessage', payload)
+        sent = call(token, 'sendMessage', payload)
+
+    # Keep the new greeting even when Telegram refuses to remove the old one.
+    with closing(sqlite3.connect(database_path, timeout=15)) as conn, conn:
+        conn.execute('INSERT OR REPLACE INTO settings(key,value) VALUES (?,?)',
+                     (welcome_key, str(sent['message_id'])))
+    if previous:
+        retire_welcome(token, chat_id, int(previous[0]))
+
+
+def retire_welcome(token, chat_id, message_id):
+    payload = dict(chat_id=chat_id, message_id=message_id)
+    try:
+        call(token, 'deleteMessage', payload, timeout=5)
+    except TelegramError as error:
+        if error.code != 400:
+            log.warning('Telegram: previous welcome cleanup failed (code %s).', error.code)
+            return
+        # Older bot messages may still allow removing their outdated Play button.
+        try:
+            call(token, 'editMessageReplyMarkup', dict(payload, reply_markup={'inline_keyboard': []}), timeout=5)
+        except TelegramError as edit_error:
+            log.warning('Telegram: previous welcome keyboard cleanup failed (code %s).', edit_error.code)
 
 
 def closed_checkout_update(token, update):
@@ -149,7 +176,7 @@ def polling(token, app_url, database_path):
                 if 'message' in update or 'pre_checkout_query' in update:
                     try:
                         if not closed_checkout_update(token, update):
-                            welcome(token, app_url, update['message'])
+                            welcome(token, app_url, update['message'], database_path, key)
                     except TelegramError as error:
                         # A blocked/deleted chat must not hold up every other user.
                         if error.code not in (400, 403):
