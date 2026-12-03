@@ -586,7 +586,7 @@
     const scroll = nav.scrollLeft;
     const cur = currentSection();
     nav.innerHTML = MENU.flatMap((g) => g.items)
-      .filter((it) => it.href && (!it.show || it.show()))
+      .filter((it) => it.href && it.id !== 'admin' && it.id !== 'owner' && (!it.show || it.show()))
       .map((it) => `<a class="tn-item${it.small ? ' tn-small' : ''}" href="${it.href}" title="${esc(it.label)}" ${it.id === cur ? 'aria-current="page"' : ''}>${svgIcon(it.icon)}<span>${esc(it.label)}</span>${it.badge ? `<i class="tn-new">${esc(it.badge)}</i>` : ''}</a>`)
       .join('');
     nav.scrollLeft = scroll;

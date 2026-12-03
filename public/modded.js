@@ -21,6 +21,7 @@
     catch { return {}; }
   }
 
+  let account = null;
   const nativeFetch = window.fetch.bind(window);
   function fetchModded(input, init) {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
@@ -34,17 +35,16 @@
     if (readModdedSettings().customContent === true) headers.set('X-Custom-Content', '1');
     const response = nativeFetch(input, {...init, headers});
     if (url.pathname === '/api/me') {
-      response.then(value => value.ok ? value.clone().json() : null).then(showOwner).catch(() => {});
+      response.then(value => value.ok ? value.clone().json() : null).then(user => {
+        account = user;
+        addMenuItems(document.querySelector('.menu'));
+      }).catch(() => {});
     }
     return response;
   }
   window.fetch = fetchModded;
 
-  const toolbar = document.createElement('div');
-  toolbar.className = 'modded-toolbar';
-  toolbar.innerHTML = `<button type="button" class="icon-btn modded-admin">Админка</button>
-    <button type="button" class="icon-btn modded-extra">Режимы мода</button>`;
-  document.querySelector('#avatar').before(toolbar);
+  document.documentElement.classList.add('modded-menu-enabled');
 
   const modes = document.createElement('dialog');
   modes.className = 'modded-admin-dialog modded-modes-dialog';
@@ -62,11 +62,11 @@
     customContent.checked = readModdedSettings().customContent === true;
     modes.querySelectorAll('[data-custom-mode]').forEach(link => { link.hidden = !customContent.checked; });
   }
-  toolbar.querySelector('.modded-extra').addEventListener('click', () => {
+  function openModes() {
     if (document.body.classList.contains('locked')) return;
     syncModes();
     modes.showModal();
-  });
+  }
   customContent.addEventListener('change', () => {
     try {
       const settings = readModdedSettings();
@@ -88,7 +88,6 @@
     if (!frame.hasAttribute('src')) frame.src = '/admin?embed=1';
     admin.showModal();
   }
-  toolbar.querySelector('button').addEventListener('click', openAdmin);
   admin.querySelector('button').addEventListener('click', () => admin.close());
   admin.addEventListener('close', () => {
     // Refresh the original client's in-memory balance as well as the header.
@@ -101,19 +100,40 @@
   });
 
   document.addEventListener('click', event => {
-    if (event.target.closest('#topup')) {
+    if (event.target.closest('#topup, #menuTopup')) {
       event.preventDefault();
       event.stopImmediatePropagation();
+      event.target.closest('.menu')?.querySelector('#menuX')?.click();
       openAdmin();
     }
   }, true);
 
-  function showOwner(user) {
-    if (!user?.isOwner || toolbar.querySelector('.modded-owner')) return;
-    const owner = document.createElement('a');
-    owner.className = 'icon-btn modded-owner';
-    owner.href = '/modded#/owner';
-    owner.textContent = 'Овнерка';
-    toolbar.append(owner);
+  function addMenuItems(menu) {
+    const list = menu?.querySelector('.menu-list');
+    if (!list) return;
+
+    list.querySelector('[data-modded-menu]')?.remove();
+    const group = document.createElement('div');
+    group.dataset.moddedMenu = '';
+    group.innerHTML = `<div class="menu-sep"></div>
+      ${account?.isAdmin && readModdedSettings().showAdmin !== false ? '<button type="button" class="menu-item" data-admin>Админка</button>' : ''}
+      ${account?.isOwner && readModdedSettings().showOwnerAdmin !== false ? '<a class="menu-item" href="/modded#/owner">Овнерка</a>' : ''}
+      <button type="button" class="menu-item" data-modes>Режимы мода</button>`;
+    group.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      menu.querySelector('#menuX')?.click();
+      if (button.hasAttribute('data-admin')) openAdmin();
+      else openModes();
+    });
+    list.append(group);
   }
+
+  new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof HTMLElement && node.matches('.menu')) addMenuItems(node);
+      }
+    }
+  }).observe(document.body, {childList: true});
 })();

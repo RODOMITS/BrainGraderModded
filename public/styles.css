@@ -2621,3 +2621,5 @@ html.winter body { background:transparent; }
   72%, 100% {transform:translateY(-10%) rotateX(48deg);}
 }
 @keyframes case-intro-flash {0% {opacity:0; transform:scale(.85);} 55% {opacity:1;} 100% {opacity:0; transform:scale(1.12);}}
+
+.topbar #menuBtn { display: grid; }
