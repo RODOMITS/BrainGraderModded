@@ -27,7 +27,7 @@ STREAK_VERSION=hashlib.sha256(STREAK_SOURCE).hexdigest()[:12]
 DEFAULT_TOWER = json.loads((ROOT / 'source_tower.json').read_text(encoding='utf-8'))
 NEW_CASE_IDS = frozenset({64, 65, 66, 67})
 FRONTEND_BUILD = hashlib.sha256(b''.join(
-    (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','modded.js','modded.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','ui-audio.js','telegram-web-app.js')
+    (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','modded.js','modded.css','modded-modes.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','ui-audio.js','telegram-web-app.js')
     if (ROOT/'public'/name).is_file()
 )).hexdigest()[:12]
 app = Flask(__name__, static_folder=None)
@@ -2695,17 +2695,14 @@ def index():
 def legacy_mode():
     section = request.args.get('section')
     original_entry = '/' if os.getenv('BG_FRONTEND') == 'original' else '/preview'
-    if section not in ('mines', 'crash', 'pass', 'owner'):
-        response = redirect(original_entry + '#/')
-        response.headers['Cache-Control'] = 'no-store'
-        return response
-    return legacy_frontend(section, original_entry)
+    mode = '#/mod/' + section if section in ('mines', 'crash', 'pass', 'owner', 'square') else '#/'
+    response = redirect(original_entry + mode)
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
-def legacy_frontend(section=None, original_entry=None):
+def legacy_frontend():
     html=(ROOT/'public'/'index.html').read_text(encoding='utf-8').replace('__BG_BUILD__',FRONTEND_BUILD)
-    if section:
-        html = html.replace('<html ', f'<html data-legacy-section="{section}" data-original-entry="{original_entry}" ', 1)
     return Response(html,mimetype='text/html',headers={'Cache-Control':'no-store'})
 
 

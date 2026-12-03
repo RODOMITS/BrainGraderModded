@@ -17,6 +17,7 @@
     session = crypto.randomUUID().replaceAll('-', '');
     sessionStorage.setItem('bg_play_session', session);
   }
+  window.playSession = session;
   function readModdedSettings() {
     try { return JSON.parse(localStorage.getItem('bg_prefs') || '{}') || {}; }
     catch { return {}; }
@@ -39,6 +40,7 @@
       response.then(value => value.ok ? value.clone().json() : null).then(user => {
         account = user;
         addMenuItems(document.querySelector('.menu'));
+        if (user?.id?.startsWith('tg:')) startModdedPresence();
       }).catch(() => {});
     }
     if (url.pathname === '/api/ping') {
@@ -59,9 +61,10 @@
         <b>Кастомный контент</b>
         <button type="button" class="sw" role="switch" aria-label="Кастомный контент" data-custom-toggle><i></i></button>
       </div>
-      <a class="btn ghost" href="/modded?section=mines#/mines" data-custom-mode>Мины</a>
-      <a class="btn ghost" href="/modded?section=crash#/crash" data-custom-mode>Краш</a>
-      <a class="btn ghost" href="/modded?section=pass#/pass">Grader Pass</a>
+      <a class="btn ghost" href="#/mod/mines" data-custom-mode>Мины</a>
+      <a class="btn ghost" href="#/mod/crash" data-custom-mode>Краш</a>
+      <a class="btn ghost" href="#/mod/square" data-custom-mode>Квадратный апгрейдер</a>
+      <a class="btn ghost" href="#/mod/pass">Grader Pass</a>
     </div>`;
   document.body.append(modes);
   const customContent = modes.querySelector('[data-custom-toggle]');
@@ -84,6 +87,12 @@
     syncModes();
   });
   modes.querySelector('button').addEventListener('click', () => modes.close());
+  modes.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#/mod/"]');
+    if (!link) return;
+    modes.close();
+    if (link.hash === location.hash) showMode();
+  });
 
   function announceUpdate(nextBuild) {
     if (!build || !nextBuild || nextBuild === build || document.hidden ||
@@ -146,13 +155,15 @@
     group.dataset.moddedMenu = '';
     group.innerHTML = `<div class="menu-sep"></div>
       ${account?.isAdmin && readModdedSettings().showAdmin !== false ? '<button type="button" class="menu-item" data-admin>Админка</button>' : ''}
-      ${account?.isOwner && readModdedSettings().showOwnerAdmin !== false ? '<a class="menu-item" href="/modded?section=owner#/owner">Овнерка</a>' : ''}
+      ${account?.isOwner && readModdedSettings().showOwnerAdmin !== false ? '<a class="menu-item" href="#/mod/owner">Овнерка</a>' : ''}
       <button type="button" class="menu-item" data-modes>Режимы мода</button>`;
     group.addEventListener('click', event => {
-      const button = event.target.closest('button');
-      if (!button) return;
+      const control = event.target.closest('button, a');
+      if (!control) return;
       menu.querySelector('#menuX')?.click();
-      if (button.hasAttribute('data-admin')) openAdmin();
+      if (control.matches('a')) {
+        if (control.hash === location.hash) showMode();
+      } else if (control.hasAttribute('data-admin')) openAdmin();
       else openModes();
     });
     list.append(group);
@@ -165,6 +176,126 @@
   }
 
   const view = document.querySelector('#view');
+  const modeShell = document.createElement('section');
+  modeShell.id = 'modded-mode-shell';
+  modeShell.hidden = true;
+  modeShell.innerHTML = '<a class="back" href="#/">‹ К кейсам</a><div id="modded-mode-view"></div>';
+  view.after(modeShell);
+  const modeView = modeShell.querySelector('#modded-mode-view');
+  const modeNames = new Set(['mines', 'crash', 'square', 'pass', 'owner']);
+  let runtimePromise;
+  let presenceStarted = false;
+  let routeVersion = 0;
+  let currentMode = '';
+  let modeBalance;
+
+  function addModeAsset(element, url, attribute) {
+    return new Promise((resolve, reject) => {
+      element[attribute] = url + '?v=' + encodeURIComponent(build || '');
+      element.onload = resolve;
+      element.onerror = () => {
+        element.remove();
+        reject(new Error('Не удалось загрузить режим мода.'));
+      };
+      document.head.append(element);
+    });
+  }
+
+  function loadModeRuntime() {
+    if (runtimePromise) return runtimePromise;
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    const script = document.createElement('script');
+    script.dataset.modeRuntime = '1';
+    runtimePromise = Promise.all([
+      addModeAsset(style, '/modded-modes.css', 'href'),
+      window.BGCreateAudio ? Promise.resolve() : addModeAsset(document.createElement('script'), '/ui-audio.js', 'src'),
+    ]).then(() => addModeAsset(script, '/app.js', 'src')).then(() => {
+      if (!window.BGModeRuntime) throw new Error('Режимы мода не запустились.');
+      return window.BGModeRuntime;
+    }).catch(error => {
+      style.remove();
+      script.remove();
+      runtimePromise = null;
+      throw error;
+    });
+    return runtimePromise;
+  }
+
+  function startModdedPresence() {
+    if (presenceStarted) return;
+    presenceStarted = true;
+    loadModeRuntime().then(runtime => runtime.startPresence()).catch(() => { presenceStarted = false; });
+  }
+
+  function modeError(message) {
+    const error = document.createElement('div');
+    error.className = 'empty';
+    error.textContent = message;
+    modeView.replaceChildren(error);
+  }
+
+  async function showMode() {
+    const version = ++routeVersion;
+    const mode = location.hash.slice('#/mod/'.length);
+    if (!location.hash.startsWith('#/mod/') || !modeNames.has(mode)) {
+      if (!currentMode) return;
+      const refresh = modeBalance !== balance.textContent;
+      currentMode = '';
+      window.BGModeRuntime?.close();
+      modeShell.hidden = true;
+      view.hidden = false;
+      modeView.replaceChildren();
+      if (refresh) location.reload();
+      return;
+    }
+
+    if (!currentMode) modeBalance = balance.textContent;
+    currentMode = mode;
+    window.BGModeRuntime?.close();
+    modeShell.hidden = false;
+    view.hidden = true;
+    modeView.innerHTML = '<div class="skeleton"></div>';
+    window.scrollTo(0, 0);
+    if (['mines', 'crash', 'square'].includes(mode) && readModdedSettings().customContent !== true) {
+      modeError('Включи кастомный контент в меню «Режимы мода».');
+      return;
+    }
+
+    try {
+      const headers = telegram?.WebApp?.initData ? {Authorization: 'tma ' + telegram.WebApp.initData} : {};
+      const [runtime, response] = await Promise.all([loadModeRuntime(), fetchModded('/api/me', {headers})]);
+      if (version !== routeVersion) return;
+      const me = await response.json();
+      if (version !== routeVersion) return;
+      if (!response.ok) { modeError(me.message || 'Режим недоступен.'); return; }
+      if (mode === 'owner' && (!me.isOwner || readModdedSettings().showOwnerAdmin === false)) {
+        modeError('Доступ только владельцу.');
+        return;
+      }
+      if (mode === 'owner') modeView.replaceChildren();
+      await runtime.open(mode, me, () => {
+        if (location.hash === '#/mod/owner' && version === routeVersion) location.hash = '#/';
+      });
+    } catch (error) {
+      if (version === routeVersion) modeError(error.message);
+    }
+  }
+
+  window.addEventListener('hashchange', event => {
+    if (currentMode && document.body.classList.contains('locked')) {
+      history.replaceState(null, '', '#/mod/' + currentMode);
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (location.hash.startsWith('#/mod/') && modeNames.has(location.hash.slice('#/mod/'.length))) {
+      if (document.body.classList.contains('locked') && !currentMode) return;
+      event.stopImmediatePropagation();
+    }
+    showMode();
+  }, true);
+  document.addEventListener('DOMContentLoaded', showMode, {once: true});
+
   const balance = document.querySelector('#balance');
   const balanceFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');

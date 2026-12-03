@@ -183,3 +183,10 @@
   .modded-pleasant :is(#open, #go).btn:active { translate: none; scale: 1; }
   .modded-pleasant :is(.sheet, .overlay, .pleasant-case-preview, .pleasant-case-scene > #strips) { transition: none; }
 }
+
+#modded-mode-shell[hidden], #view[hidden] { display: none !important; }
+#modded-mode-shell { box-sizing: border-box; width: min(100%, 1110px); margin: 0 auto; padding: 14px 12px 26px; }
+#modded-mode-shell > .back { margin-bottom: 12px; }
+@media (min-width: 1340px) {
+  #modded-mode-shell { width: min(1110px, calc(100% - 300px)); margin-left: max(274px, calc((100% - 1110px + 252px) / 2)); }
+}

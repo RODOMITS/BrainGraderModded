@@ -4,7 +4,8 @@
 
   const TG = window.Telegram && window.Telegram.WebApp;
   const DEV_ID = new URLSearchParams(location.search).get('dev'); // только для локальной разработки
-  const view = document.getElementById('view');
+  const modeRuntime = document.currentScript?.dataset.modeRuntime === '1';
+  const view = document.getElementById(modeRuntime ? 'modded-mode-view' : 'view');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const state = { me: null, cfg: null, cases: null, timers: [], render: 0, busy: false };
@@ -104,7 +105,7 @@
 
   // ---------- Настройки игрока на этом устройстве: кейсы за раз, быстрый прокрут, звук, режим стримера ----------
   const SM_IDS = ['balance', 'pay', 'prices', 'spin', 'images', 'words'];
-  const prefs = (() => {
+  function loadPrefs() {
     let p = {};
     try { p = JSON.parse(localStorage.getItem('bg_prefs') || '{}') || {}; } catch {}
     const v = Number(p.volume);
@@ -127,7 +128,8 @@
         hover: sm.hover !== false,
       },
     };
-  })();
+  }
+  const prefs = loadPrefs();
   const liteMode = () => prefs.lite ?? Boolean(
     navigator.deviceMemory && navigator.deviceMemory <= 2 ||
     navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2 ||
@@ -143,7 +145,7 @@
   };
   const savePrefs = () => { try { localStorage.setItem('bg_prefs', JSON.stringify(prefs)); } catch {} };
   const applyAdminVisibility = () => document.documentElement.classList.toggle('admin-concealed', !prefs.showAdmin);
-  applyAdminVisibility();
+  if (!modeRuntime) applyAdminVisibility();
 
   // ---------- Звуки: синтезируем на лету, без файлов. Мягкие щелчки ленты и короткие аккорды ----------
   const sfx = window.BGCreateAudio(prefs);
@@ -158,6 +160,7 @@
   addEventListener('click', (e) => {
     const el = e.target.closest?.(CLICKABLE);
     if (!el || el.disabled || el.closest('[data-nosnd]')) return;
+    if (modeRuntime && !el.closest('#modded-mode-shell, .owner-dialog')) return;
     const sw = el.matches('[role="switch"], .tgl');
     const wasOn = sw && (el.getAttribute('aria-checked') === 'true' || el.getAttribute('aria-pressed') === 'true');
     if (prefs.sound) sfx.click(sw ? (wasOn ? 0.8 : 1.25) : 1);
@@ -931,7 +934,7 @@
       const { videoId, active, build, captions } = await api('/api/presence', {
         method: 'POST', body: { activeVideoId: overlay?.dataset.videoId },
       });
-      if (promptForUpdate(build)) return;
+      if (!modeRuntime && promptForUpdate(build)) return;
       if (overlay && !active) overlay.close();
       if (videoId) {
         const clip = await api('/api/screamer/' + encodeURIComponent(videoId), { media: true });
@@ -1512,14 +1515,14 @@
     refresh();
   }
 
-  document.addEventListener('click', event => {
+  if (!modeRuntime) document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href="#/admin"]');
     if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || state.locked) return;
     event.preventDefault();
     openAdmin();
   });
 
-  document.addEventListener('click', event => {
+  if (!modeRuntime) document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href="#/owner"]');
     if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey ||
         state.locked || !state.me?.isOwner || !prefs.showOwnerAdmin) return;
@@ -1534,19 +1537,14 @@
       lockedNotice();
       return;
     }
-    const {legacySection, originalEntry} = document.documentElement.dataset;
-    const hash = location.hash.slice(1) || (legacySection ? '/' + legacySection : '/');
+    const hash = location.hash.slice(1) || '/';
     const [path, qs] = hash.split('?');
-    if (legacySection && !['/mines', '/crash', '/pass', '/owner', '/admin'].includes(path)) {
-      location.replace(originalEntry + '#' + hash);
-      return;
-    }
     if (path === '/admin') {
-      history.replaceState(null, '', state.currentHash || (legacySection ? '#/' + legacySection : '#/'));
+      history.replaceState(null, '', state.currentHash || '#/');
       if (!state.currentHash) route();
       return openAdmin();
     }
-    if (!legacySection && path === '/owner' && state.me?.isOwner && prefs.showOwnerAdmin) {
+    if (path === '/owner' && state.me?.isOwner && prefs.showOwnerAdmin) {
       const previous = state.currentHash || '#/';
       history.replaceState(null, '', previous);
       if (!state.currentHash) route();
@@ -1671,11 +1669,11 @@
       if (sheet === panel) { panel.close(); fail(error); }
     }
   }
-  document.addEventListener('click', (e) => {
+  if (!modeRuntime) document.addEventListener('click', (e) => {
     const el = e.target.closest?.('[data-drop]');
     if (el) openDropPlayer(el);
   });
-  document.addEventListener('keydown', (e) => {
+  if (!modeRuntime) document.addEventListener('keydown', (e) => {
     const el = e.key === 'Enter' && e.target.closest?.('[data-drop]');
     if (el) openDropPlayer(el);
   });
@@ -6327,7 +6325,7 @@
     <p>© ${new Date().getFullYear()} Brainrot Grader Modded</p>
     <p>Неофициальная песочница по Steal a Brainrot. Roblox Corporation и авторы игры её не администрируют.</p>
   </footer>`;
-  document.addEventListener('click', event => {
+  if (!modeRuntime) document.addEventListener('click', event => {
     const support = event.target.closest('[data-release-support]');
     if (support && TG?.initData && TG.openTelegramLink) {
       try {
@@ -6397,11 +6395,9 @@
     setupDesktop();
     addEventListener('hashchange', route);
     route();
-    if (!document.documentElement.dataset.legacySection) {
-      if (welcome.returningShare) await showReturningShare();
-      else if (welcome.show) await showModdedWelcome();
-      await startModdedTour();
-    }
+    if (welcome.returningShare) await showReturningShare();
+    else if (welcome.show) await showModdedWelcome();
+    await startModdedTour();
     streakCheckin();
   }
 
@@ -6809,5 +6805,43 @@
     });
   }
 
-  boot();
+  if (modeRuntime) {
+    function leaveMode() {
+      newRender();
+      stopTimers();
+      minesFx.clear();
+      closeSheet();
+      ownerDialog?.close();
+    }
+    window.BGModeRuntime = Object.freeze({
+      async open(mode, me, onOwnerClose) {
+        leaveMode();
+        const render = state.render;
+        Object.assign(prefs, loadPrefs());
+        state.me = {...me};
+        if (mode === 'owner') {
+          renderOwner();
+          ownerDialog?.addEventListener('close', onOwnerClose, {once: true});
+          return;
+        }
+        state.cfg = await api('/api/config');
+        if (stale(render)) return;
+        if (mode === 'mines') return renderMines();
+        if (mode === 'crash') return renderCrash();
+        if (mode === 'pass') return renderPass();
+        if (mode === 'square') {
+          prefs.squareUpgrade = true;
+          return renderUpgrade(new URLSearchParams());
+        }
+      },
+      close: leaveMode,
+      startPresence() {
+        pollPresence();
+        setInterval(pollPresence, 5000);
+        document.addEventListener('visibilitychange', pollPresence);
+      },
+    });
+  } else {
+    boot();
+  }
 })();
