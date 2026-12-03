@@ -50,12 +50,39 @@
   block-size: 100%;
   object-fit: cover;
 }
-.modded-pleasant :is(button, .case-card, .menu-item) {
+.modded-pleasant :is(button, .case-card, .menu-item, .plus, #avatar, .item[role="button"]) {
   touch-action: manipulation;
+  scale: 1;
+  transition:
+    scale 230ms cubic-bezier(.22, 1, .36, 1),
+    filter 190ms ease-out,
+    transform 180ms ease-out,
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out;
 }
-.modded-pleasant :is(button:not(:disabled), .case-card, .menu-item):active {
-  filter: brightness(.86);
-  transition-duration: 0ms;
+
+/* Cancel the upstream snap-scale. Press feedback uses the independent scale property. */
+.modded-pleasant :is(.btn, .menu-btn, .plus, #avatar, .case-card, .menu-me, .item[role="button"], button.item, .uc-chips button, .ton-copy):active {
+  transform: none;
+}
+.modded-pleasant :is(button, .case-card, .menu-item, .plus, #avatar, .item[role="button"]):where(:not(:disabled):not([aria-disabled="true"])):active {
+  scale: .975;
+  filter: brightness(.94);
+  transition:
+    scale 85ms cubic-bezier(.2, .75, .3, 1),
+    filter 85ms ease-out,
+    transform 180ms ease-out,
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modded-pleasant :is(button, .case-card, .menu-item, .plus, #avatar, .item[role="button"]),
+  .modded-pleasant :is(button, .case-card, .menu-item, .plus, #avatar, .item[role="button"]):active {
+    scale: 1;
+    transition: none;
+  }
 }
 .modded-pleasant:has(.sheet.show, .menu.show, dialog[open]) :is(
   #wnLayer *, #wnBg *, .wn-box *, .wn-top *, .wn-scene *, #auLayer *, #auBg *, .au-scene *, .au-leaf *
