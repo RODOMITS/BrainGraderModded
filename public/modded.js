@@ -169,12 +169,6 @@
     list.append(group);
   }
 
-  const pleasantKey = 'bg_pleasant_site';
-  function readPleasantMode() {
-    try { return localStorage.getItem(pleasantKey) === '1'; }
-    catch { return false; }
-  }
-
   const view = document.querySelector('#view');
   const modeShell = document.createElement('section');
   modeShell.id = 'modded-mode-shell';
@@ -297,136 +291,12 @@
   document.addEventListener('DOMContentLoaded', showMode, {once: true});
 
   const balance = document.querySelector('#balance');
-  const balanceFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let balanceFrame = 0;
-  let balanceTimer = 0;
-  let displayedBalance;
-  let targetBalance;
-
-  function updatePleasantBalance() {
-    const next = Number(balance.textContent.replace(/\s/g, '').replace(',', '.'));
-    if (!Number.isFinite(next) || next === targetBalance) return;
-    cancelAnimationFrame(balanceFrame);
-    clearTimeout(balanceTimer);
-    const from = displayedBalance;
-    targetBalance = next;
-    if (!pleasant || from === undefined || reducedMotion.matches ||
-        document.hidden || document.documentElement.classList.contains('lite')) {
-      displayedBalance = next;
-      delete balance.dataset.pleasantValue;
-      delete balance.dataset.pleasantGain;
-      return;
-    }
-    if (next > from) {
-      balance.dataset.pleasantGain = '';
-      balanceTimer = setTimeout(() => { delete balance.dataset.pleasantGain; }, 450);
-    } else {
-      delete balance.dataset.pleasantGain;
-    }
-    const start = performance.now();
-    function draw(now) {
-      const t = Math.min(1, Math.max(0, (now - start) / 420));
-      displayedBalance = from + (next - from) * (1 - (1 - t) ** 3);
-      if (t < 1) {
-        balance.dataset.pleasantValue = balanceFormat.format(displayedBalance);
-        balanceFrame = requestAnimationFrame(draw);
-      } else {
-        displayedBalance = next;
-        delete balance.dataset.pleasantValue;
-      }
-    }
-    balance.dataset.pleasantValue = balanceFormat.format(from);
-    balanceFrame = requestAnimationFrame(draw);
-  }
-
-  let caseScene = null;
-  function arrangePleasantCase() {
-    const strips = view.querySelector('#strips');
-    if (!strips || !view.querySelector('#open:not(.hidden)')) return;
-    if (!pleasant) {
-      if (caseScene?.contains(strips)) caseScene.replaceWith(strips);
-      caseScene = null;
-      return;
-    }
-    if (caseScene?.contains(strips)) return;
-    const artwork = view.querySelector('#caseArt img');
-    if (!artwork) return;
-    caseScene = document.createElement('div');
-    caseScene.className = 'pleasant-case-scene';
-    const preview = document.createElement('img');
-    preview.className = 'pleasant-case-preview';
-    preview.alt = '';
-    preview.src = artwork.currentSrc || artwork.src;
-    preview.setAttribute('aria-hidden', 'true');
-    strips.before(caseScene);
-    caseScene.append(preview, strips);
-  }
-
-  function showInPleasantCase(node) {
-    if (!pleasant || !caseScene?.isConnected) return;
-    if (node.matches('.cbf')) {
-      caseScene.append(node);
-    } else if (node.matches('.sheet') && node.querySelector('.result-row')) {
-      const overlay = node.previousElementSibling;
-      if (overlay?.matches('.overlay')) overlay.classList.add('pleasant-case-scrim');
-      node.classList.add('pleasant-case-result');
-      caseScene.append(node);
-    }
-  }
-
-  let pleasant = readPleasantMode();
-  function applyPleasantMode() {
-    document.documentElement.classList.toggle('modded-pleasant', pleasant);
-    if (!pleasant) {
-      cancelAnimationFrame(balanceFrame);
-      clearTimeout(balanceTimer);
-      delete balance.dataset.pleasantValue;
-      delete balance.dataset.pleasantGain;
-      displayedBalance = targetBalance;
-    }
-    arrangePleasantCase();
-    const toggle = document.querySelector('[data-modded-pleasant]');
-    if (toggle) {
-      toggle.classList.toggle('on', pleasant);
-      toggle.setAttribute('aria-checked', String(pleasant));
-    }
-  }
-  applyPleasantMode();
-  window.addEventListener('storage', event => {
-    if (event.key !== pleasantKey && event.key !== null) return;
-    pleasant = readPleasantMode();
-    applyPleasantMode();
-  });
-
-  function addPleasantSetting(sheet) {
-    const group = sheet.querySelector('.settings > .set-group');
-    if (!group || group.querySelector('[data-modded-pleasant]')) return;
-    const row = document.createElement('div');
-    row.className = 'set-row';
-    row.innerHTML = `<div class="grow"><b>Приятный сайт (Концепт)</b></div>
-      <button type="button" class="sw" role="switch" aria-label="Приятный сайт (Концепт)" data-modded-pleasant><i></i></button>`;
-    row.querySelector('button').addEventListener('click', () => {
-      pleasant = !pleasant;
-      try { localStorage.setItem(pleasantKey, pleasant ? '1' : '0'); } catch {}
-      applyPleasantMode();
-    });
-    group.append(row);
-    applyPleasantMode();
-  }
-
   new MutationObserver(records => {
     for (const record of records) {
       for (const node of record.addedNodes) {
         if (!(node instanceof HTMLElement)) continue;
         if (node.matches('.menu')) addMenuItems(node);
-        if (node.matches('.sheet')) addPleasantSetting(node);
-        showInPleasantCase(node);
       }
     }
   }).observe(document.body, {childList: true});
-
-  new MutationObserver(arrangePleasantCase).observe(view, {childList: true});
-  new MutationObserver(updatePleasantBalance).observe(balance, {childList: true, characterData: true, subtree: true});
-  updatePleasantBalance();
 })();
