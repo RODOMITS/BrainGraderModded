@@ -27,7 +27,7 @@ STREAK_VERSION=hashlib.sha256(STREAK_SOURCE).hexdigest()[:12]
 DEFAULT_TOWER = json.loads((ROOT / 'source_tower.json').read_text(encoding='utf-8'))
 NEW_CASE_IDS = frozenset({64, 65, 66, 67})
 FRONTEND_BUILD = hashlib.sha256(b''.join(
-    (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','ui-audio.js','telegram-web-app.js')
+    (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','modded.js','modded.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','ui-audio.js','telegram-web-app.js')
     if (ROOT/'public'/name).is_file()
 )).hexdigest()[:12]
 app = Flask(__name__, static_folder=None)
@@ -2532,6 +2532,38 @@ def owner_screamer_history():
     return jsonify(entries=[dict(row) for row in rows])
 
 
+def frontend_response(path, result):
+    if request.headers.get('X-BG-Frontend') != 'original':
+        return result
+    if path == 'config':
+        mutations = {item['name']: dict(base=item['baseName'], mut=item['mutation'])
+                     for item in catalog()['items'] if item.get('baseName') and item.get('mutation')}
+        return dict(result, build=None, caseAnim='reveal', mutations=mutations)
+    if path == 'me':
+        return dict(result, termsVersion=1)
+    if path == 'player':
+        activity = db().execute(
+            '''SELECT min(i.created) AS first_seen,
+                      sum(CASE WHEN i.source='upgrade' THEN 1 ELSE 0 END) AS upgrades_won,
+                      sum(CASE WHEN i.source='mystery' THEN 1 ELSE 0 END) AS mysteries
+               FROM inventory i WHERE i.test=0 AND i.user_id=(
+                   SELECT user_id FROM inventory WHERE id=?
+               )''', (integer(request.args.get('id')),)).fetchone()
+        return dict(result, since=iso(activity['first_seen']),
+                    stats=dict(cases=result['cases'], upgrades=result['upgrades'],
+                               upgradesWon=activity['upgrades_won'] or 0, mysteries=activity['mysteries'] or 0))
+    if path == 'cases' or (path.startswith('cases/') and path.count('/') == 1):
+        def adapt_case(entry):
+            if entry.get('limit'):
+                return dict(entry, limit=dict(total=entry['limit'], left=entry['remaining']))
+            return entry
+
+        return [adapt_case(entry) for entry in result] if isinstance(result, list) else adapt_case(result)
+    if path.startswith('cases/') and path.endswith('/open') and result.get('remaining') is not None:
+        return dict(result, limitLeft=result['remaining'])
+    return result
+
+
 @app.route('/api/<path:path>',methods=['GET','POST'])
 def api(path):
     body=request.get_json(silent=True) if request.method=='POST' else {}
@@ -2545,13 +2577,15 @@ def api(path):
             prev=c.execute('SELECT * FROM operations WHERE user_id=? AND key=?',(g.uid,key)).fetchone()
             if prev:
                 if prev['path']!=path or prev['body']!=fingerprint: raise Problem('Ключ уже занят другой операцией','key_conflict',409)
-                c.commit(); return jsonify(json.loads(prev['response']))
+                result = json.loads(prev['response'])
+                c.commit()
+                return jsonify(frontend_response(path, result))
         result=dispatch(path,body)
         if request.method=='POST':
             c.execute('INSERT INTO history(user_id,kind,payload,created) VALUES (?,?,?,?)',(g.uid,path,json.dumps(result),time.time()))
             if key: c.execute('INSERT INTO operations VALUES (?,?,?,?,?)',(g.uid,key,path,fingerprint,json.dumps(result)))
         c.commit()
-        return jsonify(result)
+        return jsonify(frontend_response(path, result))
     except Exception:
         c.rollback()
         raise
@@ -2635,7 +2669,7 @@ def health():
 @app.get('/img/<path:name>')
 def image(name):
     if name in ('logo.svg', 'coin.webp', 'custom/horseman.webp', 'sticker-luck.webp',
-                'tower/nest.webp', 'tower/egg.webp', 'tower/egg-broken.webp', 'tower/wing.webp'):
+                'up-wing.webp', 'tower/nest.webp', 'tower/egg.webp', 'tower/egg-broken.webp', 'tower/wing.webp'):
         return send_from_directory(ROOT/'public'/'img',name)
     if '..' in name or any(ch not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_-.' for ch in name):
         raise Problem('Неверный путь',status=404)
@@ -2648,10 +2682,35 @@ def font(name):
     return send_from_directory(ROOT / 'public' / 'fonts', name, max_age=86400)
 
 
+ORIGINAL_FRONTEND = ROOT / 'public' / 'original'
+
+
 @app.get('/')
 def index():
+    if os.getenv('BG_FRONTEND') == 'original':
+        return original_frontend()
+    return legacy_frontend()
+
+
+@app.get('/modded')
+def legacy_frontend():
     html=(ROOT/'public'/'index.html').read_text(encoding='utf-8').replace('__BG_BUILD__',FRONTEND_BUILD)
     return Response(html,mimetype='text/html',headers={'Cache-Control':'no-store'})
+
+
+@app.get('/preview')
+def original_frontend():
+    html = (ORIGINAL_FRONTEND / 'index.html').read_text(encoding='utf-8')
+    html = html.replace('href="/styles.css', 'href="/original/styles.css')
+    html = html.replace('src="/og-sound.js"', 'src="/original/og-sound.js"')
+    html = html.replace('src="/app.js', 'src="/original/app.js')
+    html = html.replace('src="https://telegram.org/js/telegram-web-app.js"', 'src="/telegram-web-app.js"')
+    html = html.replace('</head>', f'<link rel="stylesheet" href="/modded.css?v={FRONTEND_BUILD}"></head>')
+    html = html.replace('<script src="/original/app.js', f'<script src="/modded.js?v={FRONTEND_BUILD}"></script><script src="/original/app.js')
+    response = Response(html, mimetype='text/html', headers={'Cache-Control': 'no-store'})
+    if not request.cookies.get('sandbox_id'):
+        g.uid = 'guest:' + secrets.token_hex(16)
+    return response
 
 
 @app.get('/admin')
