@@ -128,10 +128,50 @@
     list.append(group);
   }
 
+  const pleasantKey = 'bg_pleasant_site';
+  function readPleasantMode() {
+    try { return localStorage.getItem(pleasantKey) === '1'; }
+    catch { return false; }
+  }
+
+  let pleasant = readPleasantMode();
+  function applyPleasantMode() {
+    document.documentElement.classList.toggle('modded-pleasant', pleasant);
+    const toggle = document.querySelector('[data-modded-pleasant]');
+    if (toggle) {
+      toggle.classList.toggle('on', pleasant);
+      toggle.setAttribute('aria-checked', String(pleasant));
+    }
+  }
+  applyPleasantMode();
+  window.addEventListener('storage', event => {
+    if (event.key !== pleasantKey && event.key !== null) return;
+    pleasant = readPleasantMode();
+    applyPleasantMode();
+  });
+
+  function addPleasantSetting(sheet) {
+    const group = sheet.querySelector('.settings > .set-group');
+    if (!group || group.querySelector('[data-modded-pleasant]')) return;
+    const row = document.createElement('div');
+    row.className = 'set-row';
+    row.innerHTML = `<div class="grow"><b>Приятный сайт (Концепт)</b></div>
+      <button type="button" class="sw" role="switch" aria-label="Приятный сайт (Концепт)" data-modded-pleasant><i></i></button>`;
+    row.querySelector('button').addEventListener('click', () => {
+      pleasant = !pleasant;
+      try { localStorage.setItem(pleasantKey, pleasant ? '1' : '0'); } catch {}
+      applyPleasantMode();
+    });
+    group.append(row);
+    applyPleasantMode();
+  }
+
   new MutationObserver(records => {
     for (const record of records) {
       for (const node of record.addedNodes) {
-        if (node instanceof HTMLElement && node.matches('.menu')) addMenuItems(node);
+        if (!(node instanceof HTMLElement)) continue;
+        if (node.matches('.menu')) addMenuItems(node);
+        if (node.matches('.sheet')) addPleasantSetting(node);
       }
     }
   }).observe(document.body, {childList: true});

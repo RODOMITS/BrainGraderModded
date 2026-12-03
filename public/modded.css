@@ -33,3 +33,35 @@
 .modded-mode-list a[hidden] { display: none; }
 
 #testRow { display: none; }
+
+/* Optional interaction and loading polish for the original frontend. */
+.modded-pleasant .case-card > img,
+.modded-pleasant .ch-art > img {
+  display: block;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.modded-pleasant .sheet-pp {
+  min-block-size: min(450px, 82vh);
+  scrollbar-gutter: stable;
+}
+.modded-pleasant .sheet-pp .pp-ava > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.modded-pleasant :is(button, .case-card, .menu-item) {
+  touch-action: manipulation;
+}
+.modded-pleasant :is(button:not(:disabled), .case-card, .menu-item):active {
+  filter: brightness(.86);
+  transition-duration: 0ms;
+}
+.modded-pleasant:has(.sheet.show, .menu.show, dialog[open]) :is(
+  #wnLayer *, #wnBg *, .wn-box *, .wn-top *, .wn-scene *, #auLayer *, #auBg *, .au-scene *, .au-leaf *
+) {
+  animation-play-state: paused !important;
+}
+.modded-pleasant:has(.sheet.show, .menu.show, dialog[open]) #wnSnow {
+  visibility: hidden;
+}
