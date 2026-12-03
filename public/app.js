@@ -2599,7 +2599,13 @@
       else setBalance(r.balance);
       const strips = $$('#strips .strip');
       if (!reduced && !liteMode() && cs.image && strips[0]) {
-        const intro = h(`<div class="case-intro-flash" aria-hidden="true"><img src="${esc(cs.image)}" alt=""></div>`);
+        const image = esc(cs.image);
+        const intro = h(`<div class="case-intro-flash" style="--intro-duration:${prefs.fast ? 180 : 360}ms" aria-hidden="true">
+          <div class="case-intro-chest">
+            <img class="case-intro-base" src="${image}" alt="">
+            <img class="case-intro-lid" src="${image}" alt="">
+          </div>
+        </div>`);
         strips[0].parentElement.append(intro);
         try {
           await sleep(prefs.fast ? 180 : 360);

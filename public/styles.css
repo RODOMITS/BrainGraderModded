@@ -2611,6 +2611,13 @@ html.winter body { background:transparent; }
 @keyframes drop-confetti {from {opacity:1;} to {opacity:0; transform:translate(16px,290px) rotate(350deg);}}
 @media (prefers-reduced-motion:reduce) {#winter-layer i,.drop-confetti {display:none;} .drop-reveal {animation:none;}}
 
-.case-intro-flash {position:absolute; inset:0; z-index:4; display:grid; place-items:center; pointer-events:none; background:radial-gradient(ellipse,#ffd69980,transparent 65%); animation:case-intro-flash .36s both;}
-.case-intro-flash img {height:85%; max-width:55%; object-fit:contain;}
+.case-intro-flash {position:absolute; inset:0; z-index:4; display:grid; place-items:center; pointer-events:none; background:radial-gradient(ellipse,#ffd69980,transparent 65%); animation:case-intro-flash var(--intro-duration) both;}
+.case-intro-chest {position:relative; width:min(55%, 220px); height:85%; perspective:480px;}
+.case-intro-chest img {position:absolute; inset:0; width:100%; height:100%; object-fit:contain;}
+.case-intro-base {clip-path:inset(44% 0 0);}
+.case-intro-lid {clip-path:inset(0 0 56%); transform-origin:50% 44%; animation:case-intro-lid var(--intro-duration) ease-out both;}
+@keyframes case-intro-lid {
+  0%, 12% {transform:rotateX(0deg);}
+  72%, 100% {transform:translateY(-10%) rotateX(48deg);}
+}
 @keyframes case-intro-flash {0% {opacity:0; transform:scale(.85);} 55% {opacity:1;} 100% {opacity:0; transform:scale(1.12);}}
