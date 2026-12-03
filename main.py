@@ -1472,7 +1472,7 @@ def dispatch(path, body):
         return dict(game=mines_view(row),balance=user()['balance'])
     if path in ('ping','diag'): return dict(ok=True)
     if path=='avatar': raise Problem('Нет аватара','not_found',404)
-    if path=='inventory' and not post: return inventory()
+    if path=='inventory' and not post: return [item for item in inventory() if not item['test']]
     if path=='cases' and not post:
         cat = catalog()
         pool = {item['id']: item for item in cat['items']}
@@ -1491,13 +1491,12 @@ def dispatch(path, body):
             return dict(kind='ref', ok=eligible and not used, used=used, broken=not cs['items'])
         r = c.execute('SELECT until FROM cooldown WHERE user_id=? AND case_id=?', (g.uid, cs['id'])).fetchone()
         return dict(ok=not r or r[0]<=time.time(),nextAt=iso(r[0]) if r and r[0]>time.time() else None,hours=24)
-    if post and ((path.startswith('cases/') and path.endswith('/open')) or path.startswith('test/open/')):
-        test=path.startswith('test/')
-        cs=case(parts[2] if test else parts[1]); n=integer(body.get('count',1),1,5)
+    if post and len(parts) == 3 and parts[0] == 'cases' and parts[2] == 'open':
+        cs=case(parts[1]); n=integer(body.get('count',1),1,5)
         if n not in [1,3,5]: raise Problem('Количество: 1, 3 или 5')
         promo = body.get('promo')
         if promo:
-            if test or cs.get('freeKind'):
+            if cs.get('freeKind'):
                 raise Problem('Промокод доступен для платного кейса')
             redeem_promo(promo, cs['id'])
             n = 1
@@ -1505,37 +1504,37 @@ def dispatch(path, body):
             raise Problem('Цена кейса обновилась. Открой его заново.', 'case_price_changed', 409)
         if not cs['items']:
             raise Problem('Кейс скоро откроется')
-        if cs.get('limit') and not test:
+        if cs.get('limit'):
             c.execute('INSERT OR IGNORE INTO case_limits VALUES (?,0)', (cs['id'],))
             updated = c.execute('UPDATE case_limits SET opened=opened+? WHERE case_id=? AND opened+?<=?',
                                 (n, cs['id'], n, cs['limit']))
             if not updated.rowcount:
                 raise Problem('Не хватает оставшихся открытий', 'case_limit', 409)
         if cs.get('freeKind') == 'starter':
-            if test or not starter_status()['ok']:
+            if not starter_status()['ok']:
                 raise Problem('Кейс доступен один раз новым игрокам')
             n = 1
             c.execute('INSERT INTO starter_case_claims VALUES (?)', (g.uid,))
-        elif cs.get('freeKind') == 'ref' and not test:
+        elif cs.get('freeKind') == 'ref':
             n = 1
             if not c.execute('SELECT 1 FROM referral_case_access WHERE user_id=?', (g.uid,)).fetchone():
                 raise Problem('Только по ссылке партнёра', 'partner_link_required', 403)
             if not c.execute('INSERT OR IGNORE INTO referral_case_claims VALUES (?,?)', (g.uid, cs['id'])).rowcount:
                 raise Problem('Реферальный кейс уже открыт')
-        elif cs.get('freeKind') and not test:
+        elif cs.get('freeKind'):
             n=1
             r=c.execute('SELECT until FROM cooldown WHERE user_id=? AND case_id=?',(g.uid,cs['id'])).fetchone()
             if r and r[0]>time.time(): raise Problem('Бесплатный кейс доступен раз в сутки')
             c.execute('INSERT OR REPLACE INTO cooldown VALUES (?,?,?)',(g.uid,cs['id'],time.time()+86400))
-        field='testBalance' if test else 'balance'; cost=0 if promo or cs.get('freeKind') == 'ref' and not test else cs['price']*n
-        if user()[field]<cost: raise Problem('Недостаточно BG. Добавь баланс в админке.', 'insufficient_balance')
-        c.execute(f'UPDATE users SET {field}={field}-?, cases=cases+? WHERE id=?',(cost,0 if test else n,g.uid))
+        cost=0 if promo or cs.get('freeKind') == 'ref' else cs['price']*n
+        if user()['balance']<cost: raise Problem('Недостаточно BG. Добавь баланс в админке.', 'insufficient_balance')
+        c.execute('UPDATE users SET balance=balance-?, cases=cases+? WHERE id=?',(cost,n,g.uid))
         side = controlled_side('case', body)
         forced_item = None
         if side:
             choose = max if side == 'right' else min
             forced_item = choose(cs['items'], key=lambda item: item['price'])
-        rig = None if test or side else take_next_result('case')
+        rig = None if side else take_next_result('case')
         drops=[]
         for index in range(n):
             if forced_item is not None:
@@ -1546,25 +1545,22 @@ def dispatch(path, body):
                 item = dict(RNG.choices(cs['items'], weights=[x['weight'] for x in cs['items']])[0])
             item.pop('weight',None)
             if item.get('coins'):
-                c.execute(f'UPDATE users SET {field}={field}+? WHERE id=?', (item['price'], g.uid))
+                c.execute('UPDATE users SET balance=balance+? WHERE id=?', (item['price'], g.uid))
                 drops.append(dict(item=item))
             else:
-                iid = add_item(item, dict(kind='case', caseId=cs['id'], caseName=cs['name'], caseImage=cs['image']), test)
+                iid = add_item(item, dict(kind='case', caseId=cs['id'], caseName=cs['name'], caseImage=cs['image']))
                 drops.append(dict(item=item, inventoryId=iid))
-        if not test and not promo and not cs.get('freeKind') and cost > 0:
+        if not promo and not cs.get('freeKind') and cost > 0:
             record_pass_play('case', cost, n)
-        return dict(drops=drops,balance=user()['balance'],testBalance=user()['testBalance'],test=test,
-                    remaining=cs['remaining']-n if cs.get('limit') and not test else cs.get('remaining'))
+        return dict(drops=drops,balance=user()['balance'],test=False,
+                    remaining=cs['remaining']-n if cs.get('limit') else cs.get('remaining'))
     if path == 'inventory/exchange-dragons' and post:
         return exchange_dragons(body)
-    if post and path in ('inventory/sell','inventory/sell-all','test/sell'):
-        test=path=='test/sell'
-        rows=[i for i in inventory(True) if i['test']==test] if path.endswith('sell-all') or (test and not body.get('ids')) else selected(body,True)
-        if any(i['test']!=test for i in rows): raise Problem('Тестовые предметы продаются отдельно')
+    if post and path in ('inventory/sell','inventory/sell-all'):
+        rows = [item for item in inventory(True) if not item['test']] if path.endswith('sell-all') else selected(body)
         total=sum(i['item']['price'] for i in rows); consume(rows,'sold')
-        field='testBalance' if test else 'balance'
-        c.execute(f'UPDATE users SET {field}={field}+? WHERE id=?',(total,g.uid))
-        return dict(total=total,balance=user()['balance'],testBalance=user()['testBalance'],test=test)
+        c.execute('UPDATE users SET balance=balance+? WHERE id=?',(total,g.uid))
+        return dict(total=total,balance=user()['balance'],test=False)
     if path=='shop' and not post:
         items = [item for item in catalog()['items'] if not item.get('coins')]
         return dict(enabled=True, items=sorted(items, key=lambda item: (item['price'], item['id'])))
@@ -2566,6 +2562,8 @@ def frontend_response(path, result):
 
 @app.route('/api/<path:path>',methods=['GET','POST'])
 def api(path):
+    if path == 'test' or path.startswith('test/'):
+        raise Problem('Тестовый режим отключён', 'test_disabled', 404)
     body=request.get_json(silent=True) if request.method=='POST' else {}
     if not isinstance(body,dict): raise Problem('Нужен JSON-объект')
     c=db()

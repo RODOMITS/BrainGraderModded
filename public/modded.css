@@ -31,3 +31,5 @@
 .modded-mode-list { display: grid; gap: 12px; padding: 12px 14px 18px; }
 .modded-mode-list a { justify-self: start; }
 .modded-mode-list a[hidden] { display: none; }
+
+#testRow { display: none; }
