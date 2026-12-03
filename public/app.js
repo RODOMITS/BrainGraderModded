@@ -138,6 +138,7 @@
     if (state.cfg) {
       halloween(state.cfg.theme === 'halloween');
       autumn(state.cfg.theme === 'autumn');
+      winter(state.cfg.theme === 'winter');
     }
   };
   const savePrefs = () => { try { localStorage.setItem('bg_prefs', JSON.stringify(prefs)); } catch {} };
@@ -814,7 +815,7 @@
       let on;
       if (k === 'sound') { on = prefs.sound = !prefs.sound; $('.set-vol', body).classList.toggle('off', !on); }
       else if (k === 'fast') on = prefs.fast = !prefs.fast;
-      else if (k === 'lite') { on = prefs.lite = !liteMode(); applyLite(); }
+      else if (k === 'lite') { on = prefs.lite = !liteMode(); applyLite(); winter(state.cfg?.theme === 'winter'); }
       else if (k === 'showOwnerAdmin') on = prefs.showOwnerAdmin = !prefs.showOwnerAdmin;
       else if (k === 'showAdmin') on = prefs.showAdmin = !prefs.showAdmin;
       else if (k === 'squareUpgrade') on = prefs.squareUpgrade = !prefs.squareUpgrade;
@@ -1643,8 +1644,8 @@
         : ({mystery:'Мистери', dice:'Колор Дайс', mines:'Мины', crash:'Краш'})[origin?.kind] || '';
       const href = best && dropHref(best);
       const shown = inventory.items.reduce((sum,item) => sum + item.qty, 0);
-      body.innerHTML = `<div class="me profile-id"><div class="avatar" data-player-avatar>${esc(player.name?.[0]?.toUpperCase() || '?')}</div>
-        <div class="who"><b>${esc(player.name)}</b>${player.username ? `<div class="muted">@${esc(player.username)}</div>` : ''}</div></div>
+      body.innerHTML = `<div class="me profile-id profile-hero rar-${esc(best?.rarity || '')}"><div class="avatar" data-player-avatar>${esc(player.name?.[0]?.toUpperCase() || '?')}</div>
+        <div class="who"><b>${esc(player.name)}</b>${player.username ? `<div class="muted">@${esc(player.username)}</div>` : ''}${inventory.count ? `<span class="profile-worth">🎒 ${fmt(inventory.count)} шт. · ${price(inventory.value)}</span>` : ''}</div></div>
         ${best ? `<section class="profile-best rar-${esc(best.rarity)}"><div class="profile-best-art">${itemPicture(best)}</div>
           <div class="grow"><small class="muted">🏆 Лучший дроп</small><b>${esc(nm(best))}</b>
           <small class="muted">${esc(originText)}</small></div>${price(best.price)}
@@ -2597,6 +2598,15 @@
       if (test) state.me.testBalance = r.testBalance;
       else setBalance(r.balance);
       const strips = $$('#strips .strip');
+      if (!reduced && !liteMode() && cs.image && strips[0]) {
+        const intro = h(`<div class="case-intro-flash" aria-hidden="true"><img src="${esc(cs.image)}" alt=""></div>`);
+        strips[0].parentElement.append(intro);
+        try {
+          await sleep(prefs.fast ? 180 : 360);
+        } finally {
+          intro.remove();
+        }
+      }
       if (!v2) sfx.start();
       // Ленты стартуют вместе и останавливаются по очереди; щёлкает только первая, чтобы звук не был кашей
       const delays = r.drops.map((d, k) => k * (prefs.fast ? (n > 3 ? 120 : 180) : n > 3 ? 280 : 420));
@@ -2670,8 +2680,11 @@
     const enough = (test ? state.me.testBalance : state.me.balance) >= cs.price * again;
     const body = h(`
       <div>
-        <div class="result-row n${n}">${drops.map((d) => `
-          <div class="result-card shine rar-${esc(d.item.rarity)}">${ogTag(d.item)}
+        ${!reduced && drops.some(d => ['legendary', 'og'].includes(d.item.rarity)) ? `<div class="drop-confetti" aria-hidden="true">
+          ${Array.from({length: 20}, (_, i) => `<i style="--x:${i * 37 % 100}%;--delay:${i % 7 * 80}ms;--hue:${i * 47 % 360}"></i>`).join('')}</div>` : ''}
+        <div class="result-row n${n}">${drops.map((d, i) => `
+          <div class="result-card shine drop-reveal rar-${esc(d.item.rarity)}" style="--reveal-delay:${i * (prefs.fast ? 60 : 140)}ms">${ogTag(d.item)}
+            ${cs.image ? `<span class="drop-case-back" aria-hidden="true"><img src="${esc(cs.image)}" alt=""></span>` : ''}
             ${itemPicture(d.item, true)}
             <b>${esc(d.item.name)}</b>
             ${price(d.item.price)}
@@ -4328,6 +4341,19 @@
     const cases = view.querySelector('#cases');
     if (cases && !cases.previousElementSibling?.classList.contains('au-scene')) cases.insertAdjacentHTML('beforebegin', AU_SCENE());
   }
+  function winter(on) {
+    document.documentElement.classList.toggle('winter', on);
+    document.getElementById('winter-layer')?.remove();
+    if (!on) return;
+    const layer = h(`<div id="winter-layer" aria-hidden="true">
+      <span class="winter-moon"></span>
+      <span class="winter-land">🌲　🌲　☃️　🌲　🎁</span>
+      ${liteMode() ? '' : Array.from({length: 24}, (_, i) =>
+        `<i style="--x:${(i * 37) % 100}%;--delay:-${i * 1.17}s;--duration:${12 + i % 9}s"></i>`).join('')}
+    </div>`);
+    document.body.prepend(layer);
+  }
+
   function autumn(on) {
     document.documentElement.classList.toggle('autumn', on);
     on = on && !liteMode();
@@ -4409,6 +4435,7 @@
       return `
         <section class="gw-card rar-${esc(g.item.rarity)}" data-id="${g.id}">
           ${state.cfg.theme === 'halloween' ? webs : ''}
+          ${g.daily ? '<span class="gw-daily">🐉 Ежедневный розыгрыш</span>' : ''}
           <div class="gw-prize">
             <div class="gw-glow"></div>
             ${itemPicture(g.item, true)}

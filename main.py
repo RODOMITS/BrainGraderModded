@@ -708,14 +708,15 @@ def giveaway_view(row):
     override = giveaway_participant_overrides().get(str(gid), {})
     item = json.loads(row['item'])
     participants = None
+    group = 'finished' if row['finished'] else 'active'
+    if 'original_giveaways' not in g:
+        g.original_giveaways = imported_data('giveaways')
+    original = (g.original_giveaways or {}).get(group, [])
+    matching = next((entry for entry in original if entry['itemId'] == item['id']), None)
+    daily = bool(matching and matching.get('daily'))
     if override.get('mode') == 'custom':
         participants = override['count']
     else:
-        if 'original_giveaways' not in g:
-            g.original_giveaways = imported_data('giveaways')
-        group = 'finished' if row['finished'] else 'active'
-        original = (g.original_giveaways or {}).get(group, [])
-        matching = next((entry for entry in original if entry['itemId'] == item['id']), None)
         if matching is None and not row['finished'] and len(original) == 1:
             matching = original[0]
         if matching is not None:
@@ -724,7 +725,7 @@ def giveaway_view(row):
     if participants is None:
         participants = local_count
     draw_count = local_count if winner else 0
-    return dict(id=gid,item=item,endsAt=iso(row['ends']),needDeposit=row['minimum'],drawCount=draw_count,
+    return dict(id=gid,item=item,daily=daily,endsAt=iso(row['ends']),needDeposit=row['minimum'],drawCount=draw_count,
                 deposited=amount,participants=participants,
                 myNum=entry[0] if entry else None,canJoin=not row['finished'] and amount>=row['minimum'],winner=winner)
 
@@ -820,7 +821,7 @@ def config():
     from telegram_bot import CHANNEL_URL, CHANNEL_USERNAME
 
     stars = imported_data('stars') or dict(starsRate=1, starsMin=1, starsMax=10000)
-    return dict(**stars, build=FRONTEND_BUILD,theme='autumn',caseAnim='classic',sandbox=True,channelUrl=CHANNEL_URL,channelUsername=CHANNEL_USERNAME,
+    return dict(**stars, build=FRONTEND_BUILD,theme='winter',caseAnim='classic',sandbox=True,channelUrl=CHANNEL_URL,channelUsername=CHANNEL_USERNAME,
                 depositEnabled=False,withdrawEnabled=True,
                 refBonusPercent=0,withdrawMin=1,withdrawWindow='отключён',
                 upgrade=dict(maxItems=5,minChance=UPGRADE_MIN_CHANCE,maxChance=UPGRADE_MAX_CHANCE,presets=[dict(label=f'×{n}',mult=n) for n in [1.25,2,3,5,10]]),
@@ -2061,7 +2062,7 @@ def normalize_original_import(data):
             elif section == 'dragon':
                 result[section] = dict(itemId=integer(raw['itemId']), minimum=number(raw['minimum'], 1))
             elif section == 'giveaways':
-                result[section] = {group: [dict(itemId=integer(row['itemId']), count=integer(row['count'], 0))
+                result[section] = {group: [dict(itemId=integer(row['itemId']), count=integer(row['count'], 0), daily=row.get('daily') is True)
                                            for row in raw[group][:500]] for group in ('active', 'finished')}
             elif section == 'bonus':
                 expires = grader_pass.parse_date(raw['endsAt'])
