@@ -27,10 +27,18 @@
   .modded-admin-dialog[open], .modded-admin-dialog::backdrop { animation: none; }
 }
 
-.modded-modes-dialog { width: min(360px, calc(100% - 24px)); height: auto; }
-.modded-mode-list { display: grid; gap: 12px; padding: 12px 14px 18px; }
-.modded-mode-list a { justify-self: start; }
+.modded-modes-dialog {
+  width: min(360px, calc(100% - 24px));
+  height: fit-content;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+.modded-modes-dialog[open] { grid-template-rows: auto auto; align-content: start; }
+.modded-mode-list { display: grid; gap: 8px; padding: 4px 14px 14px; }
+.modded-mode-list p { margin: 0 0 6px; color: var(--muted); }
+.modded-mode-list a.btn { display: grid; place-items: center; min-height: 44px; text-decoration: none; }
 .modded-mode-list a[hidden] { display: none; }
+.modded-custom-row { padding-block: 8px; }
 
 #testRow { display: none; }
 

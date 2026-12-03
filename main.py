@@ -1470,7 +1470,8 @@ def dispatch(path, body):
         if row['status']=='active' and len(opened)==25-row['mine_count']:
             row=mines_cashout(row)
         return dict(game=mines_view(row),balance=user()['balance'])
-    if path in ('ping','diag'): return dict(ok=True)
+    if path == 'ping': return dict(ok=True, build=FRONTEND_BUILD)
+    if path == 'diag': return dict(ok=True)
     if path=='avatar': raise Problem('Нет аватара','not_found',404)
     if path=='inventory' and not post: return [item for item in inventory() if not item['test']]
     if path=='cases' and not post:

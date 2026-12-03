@@ -3,6 +3,7 @@
 
   // Keep the downloaded client intact. Only its local API requests use the adapter.
   const telegram = window.Telegram;
+  const build = new URL(document.currentScript.src).searchParams.get('v');
   const isGuest = !telegram?.WebApp?.initData;
   const guestMarker = 'bg-local-guest';
   if (isGuest) {
@@ -40,6 +41,10 @@
         addMenuItems(document.querySelector('.menu'));
       }).catch(() => {});
     }
+    if (url.pathname === '/api/ping') {
+      response.then(value => value.ok ? value.clone().json() : null)
+        .then(status => announceUpdate(status?.build)).catch(() => {});
+    }
     return response;
   }
   window.fetch = fetchModded;
@@ -50,30 +55,55 @@
   modes.className = 'modded-admin-dialog modded-modes-dialog';
   modes.innerHTML = `<header><h2>Режимы мода</h2><button class="icon-btn" type="button" aria-label="Закрыть">×</button></header>
     <div class="modded-mode-list">
-      <label><input type="checkbox" name="customContent"> Кастомный контент</label>
-      <a class="link-btn" href="/modded?section=mines#/mines" data-custom-mode>Мины</a>
-      <a class="link-btn" href="/modded?section=crash#/crash" data-custom-mode>Краш</a>
-      <a class="link-btn" href="/modded?section=pass#/pass">Grader Pass</a>
+      <div class="set-row modded-custom-row">
+        <b>Кастомный контент</b>
+        <button type="button" class="sw" role="switch" aria-label="Кастомный контент" data-custom-toggle><i></i></button>
+      </div>
+      <a class="btn ghost" href="/modded?section=mines#/mines" data-custom-mode>Мины</a>
+      <a class="btn ghost" href="/modded?section=crash#/crash" data-custom-mode>Краш</a>
+      <a class="btn ghost" href="/modded?section=pass#/pass">Grader Pass</a>
     </div>`;
   document.body.append(modes);
-  const customContent = modes.querySelector('[name="customContent"]');
+  const customContent = modes.querySelector('[data-custom-toggle]');
   function syncModes() {
-    customContent.checked = readModdedSettings().customContent === true;
-    modes.querySelectorAll('[data-custom-mode]').forEach(link => { link.hidden = !customContent.checked; });
+    const enabled = readModdedSettings().customContent === true;
+    customContent.classList.toggle('on', enabled);
+    customContent.setAttribute('aria-checked', String(enabled));
+    modes.querySelectorAll('[data-custom-mode]').forEach(link => { link.hidden = !enabled; });
   }
   function openModes() {
     if (document.body.classList.contains('locked')) return;
     syncModes();
     modes.showModal();
   }
-  customContent.addEventListener('change', () => {
+  customContent.addEventListener('click', () => {
     try {
       const settings = readModdedSettings();
-      localStorage.setItem('bg_prefs', JSON.stringify({...settings, customContent: customContent.checked}));
+      localStorage.setItem('bg_prefs', JSON.stringify({...settings, customContent: settings.customContent !== true}));
     } catch {}
     syncModes();
   });
   modes.querySelector('button').addEventListener('click', () => modes.close());
+
+  function announceUpdate(nextBuild) {
+    if (!build || !nextBuild || nextBuild === build || document.hidden ||
+        document.body.classList.contains('locked') || document.querySelector('dialog[open], .sheet.show, .menu.show')) return;
+    const notice = document.createElement('dialog');
+    notice.className = 'modded-admin-dialog modded-modes-dialog';
+    notice.innerHTML = `<header><h2>Вышло обновление</h2></header>
+      <div class="modded-mode-list">
+        <p>Перезагрузи страницу, чтобы открыть новую версию.</p>
+        <button type="button" class="btn">Обновить</button>
+      </div>`;
+    notice.addEventListener('cancel', event => event.preventDefault());
+    notice.querySelector('button').addEventListener('click', () => {
+      const url = new URL(location.href);
+      url.searchParams.set('r', nextBuild);
+      location.replace(url.href);
+    });
+    document.body.append(notice);
+    notice.showModal();
+  }
 
   const admin = document.createElement('dialog');
   admin.className = 'modded-admin-dialog';
