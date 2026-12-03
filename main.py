@@ -2692,9 +2692,21 @@ def index():
     return legacy_frontend()
 
 
-@app.get('/modded')
-def legacy_frontend():
+@app.get('/modded', strict_slashes=False)
+def legacy_mode():
+    section = request.args.get('section')
+    original_entry = '/' if os.getenv('BG_FRONTEND') == 'original' else '/preview'
+    if section not in ('mines', 'crash', 'pass', 'owner'):
+        response = redirect(original_entry + '#/')
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    return legacy_frontend(section, original_entry)
+
+
+def legacy_frontend(section=None, original_entry=None):
     html=(ROOT/'public'/'index.html').read_text(encoding='utf-8').replace('__BG_BUILD__',FRONTEND_BUILD)
+    if section:
+        html = html.replace('<html ', f'<html data-legacy-section="{section}" data-original-entry="{original_entry}" ', 1)
     return Response(html,mimetype='text/html',headers={'Cache-Control':'no-store'})
 
 

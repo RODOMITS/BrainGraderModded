@@ -51,10 +51,9 @@
   modes.innerHTML = `<header><h2>Режимы мода</h2><button class="icon-btn" type="button" aria-label="Закрыть">×</button></header>
     <div class="modded-mode-list">
       <label><input type="checkbox" name="customContent"> Кастомный контент</label>
-      <a class="link-btn" href="/modded#/mines" data-custom-mode>Мины</a>
-      <a class="link-btn" href="/modded#/crash" data-custom-mode>Краш</a>
-      <a class="link-btn" href="/modded#/pass">Grader Pass</a>
-      <a class="link-btn" href="/modded">Классический клиент мода</a>
+      <a class="link-btn" href="/modded?section=mines#/mines" data-custom-mode>Мины</a>
+      <a class="link-btn" href="/modded?section=crash#/crash" data-custom-mode>Краш</a>
+      <a class="link-btn" href="/modded?section=pass#/pass">Grader Pass</a>
     </div>`;
   document.body.append(modes);
   const customContent = modes.querySelector('[name="customContent"]');
@@ -117,7 +116,7 @@
     group.dataset.moddedMenu = '';
     group.innerHTML = `<div class="menu-sep"></div>
       ${account?.isAdmin && readModdedSettings().showAdmin !== false ? '<button type="button" class="menu-item" data-admin>Админка</button>' : ''}
-      ${account?.isOwner && readModdedSettings().showOwnerAdmin !== false ? '<a class="menu-item" href="/modded#/owner">Овнерка</a>' : ''}
+      ${account?.isOwner && readModdedSettings().showOwnerAdmin !== false ? '<a class="menu-item" href="/modded?section=owner#/owner">Овнерка</a>' : ''}
       <button type="button" class="menu-item" data-modes>Режимы мода</button>`;
     group.addEventListener('click', event => {
       const button = event.target.closest('button');

@@ -1534,14 +1534,19 @@
       lockedNotice();
       return;
     }
-    const hash = location.hash.slice(1) || '/';
+    const {legacySection, originalEntry} = document.documentElement.dataset;
+    const hash = location.hash.slice(1) || (legacySection ? '/' + legacySection : '/');
     const [path, qs] = hash.split('?');
+    if (legacySection && !['/mines', '/crash', '/pass', '/owner', '/admin'].includes(path)) {
+      location.replace(originalEntry + '#' + hash);
+      return;
+    }
     if (path === '/admin') {
-      history.replaceState(null, '', state.currentHash || '#/');
+      history.replaceState(null, '', state.currentHash || (legacySection ? '#/' + legacySection : '#/'));
       if (!state.currentHash) route();
       return openAdmin();
     }
-    if (path === '/owner' && state.me?.isOwner && prefs.showOwnerAdmin) {
+    if (!legacySection && path === '/owner' && state.me?.isOwner && prefs.showOwnerAdmin) {
       const previous = state.currentHash || '#/';
       history.replaceState(null, '', previous);
       if (!state.currentHash) route();
@@ -1552,7 +1557,7 @@
     ownerDialog?.close();
     if (adminHost?.open) adminHost.close();
     minesFx.clear();
-    state.currentHash = location.hash || '#/';
+    state.currentHash = '#' + hash;
     closeSheet();
     closeMenu();
     stopTimers();
@@ -6392,9 +6397,11 @@
     setupDesktop();
     addEventListener('hashchange', route);
     route();
-    if (welcome.returningShare) await showReturningShare();
-    else if (welcome.show) await showModdedWelcome();
-    await startModdedTour();
+    if (!document.documentElement.dataset.legacySection) {
+      if (welcome.returningShare) await showReturningShare();
+      else if (welcome.show) await showModdedWelcome();
+      await startModdedTour();
+    }
     streakCheckin();
   }
 
