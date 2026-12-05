@@ -827,6 +827,8 @@
   let openingReels;
   const cinematicRarities = new Set(['legendary', 'og']);
   const chestOpenTime = 8.4;
+  // The saved client delays its transform while it stages the standard case intro.
+  const caseIntroSeconds = {normal: 1.18, lite: .64};
 
   function hasCinematicDrop({casePrice, drops}) {
     if (!Number.isFinite(casePrice)) return false;
@@ -847,6 +849,10 @@
     video.playsInline = true;
     video.preload = 'auto';
     const settings = readModdedSettings();
+    const hasIntro = strips.querySelector('.roulette.v2') && !settings.fast;
+    const lite = document.documentElement.classList.contains('lite') || reduceButtonMotion.matches;
+    const intro = hasIntro ? caseIntroSeconds[lite ? 'lite' : 'normal'] : 0;
+    const prepareAt = chestOpenTime - intro - .05;
     video.muted = settings.sound === false;
     video.volume = Math.max(0, Math.min(1, (Number(settings.volume ?? 100) || 0) / 100));
     video.setAttribute('aria-hidden', 'true');
@@ -858,8 +864,10 @@
       let spinFrame;
       let deadline;
       let placeholder;
+      let reels;
       let skip;
       let frozen = false;
+      let spinning = false;
       let closed = false;
       const lifetime = new AbortController();
       const {signal} = lifetime;
@@ -898,19 +906,21 @@
       observer.observe(open, {attributes: true, attributeFilter: ['class', 'disabled']});
       window.addEventListener('pagehide', close, {once: true, signal});
 
-      function freeze() {
-        if (closed || frozen) return;
-        if (!strips.isConnected) return close();
-        frozen = true;
-        clearTimeout(deadline);
-        video.pause();
+      function reveal() {
+        if (!frozen || !spinning) return;
         layer.classList.add('is-frozen');
+        reels.classList.add('is-spinning');
+      }
+
+      function prepareReels() {
+        if (closed || reels) return;
+        if (!strips.isConnected) return close();
 
         placeholder = document.createElement('div');
         placeholder.style.height = strips.getBoundingClientRect().height + 'px';
         strips.before(placeholder);
 
-        const reels = document.createElement('div');
+        reels = document.createElement('div');
         reels.className = 'modded-cinematic-reels';
         skip = document.createElement('button');
         skip.type = 'button';
@@ -923,35 +933,40 @@
         document.body.classList.add('modded-case-video');
 
         function revealOnSpin() {
-          // The original client stages an intro before starting its transform animation.
           const strip = strips.querySelector('.strip');
-          const spinning = strip?.getAnimations().some(animation =>
+          spinning = strip?.getAnimations().some(animation =>
             animation.playState === 'running' && animation.currentTime > 0 &&
             Number.isFinite(animation.effect?.getTiming().iterations) &&
             animation.effect.getKeyframes().some(keyframe => keyframe.transform));
-          if (spinning) {
-            reels.classList.add('is-spinning');
-          } else {
-            spinFrame = requestAnimationFrame(revealOnSpin);
-          }
+          if (spinning) reveal();
+          else spinFrame = requestAnimationFrame(revealOnSpin);
         }
 
         spinFrame = requestAnimationFrame(revealOnSpin);
         resolve();
       }
 
+      function freeze() {
+        if (closed || frozen) return;
+        frozen = true;
+        clearTimeout(deadline);
+        video.pause();
+        prepareReels();
+        reveal();
+      }
+
+      function atVideoFrame(position) {
+        if (position >= prepareAt) prepareReels();
+        if (position >= chestOpenTime) freeze();
+        else nextFrame();
+      }
+
       function nextFrame() {
         if (closed || frozen) return;
         if (video.requestVideoFrameCallback) {
-          frame = video.requestVideoFrameCallback((_, metadata) => {
-            if (metadata.mediaTime >= chestOpenTime) freeze();
-            else nextFrame();
-          });
+          frame = video.requestVideoFrameCallback((_, metadata) => atVideoFrame(metadata.mediaTime));
         } else {
-          frame = requestAnimationFrame(() => {
-            if (video.currentTime >= chestOpenTime) freeze();
-            else nextFrame();
-          });
+          frame = requestAnimationFrame(() => atVideoFrame(video.currentTime));
         }
       }
 
