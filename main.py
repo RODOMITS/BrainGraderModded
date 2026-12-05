@@ -35,6 +35,7 @@ EXPERIMENT_BUILD = hashlib.sha256(FRONTEND_BUILD.encode() + b''.join(
     (ROOT / 'public' / name).read_bytes() for name in (
         'original/index.html', 'original/app.js', 'original/styles.css', 'original/og-sound.js',
         'experiment/bootstrap.js', 'experiment/modded.js', 'experiment/pet-palette.json',
+        'experiment/griffin-case.mp4',
     )
 )).hexdigest()[:12]
 app = Flask(__name__, static_folder=None)

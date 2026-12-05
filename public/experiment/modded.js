@@ -135,7 +135,20 @@
       response.then(value => value.ok ? value.clone().json() : null)
         .then(status => announceUpdate(status?.build)).catch(() => {});
     }
-    if (/^\/api\/(cases\/\d+\/open|test\/open\/\d+|mystery)$/.test(url.pathname)) {
+    if (/^\/api\/cases\/\d+\/open$/.test(url.pathname)) {
+      holdCaseReels();
+      return response.then(async value => {
+        const result = value.ok ? await value.clone().json().catch(() => null) : null;
+        if (result) {
+          warmRoundArtwork(result);
+          if (result.drops?.some(drop => cinematicRarities.has(drop.item?.rarity)) && Math.random() < .30) {
+            await showCaseCinematic();
+          }
+        }
+        return value;
+      });
+    }
+    if (/^\/api\/(test\/open\/\d+|mystery)$/.test(url.pathname)) {
       if (url.pathname !== '/api/mystery') holdCaseReels();
       response.then(value => value.ok ? value.clone().json() : null).then(result => {
         if (result) warmRoundArtwork(result);
@@ -271,6 +284,49 @@
     @keyframes modded-screen-out { to { opacity: 0; translate: var(--modded-page-out) 0; } }
     @keyframes modded-screen-in { from { opacity: .35; translate: var(--modded-page-in) 0; } }
     #cases .case-card:focus-visible { outline: 2px solid var(--crystal); outline-offset: 2px; }
+    .modded-case-cinematic {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      background: #080a09;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 380ms ease;
+    }
+    .modded-case-cinematic.is-playing { opacity: 1; pointer-events: auto; }
+    .modded-case-cinematic video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 360ms ease, transform 360ms ease;
+    }
+    .modded-case-cinematic.is-frozen video {
+      filter: blur(16px) brightness(.48);
+      transform: scale(1.05);
+    }
+    .modded-cinematic-reels {
+      position: relative;
+      width: min(940px, calc(100% - 32px));
+      max-height: 100%;
+      display: grid;
+      justify-items: center;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding-block: 16px;
+    }
+    .modded-cinematic-reels > #strips { width: 100%; min-width: 0; }
+    .modded-cinematic-reels button {
+      margin-top: 14px;
+      opacity: .9;
+    }
+    .modded-cinematic-reels button[hidden] { display: none; }
+    body.modded-case-video .cbf { visibility: hidden; }
     .modded-case-scene { position: relative; display: flow-root; }
     .modded-case-scene #strips { display: flow-root; }
     .modded-case-scene[data-resizing] { overflow: hidden; overflow: clip; }
@@ -767,6 +823,127 @@
   let caseResizeObserver;
   let reelResize;
   let openingReels;
+  const cinematicRarities = new Set(['legendary', 'og']);
+  const chestOpenTime = 8.4;
+
+  function showCaseCinematic() {
+    const strips = view.querySelector('#strips');
+    const open = view.querySelector('#open');
+    if (!strips?.parentNode || !open || !document.body.classList.contains('locked')) return;
+
+    const layer = document.createElement('div');
+    layer.className = 'modded-case-cinematic';
+    const video = document.createElement('video');
+    video.src = '/experiment/griffin-case.mp4?v=' + encodeURIComponent(build || '');
+    video.playsInline = true;
+    video.preload = 'auto';
+    const settings = readModdedSettings();
+    video.muted = settings.sound === false;
+    video.volume = Math.max(0, Math.min(1, (Number(settings.volume ?? 100) || 0) / 100));
+    video.setAttribute('aria-hidden', 'true');
+    layer.append(video);
+    document.body.append(layer);
+
+    return new Promise(resolve => {
+      let frame;
+      let deadline;
+      let placeholder;
+      let skip;
+      let frozen = false;
+      let closed = false;
+      const lifetime = new AbortController();
+      const {signal} = lifetime;
+
+      function close() {
+        if (closed) return;
+        closed = true;
+        lifetime.abort();
+        observer.disconnect();
+        clearTimeout(deadline);
+        if (frame !== undefined) {
+          if (video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(frame);
+          else cancelAnimationFrame(frame);
+        }
+        video.pause();
+        if (placeholder?.isConnected) placeholder.replaceWith(strips);
+        document.body.classList.remove('modded-case-video');
+        if (layer.classList.contains('is-playing')) {
+          layer.classList.remove('is-playing');
+          setTimeout(() => layer.remove(), 400);
+        } else {
+          layer.remove();
+        }
+        resolve();
+      }
+
+      const observer = new MutationObserver(() => {
+        if (!document.body.classList.contains('locked') || !open.isConnected) close();
+        else if (skip) {
+          skip.hidden = !open.classList.contains('skip');
+          skip.disabled = open.disabled;
+        }
+      });
+      observer.observe(document.body, {attributes: true, attributeFilter: ['class']});
+      observer.observe(open, {attributes: true, attributeFilter: ['class', 'disabled']});
+      window.addEventListener('pagehide', close, {once: true, signal});
+
+      function freeze() {
+        if (closed || frozen) return;
+        if (!strips.isConnected) return close();
+        frozen = true;
+        clearTimeout(deadline);
+        video.pause();
+        layer.classList.add('is-frozen');
+
+        placeholder = document.createElement('div');
+        placeholder.style.height = strips.getBoundingClientRect().height + 'px';
+        strips.before(placeholder);
+
+        const reels = document.createElement('div');
+        reels.className = 'modded-cinematic-reels';
+        skip = document.createElement('button');
+        skip.type = 'button';
+        skip.className = 'btn ghost';
+        skip.textContent = 'Пропустить';
+        skip.hidden = true;
+        skip.addEventListener('click', () => open.click(), {signal});
+        reels.append(strips, skip);
+        layer.append(reels);
+        document.body.classList.add('modded-case-video');
+        resolve();
+      }
+
+      function nextFrame() {
+        if (closed || frozen) return;
+        if (video.requestVideoFrameCallback) {
+          frame = video.requestVideoFrameCallback((_, metadata) => {
+            if (metadata.mediaTime >= chestOpenTime) freeze();
+            else nextFrame();
+          });
+        } else {
+          frame = requestAnimationFrame(() => {
+            if (video.currentTime >= chestOpenTime) freeze();
+            else nextFrame();
+          });
+        }
+      }
+
+      deadline = setTimeout(close, 2200);
+      video.addEventListener('playing', () => {
+        layer.classList.add('is-playing');
+        clearTimeout(deadline);
+        deadline = setTimeout(close, 12000);
+        nextFrame();
+      }, {once: true, signal});
+      video.addEventListener('ended', freeze, {once: true, signal});
+      video.addEventListener('error', close, {once: true, signal});
+      video.play().catch(() => {
+        if (closed || video.muted) return close();
+        video.muted = true;
+        video.play().catch(close);
+      });
+    });
+  }
 
   function syncCaseCover() {
     const firstReel = caseScene?.querySelector('#strips .roulette');
