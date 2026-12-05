@@ -141,7 +141,7 @@
         const result = value.ok ? await value.clone().json().catch(() => null) : null;
         if (result) {
           warmRoundArtwork(result);
-          if (result.drops?.some(drop => cinematicRarities.has(drop.item?.rarity)) && Math.random() < .30) {
+          if (hasCinematicDrop(result) && Math.random() < .30) {
             await showCaseCinematic();
           }
         }
@@ -319,7 +319,9 @@
       overflow: auto;
       overscroll-behavior: contain;
       padding-block: 16px;
+      visibility: hidden;
     }
+    .modded-cinematic-reels.is-spinning { visibility: visible; }
     .modded-cinematic-reels > #strips { width: 100%; min-width: 0; }
     .modded-cinematic-reels button {
       margin-top: 14px;
@@ -826,6 +828,13 @@
   const cinematicRarities = new Set(['legendary', 'og']);
   const chestOpenTime = 8.4;
 
+  function hasCinematicDrop({casePrice, drops}) {
+    if (!Number.isFinite(casePrice)) return false;
+    const threshold = Math.round(casePrice * 100) * 5;
+    return drops?.some(({item}) => cinematicRarities.has(item?.rarity) &&
+      Math.round(item.price * 100) * 4 > threshold);
+  }
+
   function showCaseCinematic() {
     const strips = view.querySelector('#strips');
     const open = view.querySelector('#open');
@@ -846,6 +855,7 @@
 
     return new Promise(resolve => {
       let frame;
+      let spinFrame;
       let deadline;
       let placeholder;
       let skip;
@@ -864,6 +874,7 @@
           if (video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(frame);
           else cancelAnimationFrame(frame);
         }
+        cancelAnimationFrame(spinFrame);
         video.pause();
         if (placeholder?.isConnected) placeholder.replaceWith(strips);
         document.body.classList.remove('modded-case-video');
@@ -910,6 +921,22 @@
         reels.append(strips, skip);
         layer.append(reels);
         document.body.classList.add('modded-case-video');
+
+        function revealOnSpin() {
+          // The original client stages an intro before starting its transform animation.
+          const strip = strips.querySelector('.strip');
+          const spinning = strip?.getAnimations().some(animation =>
+            animation.playState === 'running' && animation.currentTime > 0 &&
+            Number.isFinite(animation.effect?.getTiming().iterations) &&
+            animation.effect.getKeyframes().some(keyframe => keyframe.transform));
+          if (spinning) {
+            reels.classList.add('is-spinning');
+          } else {
+            spinFrame = requestAnimationFrame(revealOnSpin);
+          }
+        }
+
+        spinFrame = requestAnimationFrame(revealOnSpin);
         resolve();
       }
 

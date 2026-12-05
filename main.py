@@ -1576,8 +1576,11 @@ def dispatch(path, body):
                 drops.append(dict(item=item, inventoryId=iid))
         if not promo and not cs.get('freeKind') and cost > 0:
             record_pass_play('case', cost, n)
-        return dict(drops=drops,balance=user()['balance'],test=False,
-                    remaining=cs['remaining']-n if cs.get('limit') else cs.get('remaining'))
+        result = dict(drops=drops,balance=user()['balance'],test=False,
+                      remaining=cs['remaining']-n if cs.get('limit') else cs.get('remaining'))
+        if g.experiment:
+            result['casePrice'] = cs['price']
+        return result
     if path == 'inventory/exchange-dragons' and post:
         return exchange_dragons(body)
     if post and path in ('inventory/sell','inventory/sell-all'):
