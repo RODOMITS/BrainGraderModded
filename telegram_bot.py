@@ -14,11 +14,13 @@ import sqlite3
 import threading
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 log = logging.getLogger('brainrot.telegram')
 DEFAULT_APP_URL = 'https://brainrotgradermodded.bothost.tech/'
+EXPERIMENT_PATH = '/experiment'
+EXPERIMENT_USER_IDS = frozenset({5863082477, 1821268346})
 CHANNEL_USERNAME = '@rodomitsssab'
 CHANNEL_URL = 'https://t.me/' + CHANNEL_USERNAME[1:]
 
@@ -92,7 +94,14 @@ def welcome(token, app_url, message, database_path, bot_key):
     welcome_key = f'{bot_key}:welcome:{chat_id}'
     with closing(sqlite3.connect(database_path, timeout=15)) as conn:
         previous = conn.execute('SELECT value FROM settings WHERE key=?', (welcome_key,)).fetchone()
-    name = escape(message.get('from', {}).get('first_name') or 'игрок')
+    sender = message.get('from', {})
+    name = escape(sender.get('first_name') or 'игрок')
+    keyboard = [[{'text': '🎮 Играть', 'web_app': {'url': app_url}}]]
+    if sender.get('id') in EXPERIMENT_USER_IDS:
+        parsed = urlsplit(app_url)
+        experiment_url = urlunsplit((parsed.scheme, parsed.netloc, EXPERIMENT_PATH, '', ''))
+        keyboard.append([{'text': '🚀 Играть в тест версию', 'web_app': {'url': experiment_url}}])
+    keyboard.append([{'text': '📢 Наш Telegram-канал', 'url': CHANNEL_URL}])
     payload = {
         'chat_id': chat_id,
         'parse_mode': 'HTML',
@@ -101,12 +110,7 @@ def welcome(token, app_url, message, database_path, bot_key):
             'Кейсы, апгрейдер и мистери с брейнротами из Steal a Brainrot.\n'
             'Sandbox версия @brainrotgrader'
         ),
-        'reply_markup': {
-            'inline_keyboard': [
-                [{'text': '🎮 Играть', 'web_app': {'url': app_url}}],
-                [{'text': '📢 Наш Telegram-канал', 'url': CHANNEL_URL}],
-            ],
-        },
+        'reply_markup': {'inline_keyboard': keyboard},
     }
     photo_path = Path(__file__).resolve().parent / 'assets' / 'welcome-modded.png'
     if photo_path.is_file():

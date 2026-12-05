@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qsl
 
 import grader_pass
+from telegram_bot import EXPERIMENT_PATH, EXPERIMENT_USER_IDS
 
 from flask import Flask, Response, g, jsonify, redirect, request, send_file, send_from_directory
 
@@ -29,6 +30,12 @@ NEW_CASE_IDS = frozenset({64, 65, 66, 67})
 FRONTEND_BUILD = hashlib.sha256(b''.join(
     (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','modded.js','modded.css','modded-modes.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','ui-audio.js','telegram-web-app.js')
     if (ROOT/'public'/name).is_file()
+)).hexdigest()[:12]
+EXPERIMENT_BUILD = hashlib.sha256(FRONTEND_BUILD.encode() + b''.join(
+    (ROOT / 'public' / name).read_bytes() for name in (
+        'original/index.html', 'original/app.js', 'original/styles.css', 'original/og-sound.js',
+        'experiment/bootstrap.js', 'experiment/modded.js', 'experiment/pet-palette.json',
+    )
 )).hexdigest()[:12]
 app = Flask(__name__, static_folder=None)
 app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
@@ -47,6 +54,7 @@ CASE_RARITY_WEIGHTS = {'common': 60, 'rare': 25, 'epic': 10, 'legendary': 4, 'og
 UPGRADE_MIN_CHANCE = 0
 UPGRADE_MAX_CHANCE = 75
 UPGRADE_CHANCE_FACTOR = 90
+UPGRADE_PRESETS = (1.25, 2, 3, 5, 10)
 DICE_PAYOUTS = (0, 2, 0, 0, 3)
 DICE_BONUS_MULTIPLIER = 10
 STARTER_CASE_ID = 609_000_001
@@ -458,6 +466,12 @@ def identify():
         start = data.get('start_param', '')
         if re.fullmatch(r'ref_[A-Za-z0-9_]{3,20}', start):
             partner_code = start[4:].upper()
+    g.experiment = request.endpoint == 'experiment_access' or request.headers.get('X-BG-Experiment') == '1'
+    if g.experiment:
+        if not g.uid.startswith('tg:'):
+            raise Problem('Тестовая версия открывается из бота Telegram', 'auth_required', 401)
+        if int(g.uid[3:]) not in EXPERIMENT_USER_IDS:
+            raise Problem('У этого аккаунта нет доступа к тестовой версии', 'experiment_forbidden', 403)
     c = db()
     c.execute('INSERT OR IGNORE INTO users(id,name) VALUES (?,?)', (g.uid,name))
     if g.uid.startswith('tg:') and request.path == '/api/me':
@@ -817,14 +831,22 @@ def case_view(cs, pool, opened=0):
     return result
 
 
+def current_frontend_build():
+    return EXPERIMENT_BUILD if getattr(g, 'experiment', False) else FRONTEND_BUILD
+
+
 def config():
     from telegram_bot import CHANNEL_URL, CHANNEL_USERNAME
 
     stars = imported_data('stars') or dict(starsRate=1, starsMin=1, starsMax=10000)
-    return dict(**stars, build=FRONTEND_BUILD,theme='winter',caseAnim='classic',sandbox=True,channelUrl=CHANNEL_URL,channelUsername=CHANNEL_USERNAME,
+    upgrade = dict(maxItems=5,minChance=UPGRADE_MIN_CHANCE,maxChance=UPGRADE_MAX_CHANCE,
+                   presets=[dict(label=f'×{n}',mult=n) for n in UPGRADE_PRESETS])
+    if getattr(g, 'experiment', False):
+        upgrade['chanceFactor'] = UPGRADE_CHANCE_FACTOR
+    return dict(**stars, build=current_frontend_build(),theme='winter',caseAnim='classic',sandbox=True,channelUrl=CHANNEL_URL,channelUsername=CHANNEL_USERNAME,
                 depositEnabled=False,withdrawEnabled=True,
                 refBonusPercent=0,withdrawMin=1,withdrawWindow='отключён',
-                upgrade=dict(maxItems=5,minChance=UPGRADE_MIN_CHANCE,maxChance=UPGRADE_MAX_CHANCE,presets=[dict(label=f'×{n}',mult=n) for n in [1.25,2,3,5,10]]),
+                upgrade=upgrade,
                 mystery=dict(enabled=True,mult=3,minInput=1,maxInput=1e9,floor=1,cap=1e9),
                 dice=dict(enabled=True,min=1,max=100000,maxItems=5,colors=[dict(id=i,name=n,hex=h) for i,(n,h) in
                     enumerate(zip(['Красный','Оранжевый','Жёлтый','Зелёный','Синий','Фиолетовый'],
@@ -850,7 +872,7 @@ def targets(body):
             options.append(dict(item, chance=round(chance, 2) or chance))
     options.sort(key=lambda x: (x['price'], x['id']))
     presets=[]
-    for n in [1.25,2,3,5,10]:
+    for n in UPGRADE_PRESETS:
         desired_chance = min(UPGRADE_MAX_CHANCE, UPGRADE_CHANCE_FACTOR / n)
         target=min(options,key=lambda x:abs(x['chance']-desired_chance)) if options else None
         presets.append(dict(label=f'×{n}',target=target,chance=target['chance'] if target else 0))
@@ -1470,7 +1492,7 @@ def dispatch(path, body):
         if row['status']=='active' and len(opened)==25-row['mine_count']:
             row=mines_cashout(row)
         return dict(game=mines_view(row),balance=user()['balance'])
-    if path == 'ping': return dict(ok=True, build=FRONTEND_BUILD)
+    if path == 'ping': return dict(ok=True, build=current_frontend_build())
     if path == 'diag': return dict(ok=True)
     if path=='avatar': raise Problem('Нет аватара','not_found',404)
     if path=='inventory' and not post: return [item for item in inventory() if not item['test']]
@@ -2408,7 +2430,7 @@ def site_presence():
             active = bool(c.execute('''UPDATE screamers SET expires=?
                 WHERE target=? AND id=? AND delivered=1 AND expires>?''',
                 (now + 120, g.uid, active_id, now)).rowcount)
-    return jsonify(videoId=delivery['id'] if delivery else None, active=active, build=FRONTEND_BUILD,
+    return jsonify(videoId=delivery['id'] if delivery else None, active=active, build=current_frontend_build(),
                    captions=json.loads(delivery['captions']) if delivery else [])
 
 
@@ -2535,7 +2557,8 @@ def frontend_response(path, result):
     if path == 'config':
         mutations = {item['name']: dict(base=item['baseName'], mut=item['mutation'])
                      for item in catalog()['items'] if item.get('baseName') and item.get('mutation')}
-        return dict(result, build=None, caseAnim='reveal', mutations=mutations)
+        build = result['build'] if g.experiment else None
+        return dict(result, build=build, caseAnim='reveal', mutations=mutations)
     if path == 'me':
         return dict(result, termsVersion=1)
     if path == 'player':
@@ -2559,6 +2582,11 @@ def frontend_response(path, result):
     if path.startswith('cases/') and path.endswith('/open') and result.get('remaining') is not None:
         return dict(result, limitLeft=result['remaining'])
     return result
+
+
+@app.get('/api/experiment/access')
+def experiment_access():
+    return jsonify(ok=True)
 
 
 @app.route('/api/<path:path>',methods=['GET','POST'])
@@ -2706,17 +2734,30 @@ def legacy_frontend():
     return Response(html,mimetype='text/html',headers={'Cache-Control':'no-store'})
 
 
+@app.get(EXPERIMENT_PATH, strict_slashes=False)
+def experiment_frontend():
+    return original_frontend(experiment=True)
+
+
 @app.get('/preview')
-def original_frontend():
+def original_frontend(experiment=False):
     html = (ORIGINAL_FRONTEND / 'index.html').read_text(encoding='utf-8')
     html = html.replace('href="/styles.css', 'href="/original/styles.css')
     html = html.replace('src="/og-sound.js"', 'src="/original/og-sound.js"')
     html = html.replace('src="/app.js', 'src="/original/app.js')
     html = html.replace('src="https://telegram.org/js/telegram-web-app.js"', 'src="/telegram-web-app.js"')
     html = html.replace('</head>', f'<link rel="stylesheet" href="/modded.css?v={FRONTEND_BUILD}"></head>')
-    html = html.replace('<script src="/original/app.js', f'<script src="/modded.js?v={FRONTEND_BUILD}"></script><script src="/original/app.js')
+    adapter = '/experiment/modded.js' if experiment else '/modded.js'
+    build = EXPERIMENT_BUILD if experiment else FRONTEND_BUILD
+    html = html.replace('<script src="/original/app.js',
+                        f'<script src="{adapter}?v={build}"></script><script src="/original/app.js')
+    if experiment:
+        html = re.sub(r'<meta name="bg-build" content="[^"]*">', f'<meta name="bg-build" content="{build}">', html)
+        html = re.sub(r'<script src="(/(?:original|experiment)/[^"]+)"></script>',
+                      lambda match: f'<script type="application/json" data-experiment-script="{match[1]}"></script>', html)
+        html = html.replace('</body>', f'<script src="/experiment/bootstrap.js?v={build}"></script></body>')
     response = Response(html, mimetype='text/html', headers={'Cache-Control': 'no-store'})
-    if not request.cookies.get('sandbox_id'):
+    if not experiment and not request.cookies.get('sandbox_id'):
         g.uid = 'guest:' + secrets.token_hex(16)
     return response
 
