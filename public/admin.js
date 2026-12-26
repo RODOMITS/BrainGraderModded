@@ -64,6 +64,7 @@ function selectPanel(id) {
   if (!panel) return;
   for (const button of nav.children) button.setAttribute('aria-pressed', String(button.dataset.panel === id));
   for (const child of host.children) child.hidden = child !== panel;
+  if(id==='events' && !panel.childElementCount) window.mountEventControls(panel,false,api);
   sessionStorage.setItem('bg_admin_tab', id);
   window.dispatchEvent(new CustomEvent('admin:tab', {detail:id}));
 }

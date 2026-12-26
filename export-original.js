@@ -144,17 +144,13 @@
     }));
   }
 
-  const json = JSON.stringify(out, null, 2);
-  window.bgModdedExport = json;
-  const file = new Blob([json], { type: 'application/json' });
-  const url = URL.createObjectURL(file);
-  const download = document.createElement('a');
-  download.href = url;
-  download.download = 'bg-modded-export.json';
-  document.body.append(download);
-  download.click();
-  download.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-  console.info('Экспорт готов. Ищи bg-modded-export.json в загрузках либо возьми JSON из window.bgModdedExport.', Object.keys(out).slice(1));
+  window.bgModdedExport = JSON.stringify(out);
+  try {
+    await navigator.clipboard.writeText(window.bgModdedExport);
+    console.info('JSON скопирован. Вставь его в форму импорта в овнерке.');
+  } catch {
+    console.info('Выполни в консоли copy(window.bgModdedExport) или скопируй текст ниже.');
+    console.log(window.bgModdedExport);
+  }
   if (estimated) console.warn('У кейсов с закрытыми шансами Modded рассчитает свои веса. Таких кейсов:', estimated);
 })().catch(error => console.error('Экспорт не завершён:', error.message));

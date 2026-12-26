@@ -17,8 +17,14 @@ import threading
 from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qsl
 
+import sys
+import features
+from season import Season, RULES, SCHEMA as WINTER_SCHEMA
+from ice import Ice
+from live import Live
 import grader_pass
-from telegram_bot import EXPERIMENT_PATH, EXPERIMENT_USER_IDS
+game_app = sys.modules[__name__]
+
 
 from flask import Flask, Response, g, jsonify, redirect, request, send_file, send_from_directory
 
@@ -29,15 +35,11 @@ STREAK_VERSION=hashlib.sha256(STREAK_SOURCE).hexdigest()[:12]
 DEFAULT_TOWER = json.loads((ROOT / 'source_tower.json').read_text(encoding='utf-8'))
 NEW_CASE_IDS = frozenset({64, 65, 66, 67})
 FRONTEND_BUILD = hashlib.sha256(b''.join(
-    (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','modded.js','modded.css','modded-modes.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','admin-pass.js','original/app.js','original/styles.css','original/index.html','original/og-sound.js','ui-audio.js','telegram-web-app.js')
+    (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','modded.js','modded.css','modded-modes.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','admin-pass.js','original/app.js','original/styles.css','original/index.html','original/og-sound.js','upgrade.js','upgrade.css','controls.js','ui-audio.js','telegram-web-app.js')
     if (ROOT/'public'/name).is_file()
 )).hexdigest()[:12]
-EXPERIMENT_BUILD = hashlib.sha256(FRONTEND_BUILD.encode() + b''.join(
-    (ROOT / 'public' / name).read_bytes() for name in (
-        'experiment/bootstrap.js', 'experiment/modded.js', 'experiment/pet-palette.json',
-        'experiment/griffin-case.mp4',
-    )
-)).hexdigest()[:12]
+
+
 app = Flask(__name__, static_folder=None)
 app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
 OWNER_UID = 'tg:1821268346'
@@ -52,10 +54,8 @@ IMPORTED_ORIGINAL = {}
 
 
 CASE_RARITY_WEIGHTS = {'common': 60, 'rare': 25, 'epic': 10, 'legendary': 4, 'og': 1}
-UPGRADE_MIN_CHANCE = 0
-UPGRADE_MAX_CHANCE = 75
-UPGRADE_CHANCE_FACTOR = 90
-UPGRADE_PRESETS = (1.25, 2, 3, 5, 10)
+UPGRADE = RULES['config']['upgrade']
+MINE_RULES = RULES['mines']
 DICE_PAYOUTS = (0, 2, 0, 0, 3)
 DICE_BONUS_MULTIPLIER = 10
 STARTER_CASE_ID = 609_000_001
@@ -251,12 +251,8 @@ def init_db():
           inventory_id INTEGER PRIMARY KEY REFERENCES inventory(id) ON DELETE CASCADE,
           names TEXT NOT NULL
         );
-        CREATE TABLE IF NOT EXISTS fake_withdrawals(
-          id INTEGER PRIMARY KEY, inventory_id INTEGER NOT NULL REFERENCES inventory(id) ON DELETE CASCADE,
-          roblox_username TEXT NOT NULL, status TEXT NOT NULL, created REAL NOT NULL
-        );
-        CREATE UNIQUE INDEX IF NOT EXISTS fake_withdrawals_queued
-          ON fake_withdrawals(inventory_id) WHERE status='queued';
+
+
         CREATE TABLE IF NOT EXISTS operations(user_id TEXT NOT NULL, key TEXT NOT NULL, path TEXT NOT NULL,
           body TEXT NOT NULL, response TEXT NOT NULL, PRIMARY KEY(user_id,key));
         CREATE TABLE IF NOT EXISTS cooldown(user_id TEXT NOT NULL, case_id INTEGER NOT NULL, until REAL NOT NULL,
@@ -298,9 +294,10 @@ def init_db():
               username TEXT NOT NULL, photo TEXT);
             CREATE INDEX IF NOT EXISTS inventory_public ON inventory(user_id, status, test);
         """)
-        if 'slot' not in {row['name'] for row in c.execute('PRAGMA table_info(fake_withdrawals)')}:
-            c.execute('ALTER TABLE fake_withdrawals ADD COLUMN slot REAL')
-        c.executescript(grader_pass.SCHEMA)
+        c.execute("UPDATE inventory SET status='owned' WHERE status='withdrawing'")
+        c.execute("DROP TABLE IF EXISTS fake_withdrawals")
+
+        c.executescript(grader_pass.SCHEMA + WINTER_SCHEMA)
         c.executescript("""
             CREATE TABLE IF NOT EXISTS tower_games(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL REFERENCES users(id),
@@ -332,11 +329,8 @@ def init_db():
                 JOIN inventory stake ON stake.id=ids.value AND stake.user_id=o.user_id AND stake.created<=prize.created
                 WHERE o.path IN ('upgrade','mystery')
                 GROUP BY prize.id""")
-        withdrawal_columns = {row['name'] for row in c.execute('PRAGMA table_info(fake_withdrawals)')}
-        if 'mode' not in withdrawal_columns:
-            c.execute("ALTER TABLE fake_withdrawals ADD COLUMN mode TEXT NOT NULL DEFAULT 'direct'")
-        if 'replacement' not in withdrawal_columns:
-            c.execute('ALTER TABLE fake_withdrawals ADD COLUMN replacement TEXT')
+
+
         c.execute("CREATE INDEX IF NOT EXISTS history_ref_transfers ON history(user_id,id DESC) WHERE kind='referrals/transfer'")
         if 'photo_url' not in {row['name'] for row in c.execute('PRAGMA table_info(site_presence)')}:
             c.execute('ALTER TABLE site_presence ADD COLUMN photo_url TEXT')
@@ -376,6 +370,11 @@ def bundled_catalog(source, modified):
     data = json.loads(source.read_text(encoding='utf-8-sig'))
     validate_catalog(data)
     return json.dumps(apply_case_rarity_weights(data), ensure_ascii=False)
+
+
+def bundled_items():
+    path=ROOT/'source_catalog.json'
+    return json.loads(bundled_catalog(path,path.stat().st_mtime_ns))['items']
 
 
 def base_catalog():
@@ -476,12 +475,8 @@ def identify():
         start = data.get('start_param', '')
         if re.fullmatch(r'ref_[A-Za-z0-9_]{3,20}', start):
             partner_code = start[4:].upper()
-    g.experiment = request.endpoint == 'experiment_access' or request.headers.get('X-BG-Experiment') == '1'
-    if g.experiment:
-        if not g.uid.startswith('tg:'):
-            raise Problem('Тестовая версия открывается из бота Telegram', 'auth_required', 401)
-        if int(g.uid[3:]) not in EXPERIMENT_USER_IDS:
-            raise Problem('У этого аккаунта нет доступа к тестовой версии', 'experiment_forbidden', 403)
+
+
     c = db()
     c.execute('INSERT OR IGNORE INTO users(id,name) VALUES (?,?)', (g.uid,name))
     if g.uid.startswith('tg:') and request.path == '/api/me':
@@ -510,10 +505,9 @@ def cookie(response):
 
 
 def inventory(owned=False):
-    rows = db().execute("""SELECT i.*, w.id AS withdrawal_id FROM inventory i
-        LEFT JOIN fake_withdrawals w ON w.inventory_id=i.id AND w.status='queued'
-        WHERE i.user_id=? AND (i.status='owned' OR (?=0 AND i.status='withdrawing'))
-        ORDER BY i.id DESC LIMIT 2000""", (g.uid, int(owned)))
+    rows=db().execute("SELECT * FROM inventory WHERE user_id=? AND status='owned' ORDER BY id DESC LIMIT 2000",(g.uid,))
+
+
     items = []
     for row in rows:
         item = json.loads(row['item'])
@@ -521,135 +515,11 @@ def inventory(owned=False):
             continue
         entry = dict(id=row['id'], item=item, status=row['status'], test=bool(row['test']),
                      source=row['source'], createdAt=iso(row['created']),
-                     withdrawable=row['status'] == 'owned' and not row['test'] and row['source'] not in ('pass', 'shop') and not item.get('coins', False))
-        if row['withdrawal_id'] is not None:
-            entry['withdraw'] = dict(id=row['withdrawal_id'], status='queued')
+                     bought=row['source']=='shop', reward=row['source'] in ('pass','streak'))
+
+
         items.append(entry)
     return items
-
-
-def withdrawal_history():
-    rows = db().execute("""SELECT w.id,w.status,w.created,w.mode,w.replacement,w.slot,i.item FROM fake_withdrawals w
-        JOIN inventory i ON i.id=w.inventory_id WHERE i.user_id=? ORDER BY w.id DESC LIMIT 100""", (g.uid,))
-    requests = []
-    for row in rows:
-        item = json.loads(row['item'])
-        if visible_item(item):
-            requests.append(dict(id=row['id'], status=row['status'], createdAt=iso(row['created']), item=item,
-                                 mode=row['mode'], slot=iso(row['slot']) if row['slot'] is not None else None, exchange=json.loads(row['replacement']) if row['replacement'] else None))
-    return dict(requests=requests, enabled=True)
-
-
-def withdrawal_exchange(item):
-    limit = item['price']
-    replacement = max((candidate for candidate in catalog()['items']
-                       if not candidate.get('coins') and candidate['id'] != item['id']
-                       and limit / 5 <= candidate['price'] <= limit),
-                      key=lambda candidate: candidate['price'], default=None)
-    if replacement is None:
-        return None
-    qty = int(limit // replacement['price'])
-    return dict(item=replacement, qty=qty, change=round(limit - qty * replacement['price'], 2))
-
-
-def next_withdrawal_slot():
-    latest = db().execute("SELECT max(slot) FROM fake_withdrawals WHERE status='queued'").fetchone()[0]
-    now = time.time()
-    timestamp = max(now + 1800, (latest or now) + 1800)
-    slot = datetime.fromtimestamp(math.ceil(timestamp / 1800) * 1800, MOSCOW)
-    if slot.hour >= 21:
-        slot = (slot + timedelta(days=1)).replace(hour=12, minute=0)
-    elif slot.hour < 12:
-        slot = slot.replace(hour=12, minute=0)
-    while slot.weekday() >= 5:
-        slot += timedelta(days=1)
-    return slot.timestamp()
-
-
-def fake_withdrawal_options(items):
-    catalog_items = catalog()['items']
-    base_items = {item['name'].casefold(): item for item in catalog_items
-                  if not item.get('mutation') and not item.get('coins') and item['price'] > 0}
-    replacement_items = [base_items.get(name) for name in ('garama and madundung', 'dragon cannelloni')]
-    rows = []
-    for entry in items:
-        if not entry['withdrawable']:
-            raise Problem('Этот предмет недоступен для вывода')
-        item = entry['item']
-        color = None
-        if item.get('mutation') and item.get('baseName'):
-            base = base_items.get(item['baseName'].casefold())
-            if base and base['price'] <= item['price']:
-                qty = int(item['price'] // base['price'])
-                color = dict(item=base, qty=qty, change=round(item['price'] - qty * base['price'], 2))
-        in_stock = item.get('rarity') != 'og' and color is None
-        exchanges = []
-        if not in_stock and not color:
-            for candidate in replacement_items:
-                if not candidate or candidate['price'] > item['price'] or candidate['id'] == item['id']:
-                    continue
-                qty = int(item['price'] // candidate['price'])
-                exchanges.append(dict(item=candidate, qty=qty,
-                                      change=round(item['price'] - qty * candidate['price'], 2)))
-            if not exchanges:
-                generic = withdrawal_exchange(item)
-                if generic:
-                    exchanges.append(generic)
-        rows.append(dict(inventoryId=entry['id'], inStock=in_stock, color=color, exchanges=exchanges))
-    return rows
-
-
-def start_fake_withdrawal(body):
-    nickname = body.get('robloxUsername')
-    if not isinstance(nickname, str) or not re.fullmatch(r'[A-Za-z0-9_]{3,20}', nickname.strip()):
-        raise Problem('Ник в Roblox: 3–20 символов, латиница, цифры и _')
-    items = selected(body)
-    choices = body.get('choices', {})
-    if not isinstance(choices, dict):
-        raise Problem('Выбери способ вывода')
-    options = fake_withdrawal_options(items)
-    c = db()
-    slot = next_withdrawal_slot()
-    requests = []
-    for option in options:
-        item_id = option['inventoryId']
-        default = 'color' if option['color'] else 'direct' if option['inStock'] else 'wait'
-        mode = choices.get(str(item_id), body.get('mode', default))
-        requested = mode
-        exchange = None
-        if isinstance(requested, str) and requested.startswith('replace:'):
-            exchange = next((item for item in option['exchanges']
-                             if requested == f"replace:{item['item']['id']}"), None)
-            mode = 'exchange'
-        elif mode == 'exchange' and option['exchanges']:
-            exchange = option['exchanges'][0]
-        allowed = ('color', 'wait') if option['color'] else ('direct', 'wait') if option['inStock'] else ('exchange', 'wait')
-        if mode not in allowed or (mode == 'exchange' and not exchange):
-            raise Problem('Выбери доступный способ вывода')
-        replacement = option['color'] if mode == 'color' else exchange if mode == 'exchange' else None
-        scheduled = slot if mode != 'wait' else None
-        request_id = c.execute("""INSERT INTO fake_withdrawals
-            (inventory_id,roblox_username,status,created,mode,replacement,slot) VALUES (?,?,?,?,?,?,?)""",
-            (item_id, nickname.strip(), 'queued', time.time(), mode,
-             json.dumps(replacement) if replacement else None, scheduled)).lastrowid
-        requests.append(dict(id=request_id, status='queued', mode=mode,
-                             slot=iso(scheduled) if scheduled is not None else None))
-    consume(items, 'withdrawing')
-    return dict(requests[0], requests=requests)
-
-
-def cancel_fake_withdrawal(withdrawal_id):
-    c = db()
-    row = c.execute("""SELECT w.status,w.inventory_id,i.item FROM fake_withdrawals w
-        JOIN inventory i ON i.id=w.inventory_id WHERE w.id=? AND i.user_id=?""",
-                    (integer(withdrawal_id), g.uid)).fetchone()
-    if not row or not visible_item(json.loads(row['item'])):
-        raise Problem('Заявка не найдена', 'not_found', 404)
-    if row['status'] == 'queued':
-        c.execute("UPDATE fake_withdrawals SET status='cancelled' WHERE id=?", (integer(withdrawal_id),))
-        c.execute("UPDATE inventory SET status='owned' WHERE id=? AND user_id=? AND status='withdrawing'",
-                  (row['inventory_id'], g.uid))
-    return dict(ok=True)
 
 
 def add_item(item, source, test=False, uid=None, *, stakes=()):
@@ -792,7 +662,8 @@ def public_player(drop_id):
         AND json_extract(item,'$.customSession') IS NULL""", (uid,)).fetchone()
     best = c.execute("""SELECT l.item,l.source FROM inventory i JOIN live_drops l ON l.inventory_id=i.id
         WHERE i.user_id=? AND i.test=0 ORDER BY l.price DESC,l.created DESC LIMIT 1""", (uid,)).fetchone()
-    return dict(name=player['name'], username=player['username'], photo=player['photo'],
+    frame=db().execute("SELECT json_extract(state,'$.frame') FROM winter WHERE uid=?",(uid,)).fetchone()
+    return dict(frame=frame[0] if frame else None,name=player['name'], username=player['username'], photo=player['photo'],
                 cases=player['cases'], upgrades=player['upgrades'],
                 inventory=dict(count=count, value=round(value, 2), items=[dict(json.loads(row['item']), qty=row['qty']) for row in rows]),
                 best=dict(json.loads(best['item']), source=json.loads(best['source'])) if best else None)
@@ -842,51 +713,43 @@ def case_view(cs, pool, opened=0):
 
 
 def current_frontend_build():
-    return EXPERIMENT_BUILD if getattr(g, 'experiment', False) else FRONTEND_BUILD
+    return FRONTEND_BUILD
 
 
 def config():
     from telegram_bot import CHANNEL_URL, CHANNEL_USERNAME
 
     stars = imported_data('stars') or dict(starsRate=1, starsMin=1, starsMax=10000)
-    upgrade = dict(maxItems=5,minChance=UPGRADE_MIN_CHANCE,maxChance=UPGRADE_MAX_CHANCE,
-                   presets=[dict(label=f'×{n}',mult=n) for n in UPGRADE_PRESETS])
-    if getattr(g, 'experiment', False):
-        upgrade['chanceFactor'] = UPGRADE_CHANCE_FACTOR
-    return dict(**stars, build=current_frontend_build(),theme='winter',caseAnim='classic',sandbox=True,channelUrl=CHANNEL_URL,channelUsername=CHANNEL_USERNAME,
-                depositEnabled=False,withdrawEnabled=True,
-                refBonusPercent=0,withdrawMin=1,withdrawWindow='отключён',
-                upgrade=upgrade,
-                mystery=dict(enabled=True,mult=3,minInput=1,maxInput=1e9,floor=1,cap=1e9),
-                dice=dict(enabled=True,min=1,max=100000,maxItems=5,colors=[dict(id=i,name=n,hex=h) for i,(n,h) in
-                    enumerate(zip(['Красный','Оранжевый','Жёлтый','Зелёный','Синий','Фиолетовый'],
-                                  ['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#a855f7']))],
-                    table=[dict(hits=h,mult=m) for h,m in enumerate(DICE_PAYOUTS) if h],
-                    rainbow=dict(mult=DICE_BONUS_MULTIPLIER)))
+    return dict(**stars,build=current_frontend_build(),channelUrl=CHANNEL_URL,channelUsername=CHANNEL_USERNAME,
+                depositEnabled=False,withdrawEnabled=False,refBonusPercent=0,withdrawMin=1,**RULES['config'])
+
+
+def upgrade_catalog():
+    items=sorted((dict(i,u=round(100*i['price'])) for i in catalog()['items'] if not i.get('coins')),
+                 key=lambda i:(i['u'],i['id']))
+    return dict(UPGRADE,items=items)
 
 
 def targets(body):
     rows=selected(body)
-    if len(rows)>5:
-        raise Problem('Можно поставить до 5 предметов')
-    value=sum(i['item']['price'] for i in rows)
-    input_ids={i['item']['id'] for i in rows if not i['item'].get('mutation') or i['item'].get('baseName')}
-    input_prices={round(i['item']['price'],2) for i in rows}
-    options = []
-    for item in catalog()['items']:
-        if item.get('coins') or item['id'] in input_ids or round(item['price'], 2) in input_prices:
-            continue
-        chance = value / item['price'] * UPGRADE_CHANCE_FACTOR
-        if UPGRADE_MIN_CHANCE <= chance <= UPGRADE_MAX_CHANCE:
-            # Keep tiny positive chances playable even when the display rounds them to 0%.
-            options.append(dict(item, chance=round(chance, 2) or chance))
-    options.sort(key=lambda x: (x['price'], x['id']))
+    if len(rows)>UPGRADE['maxItems'] or any(r['item'].get('coins') for r in rows):
+        raise Problem('Можно поставить до 4 брейнротов')
+    coins=number(body.get('coins',0))
+    if coins>user()['balance']:raise Problem('Недостаточно BG')
+    total=sum(round(r['item']['price']*100) for r in rows)+round(coins*100)
+    k=total*(100-UPGRADE['edge'])
+    options=[]
+    for item in upgrade_catalog()['items']:
+        chance=k/item['u']
+        if UPGRADE['minChance']<=chance<=UPGRADE['maxChance']:
+            rounded=math.floor(chance*100+0.5)/100
+            options.append(dict(item,baseChance=rounded,chance=rounded))
+            if len(options)==600:break
     presets=[]
-    for n in UPGRADE_PRESETS:
-        desired_chance = min(UPGRADE_MAX_CHANCE, UPGRADE_CHANCE_FACTOR / n)
-        target=min(options,key=lambda x:abs(x['chance']-desired_chance)) if options else None
-        presets.append(dict(label=f'×{n}',target=target,chance=target['chance'] if target else 0))
-    return dict(inputValue=value,targets=options,presets=presets)
+    for preset in UPGRADE['presets']:
+        target=min(options,key=lambda i:abs(i['u']-k/preset['chance']),default=None)
+        presets.append(dict(preset,target=target,chance=target['chance'] if target else 0))
+    return dict(UPGRADE,inputValue=total/100,coins=coins,targets=options,presets=presets)
 
 
 def button_modes():
@@ -975,24 +838,63 @@ def streak_view(checkin=False):
 def mines_multiplier(count, opened):
     if not opened:
         return 1.0
+    if str(count) in MINE_RULES['table']:
+        table=MINE_RULES['table'][str(count)]
+        return table[min(opened,len(table))-1]
     return math.floor(0.99*math.comb(25,opened)/math.comb(25-count,opened)*100)/100
 
 
-def game_item_reward(value):
-    pool = (item for item in catalog()['items'] if not item.get('coins') and item['price'] <= value)
+def game_item_reward(value, items=None):
+    if items is None:
+        items = catalog()['items']
+    pool = (item for item in items if not item.get('coins') and item['price'] <= value)
     item = max(pool, key=lambda i: (i['price'], -i['id']), default=None)
     return dict(item=item,coins=round(value-(item['price'] if item else 0),2),total=value)
+
+
+def prize_previews(stake, mults, limit):
+    items = catalog()['items']
+    previews = []
+    for mult in mults:
+        reward = game_item_reward(min(limit, round(stake * mult, 2)), items)
+        item = reward['item']
+        previews.append(dict(item, change=reward['coins']) if item else None)
+    return previews
 
 
 def mines_view(row):
     opened=json.loads(row['revealed']); count=row['mine_count']
     mult=mines_multiplier(count,len(opened))
-    value=round(row['stake_value']*mult,2)
+    value=min(MINE_RULES['maxWin'],round(row['stake_value']*mult,2))
     result=json.loads(row['payout']) if row['payout'] else None
     return dict(id=row['id'],status=row['status'],mines=count,revealed=opened,
                 bombs=json.loads(row['board']) if row['status']!='active' else [],
                 stake=json.loads(row['stake']),stakeValue=row['stake_value'],multiplier=mult,
                 reward=result if result else game_item_reward(value),payout=result)
+
+
+def mine_table(count):
+    if str(count) in MINE_RULES['table']:
+        return MINE_RULES['table'][str(count)]
+    return [mines_multiplier(count,n) for n in range(1,26-count)]
+
+
+def modern_mine(game):
+    count=game['mines']
+    found=len(game['revealed'])
+    mults=mine_table(count)
+    bet=game['stakeValue']
+    kind=game['stake'].get('kind','items')
+    payout=game['payout'] or {}
+    prize=payout.get('item')
+    previews = prize_previews(bet, mults, MINE_RULES['maxWin']) if kind == 'items' and game['status'] == 'active' else None
+    return dict(id=game['id'],kind=kind,bet=bet,mines=count,found=found,opened=game['revealed'],
+                prizes=previews,bombs=game['bombs'],hit=payout.get('bomb'),mults=mults,mult=game['multiplier'],
+                next=mults[found] if found<len(mults) else None,
+                nextChance=round(100*(25-count-found)/(25-found),2),
+                cashout=min(MINE_RULES['maxWin'],round(bet*game['multiplier'],2)),payout=payout.get('total',0),
+                prize=dict(prize,change=payout['coins']) if prize else None,
+                status='won' if game['status']=='cashed' else game['status'])
 
 
 def mines_current():
@@ -1005,9 +907,11 @@ def mines_current():
 
 def mines_cashout(row):
     mult=mines_multiplier(row['mine_count'],len(json.loads(row['revealed'])))
-    payout=game_item_reward(round(row['stake_value']*mult,2))
+    stake=json.loads(row['stake'])
+    total=min(MINE_RULES['maxWin'],round(row['stake_value']*mult,2))
+    payout=dict(total=total,coins=total,item=None) if stake.get('kind')=='bg' else game_item_reward(total)
     if payout['item']:
-        payout['inventoryId']=add_item(payout['item'], 'mines', stakes=[json.loads(row['stake'])])
+        payout['inventoryId']=add_item(payout['item'],'mines',stakes=stake.get('items',[stake]))
     db().execute('UPDATE users SET balance=balance+? WHERE id=?',(payout['coins'],g.uid))
     db().execute("UPDATE mines_games SET status='cashed',payout=? WHERE id=?",(json.dumps(payout),row['id']))
     return db().execute('SELECT * FROM mines_games WHERE id=?',(row['id'],)).fetchone()
@@ -1096,7 +1000,7 @@ def crash_round(path, body):
 
 
 def tower_config():
-    return imported_data('tower') or DEFAULT_TOWER
+    return dict(DEFAULT_TOWER,**(imported_data('tower') or {}))
 
 
 def imported_tower(raw):
@@ -1126,7 +1030,15 @@ def tower_view(row):
     picks = json.loads(row['picks'])
     floor = len(picks) - (row['status'] == 'lost')
     stake = row['bet']
-    return dict(id=row['id'], status=row['status'], diff=definition['id'], bet=stake,
+    active = row['status'] == 'active'
+    mults = definition['mults']
+    limit = definition['maxWin']
+    upcoming = mults[floor] if active and floor < len(mults) else None
+    previews = prize_previews(stake, mults, limit) if active and definition.get('items') else None
+    return dict(prizes=previews, next=upcoming,
+                nextWin=min(limit, round(stake * upcoming, 2)) if upcoming else None,
+                id=row['id'], status=row['status'], diff=definition['id'], bet=stake,
+                kind='items' if definition.get('items') else 'bg',prize=definition.get('prize'),maxWin=definition['maxWin'],
                 picks=picks, floor=floor, payout=row['payout'],
                 cashout=min(definition['maxWin'], round(stake * definition['mults'][floor - 1], 2)) if floor else 0,
                 shape=definition['shape'], mults=definition['mults'], eggsBy=definition['eggsBy'])
@@ -1148,15 +1060,23 @@ def tower_round(path, body):
         diff = next((diff for diff in settings['diffs'] if diff['id'] == body.get('diff')), None)
         if not diff:
             raise Problem('Выбери сложность')
-        bet = number(body.get('bet'), settings['min'], diff['maxBet'])
-        charged = c.execute('UPDATE users SET balance=round(balance-?,2) WHERE id=? AND balance>=?',
-                            (bet, g.uid, bet)).rowcount
-        if not charged:
-            raise Problem('Не хватает BG')
+        stakes=[]
+        if 'ids' in body:
+            rows=selected(body)
+            stakes=[r['item'] for r in rows]
+            if len(rows)>settings.get('maxItems',5) or any(i.get('coins') for i in stakes):
+                raise Problem('Выбери до пяти брейнротов')
+            bet=number(sum(i['price'] for i in stakes),settings['min'],diff['maxBet'])
+            consume(rows,'tower')
+        else:
+            bet=number(body.get('bet'),settings['min'],diff['maxBet'])
+            if not c.execute('UPDATE users SET balance=round(balance-?,2) WHERE id=? AND balance>=?',
+                             (bet,g.uid,bet)).rowcount:raise Problem('Не хватает BG')
+        record_pass_play('tower',bet)
         eggs = [RNG.sample(range(nests), count) for nests, count in zip(diff['shape'], diff['eggsBy'])]
         game_id = c.execute("""INSERT INTO tower_games(user_id,status,bet,definition,eggs)
                               VALUES (?,'active',?,?,?)""",
-                            (g.uid, bet, json.dumps(dict(diff, maxWin=settings['maxWin'])), json.dumps(eggs))).lastrowid
+                            (g.uid, bet, json.dumps(dict(diff, items=stakes,maxWin=settings['maxWin'])), json.dumps(eggs))).lastrowid
         return dict(game=tower_view(c.execute('SELECT * FROM tower_games WHERE id=?', (game_id,)).fetchone()),
                     balance=user()['balance'])
 
@@ -1188,8 +1108,17 @@ def tower_round(path, body):
     c.execute('UPDATE tower_games SET status=?,picks=?,payout=? WHERE id=?',
               (status, json.dumps(picks), payout, game_id))
     if payout:
-        c.execute('UPDATE users SET balance=round(balance+?,2) WHERE id=?', (payout, g.uid))
-    return dict(game=tower_view(c.execute('SELECT * FROM tower_games WHERE id=?', (game_id,)).fetchone()),
+        definition=json.loads(row['definition'])
+        credit=payout
+        if definition.get('items'):
+            reward=game_item_reward(payout)
+            if reward['item']:
+                add_item(reward['item'],'tower',stakes=definition['items'])
+                credit=reward['coins']
+                definition['prize']=dict(reward['item'],change=credit)
+                c.execute('UPDATE tower_games SET definition=? WHERE id=?',(json.dumps(definition),game_id))
+        c.execute('UPDATE users SET balance=round(balance+?,2) WHERE id=?', (credit, g.uid))
+    return dict(egg=status!='lost',game=tower_view(c.execute('SELECT * FROM tower_games WHERE id=?', (game_id,)).fetchone()),
                 balance=user()['balance'])
 
 
@@ -1383,6 +1312,7 @@ def save_pass(body):
 
 
 def record_pass_play(game, value, plays=1, wins=0):
+    Season(game_app).play(value,game)
     db().execute('INSERT INTO pass_events VALUES (?,?,?,?,?,?)',
                  (g.uid, game, time.time(), round(value * 100), plays, wins))
     cfg = pass_config()
@@ -1422,6 +1352,8 @@ def dispatch(path, body):
     c=db()
     parts=path.split('/')
     post=request.method=='POST'
+    if parts[0] in ('ice','frames','event','aa','history') or path in ('owner/control','admin/control'):
+        return features.route(game_app,path,body,post)
     if post and path in ('admin/balance','admin/grant','admin/giveaway-progress'):
         if 'userId' in body and str(body['userId'])!=g.uid:
             raise Problem('Это действие доступно только для своего аккаунта', 'forbidden',403)
@@ -1434,24 +1366,16 @@ def dispatch(path, body):
         return dict(config=imported_data('crypto'), checking=False)
     if path == 'player' and not post:
         return public_player(request.args.get('id'))
-    if path == 'withdraw/options' and post:
-        return dict(items=fake_withdrawal_options(selected(body)), slot=iso(next_withdrawal_slot()))
-    if path == 'withdraw/options' and not post:
-        item = selected({'id': request.args.get('id')})[0]
-        return dict(exchange=withdrawal_exchange(item['item']))
-    if path == 'withdraw':
-        return start_fake_withdrawal(body) if post else withdrawal_history()
-    if post and len(parts) == 3 and parts[0] == 'withdraw' and parts[2] == 'cancel':
-        return cancel_fake_withdrawal(parts[1])
-    # Payment and other withdrawal routes stay disabled.
+
+
     if path.startswith('deposit') or (path.startswith('withdraw') and post):
         raise Problem('Пополнение и вывод отключены. Баланс можно изменить в общей админке.', 'payments_disabled',403)
     if path == 'me':
         if not post:
             record_pass_play('visit', 0)
-        return me()
+        return dict(me(),frame=Season(game_app).state.get('frame'))
     if path=='config':
-        return dict(config(), dragonExchange=dragon_exchange_config(), mines={'enabled': True}, tower={'enabled': tower_config()['enabled']},
+        return dict(config(),event=Season(game_app).config(),ice=Season(game_app).cfg.get('iceEnabled',False),luck=Live(Season(game_app)).luck(), dragonExchange=dragon_exchange_config(), mines=dict(RULES['config']['mines'],enabled=True), tower={'enabled': tower_config()['enabled']},
                     **{'pass': {'enabled': True}})
     if path == 'pass' and not post:
         return pass_view()
@@ -1463,26 +1387,48 @@ def dispatch(path, body):
         return crash_round(path, body)
     if (path == 'tower' and not post) or (path in ('tower/start', 'tower/pick', 'tower/cashout') and post):
         return tower_round(path, body)
+    if path=='mines' and not post:
+        row=mines_current()
+        past=c.execute("SELECT * FROM mines_games WHERE user_id=? AND status IN ('cashed','lost') ORDER BY id DESC LIMIT 8",(g.uid,))
+        return dict(game=mines_view(row) if row else None,history=[modern_mine(mines_view(r)) for r in past],
+                    **MINE_RULES)
     if path=='mines/current' and not post:
         row=mines_current()
         return dict(game=mines_view(row) if row else None)
     if path=='mines/start' and post:
         if mines_current(): raise Problem('Сначала заверши текущую игру')
-        count=integer(body.get('mines'),1,24); rows=selected(body)
-        if len(rows)!=1: raise Problem('Выбери одного брейнрота для ставки')
-        item=rows[0]['item']; bombs=RNG.sample(range(25),count)
-        consume(rows,'mines')
+        count=integer(body.get('mines'),MINE_RULES['minMines'],24)
+        bombs=RNG.sample(range(25),count)
+        if 'bet' in body:
+            bet=round(number(body['bet'],1,100000),2)
+            if user()['balance']<bet: raise Problem('Недостаточно BG')
+            item=dict(price=bet,kind='bg')
+            c.execute('UPDATE users SET balance=round(balance-?,2) WHERE id=?',(bet,g.uid))
+        else:
+            rows=selected(body)
+            if len(rows)>5: raise Problem('Выбери до пяти предметов')
+            items=[row['item'] for row in rows]
+            item=dict(price=sum(i['price'] for i in items),kind='items',items=items,
+                      customSession=next((i['customSession'] for i in items if i.get('customSession')),None))
+            if any(i.get('coins') for i in items):raise Problem('Нужны брейнроты')
+            number(item['price'],MINE_RULES['min'],MINE_RULES['max'])
+            consume(rows,'mines')
+        record_pass_play('mines',item['price'])
+
+
         gid=c.execute("INSERT INTO mines_games(user_id,status,mine_count,board,revealed,stake,stake_value,custom_session,created) VALUES (?,'active',?,?,'[]',?,?,?,?)",
                       (g.uid,count,json.dumps(bombs),json.dumps(item),item['price'],item.get('customSession'),time.time())).lastrowid
-        return dict(game=mines_view(c.execute('SELECT * FROM mines_games WHERE id=?',(gid,)).fetchone()))
-    if path in ('mines/reveal','mines/cashout') and post:
+        return dict(balance=user()['balance'],game=mines_view(c.execute('SELECT * FROM mines_games WHERE id=?',(gid,)).fetchone()))
+    if path in ('mines/reveal','mines/pick','mines/cashout') and post:
         row=mines_current()
         if not row or row['id']!=integer(body.get('gameId')): raise Problem('Активная игра не найдена')
         if path.endswith('cashout'):
+            if not json.loads(row['revealed']): raise Problem('Открой первый кристалл')
             row=mines_cashout(row)
             return dict(game=mines_view(row),balance=user()['balance'])
-        tile=integer(body.get('tile'),0,24); opened=json.loads(row['revealed']); bombs=json.loads(row['board'])
-        if tile in opened: return dict(game=mines_view(row))
+        tile=integer(body.get('cell',body.get('tile')),0,24); opened=json.loads(row['revealed']); bombs=json.loads(row['board'])
+        if tile in opened: return dict(game=mines_view(row),gem=True,balance=user()['balance'])
+        if 'found' in body and body['found']!=len(opened): raise Problem('Поле обновилось',status=409)
         rig=take_next_result('mines')
         if rig:
             if rig['mode']=='safe' and tile in bombs:
@@ -1497,9 +1443,9 @@ def dispatch(path, body):
             opened.append(tile)
             c.execute('UPDATE mines_games SET revealed=? WHERE id=?',(json.dumps(opened),row['id']))
         row=c.execute('SELECT * FROM mines_games WHERE id=?',(row['id'],)).fetchone()
-        if row['status']=='active' and len(opened)==25-row['mine_count']:
+        if row['status']=='active' and (len(opened)>=len(mine_table(row['mine_count'])) or row['stake_value']*mines_multiplier(row['mine_count'],len(opened))>=MINE_RULES['maxWin']):
             row=mines_cashout(row)
-        return dict(game=mines_view(row),balance=user()['balance'])
+        return dict(game=mines_view(row),gem=tile not in bombs,balance=user()['balance'])
     if path == 'ping': return dict(ok=True, build=current_frontend_build())
     if path == 'diag': return dict(ok=True)
     if path=='inventory' and not post: return [item for item in inventory() if not item['test']]
@@ -1524,6 +1470,12 @@ def dispatch(path, body):
     if post and len(parts) == 3 and parts[0] == 'cases' and parts[2] == 'open':
         cs=case(parts[1]); n=integer(body.get('count',1),1,5)
         if n not in [1,3,5]: raise Problem('Количество: 1, 3 или 5')
+        if body.get('safe'):
+            if not Season(game_app).cfg.get('iceEnabled'):raise Problem('Событие завершено',status=409)
+            Ice(Season(game_app)).consume(body['safe'],cs['id'])
+            n=1
+            cs=dict(cs,price=0)
+            body.pop('expectedPrice',None)
         promo = body.get('promo')
         if promo:
             if cs.get('freeKind'):
@@ -1566,13 +1518,16 @@ def dispatch(path, body):
             forced_item = choose(cs['items'], key=lambda item: item['price'])
         rig = None if side else take_next_result('case')
         drops=[]
+        boost=Live(Season(game_app)).luck()
+        factor=boost['mult'] if boost and cs['id'] in boost['cases'] else 1
+        weights=[x['weight']*(factor if x['price']>cs['price'] else 1) for x in cs['items']]
         for index in range(n):
             if forced_item is not None:
                 item = dict(forced_item)
             elif rig and index == 0:
                 item = dict(rig['item'])
             else:
-                item = dict(RNG.choices(cs['items'], weights=[x['weight'] for x in cs['items']])[0])
+                item = dict(RNG.choices(cs['items'], weights=weights)[0])
             item.pop('weight',None)
             if item.get('coins'):
                 c.execute('UPDATE users SET balance=balance+? WHERE id=?', (item['price'], g.uid))
@@ -1584,8 +1539,8 @@ def dispatch(path, body):
             record_pass_play('case', cost, n)
         result = dict(drops=drops,balance=user()['balance'],test=False,
                       remaining=cs['remaining']-n if cs.get('limit') else cs.get('remaining'))
-        if g.experiment:
-            result['casePrice'] = cs['price']
+        result.update(casePrice=cs['price'],caseName=cs['name'],cost=cost)
+
         return result
     if path == 'inventory/exchange-dragons' and post:
         return exchange_dragons(body)
@@ -1607,7 +1562,7 @@ def dispatch(path, body):
             item = item_map.get(integer(entry.get('itemId')))
             if not item:
                 raise Problem('Предмет не найден')
-            quantity = integer(entry.get('count', 1), 1, 100)
+            quantity = integer(entry.get('qty', entry.get('count', 1)), 1, 100)
             cart.extend([item] * quantity)
             if len(cart) > 100:
                 raise Problem('За раз можно купить до 100 предметов')
@@ -1616,7 +1571,8 @@ def dispatch(path, body):
             raise Problem('Недостаточно BG')
         c.execute('UPDATE users SET balance=balance-? WHERE id=?', (total, g.uid))
         bought = [dict(item=item, inventoryId=add_item(item, 'shop')) for item in cart]
-        return dict(bought[0], items=bought, balance=user()['balance'])
+        return dict(bought[0], bought=bought,items=bought, balance=user()['balance'])
+    if path=='upgrade/catalog' and not post: return upgrade_catalog()
     if path=='upgrade/targets' and post: return targets(body)
     if path=='upgrade' and post:
         options = targets(body)
@@ -1635,12 +1591,15 @@ def dispatch(path, body):
             roll = RNG.random()*chance if force_win else chance+RNG.random()*(100-chance)
         won=roll<chance
         consume(rows,'upgraded')
-        c.execute('UPDATE users SET upgrades=upgrades+1 WHERE id=?',(g.uid,))
-        record_pass_play('upgrade', sum(row['item']['price'] for row in rows), wins=int(won))
-        return dict(won=won,chance=target['chance'],roll=roll,target=target,inventoryIds=[add_item(target, 'upgrade', stakes=[row['item'] for row in rows])] if won else [])
+        c.execute('UPDATE users SET upgrades=upgrades+1,balance=round(balance-?,2) WHERE id=?',(options['coins'],g.uid))
+        record_pass_play('upgrade', options['inputValue'], wins=int(won))
+        return dict(won=won,coins=options['coins'],baseChance=chance,balance=user()['balance'],inputValue=options['inputValue'],chance=target['chance'],roll=roll,target=target,inventoryIds=[add_item(target, 'upgrade', stakes=[row['item'] for row in rows])] if won else [])
     if path in ('mystery/info','mystery') and post:
-        row=selected(body)[0]; value=row['item']['price']; pool=[x for x in catalog()['items'] if not x.get('coins') and value/3<=x['price']<=value*3]
-        if path.endswith('info'): return dict(ok=bool(pool),min=value/3,max=value*3,items=pool,reason='Нет подходящих предметов')
+        row=selected(body)[0]; value=row['item']['price']
+        if not 41<=value<=7000:raise Problem('Ставка от 41 до 7000 BG')
+        lo,hi=max(41,value/3),min(7000,value*3)
+        pool=[x for x in catalog()['items'] if not x.get('coins') and lo<=x['price']<=hi]
+        if path.endswith('info'): return dict(ok=bool(pool),min=lo,max=hi,items=pool,reason='Нет подходящих предметов')
         if not pool: raise Problem('Нет подходящих предметов')
         rig=take_next_result('mystery')
         it=rig['item'] if rig else RNG.choice(pool)
@@ -1651,8 +1610,8 @@ def dispatch(path, body):
         return [json.loads(r[0]) for r in c.execute("SELECT payload FROM history WHERE user_id=? AND kind='dice' ORDER BY id DESC LIMIT 20",(g.uid,))]
     if path=='dice' and post:
         rows=selected(body); color=integer(body.get('color'),0,5); value=sum(i['item']['price'] for i in rows)
-        if len(rows) > 5 or not 1 <= value <= 100000 or any(row['item'].get('coins') for row in rows):
-            raise Problem('Ставка: до 5 брейнротов на сумму от 1 до 100000 BG')
+        if len(rows) > 3 or not 5 <= value <= 1000 or any(row['item'].get('coins') for row in rows):
+            raise Problem('Ставка: до 3 брейнротов на сумму от 5 до 1000 BG')
         rig=take_next_result('dice')
         dice=[RNG.randrange(6) for _ in range(4)]
         if rig:
@@ -1662,7 +1621,7 @@ def dispatch(path, body):
             dice=[color]*hits+[RNG.choice([n for n in range(6) if n!=color]) for _ in range(4-hits)]
             RNG.shuffle(dice)
         # The original does not expose its bonus probability; this version uses 1% per roll by default.
-        bonus=rig['mode']=='bonus' if rig else RNG.random()<number(os.getenv('DICE_BONUS_CHANCE','0.01'),0,1)
+        bonus=rig['mode']=='bonus' if rig else RNG.random()<number(os.getenv('DICE_BONUS_CHANCE','0.0114'),0,1)
         if bonus:
             dice[RNG.randrange(4)]=6
         hits = dice.count(color)
@@ -2568,11 +2527,13 @@ def owner_screamer_history():
 def frontend_response(path, result):
     if request.headers.get('X-BG-Frontend') != 'original':
         return result
+    if path.startswith('mines') and result.get('game') and 'revealed' in result['game']:
+        result = dict(result, game=modern_mine(result['game']))
     if path == 'config':
         mutations = {item['name']: dict(base=item['baseName'], mut=item['mutation'])
                      for item in catalog()['items'] if item.get('baseName') and item.get('mutation')}
-        build = result['build'] if g.experiment else None
-        return dict(result, build=build, caseAnim='reveal', mutations=mutations)
+        build = result['build']
+        return dict(result, build=build, caseAnim='new', mutations=mutations)
     if path == 'me':
         return dict(result, termsVersion=1)
     if path == 'player':
@@ -2598,13 +2559,10 @@ def frontend_response(path, result):
     return result
 
 
-@app.get('/api/experiment/access')
-def experiment_access():
-    return jsonify(ok=True)
-
-
 @app.route('/api/<path:path>',methods=['GET','POST'])
 def api(path):
+    if path.startswith('owner/'): require_owner()
+    if path.startswith(('withdraw','experiment')): raise Problem('Недоступно',status=404)
     if path == 'avatar' and request.method == 'GET':
         return Response(status=204)
     if path == 'test' or path.startswith('test/'):
@@ -2613,7 +2571,7 @@ def api(path):
     if not isinstance(body,dict): raise Problem('Нужен JSON-объект')
     c=db()
     try:
-        c.execute('BEGIN IMMEDIATE' if request.method=='POST' or path in ('giveaways','mines/current','pass','me') else 'BEGIN')
+        c.execute('BEGIN IMMEDIATE' if request.method=='POST' or path.startswith(('ice','aa','mines')) or path in ('giveaways','pass','me','event') else 'BEGIN')
         key=body.get('key'); fingerprint=json.dumps(body,sort_keys=True,separators=(',',':'))
         if key is not None:
             if not isinstance(key,str) or not 1<=len(key)<=100: raise Problem('Неверный ключ операции')
@@ -2623,12 +2581,16 @@ def api(path):
                 result = json.loads(prev['response'])
                 c.commit()
                 return jsonify(frontend_response(path, result))
+        if path=='me':Season(game_app).settle()
         result=dispatch(path,body)
+        if request.method=='POST' and isinstance(result,dict) and path.startswith(('cases/','mines/','tower/','upgrade')):
+            Season(game_app).achievements(path,result)
         if request.method=='POST':
             c.execute('INSERT INTO history(user_id,kind,payload,created) VALUES (?,?,?,?)',(g.uid,path,json.dumps(result),time.time()))
             if key: c.execute('INSERT INTO operations VALUES (?,?,?,?,?)',(g.uid,key,path,fingerprint,json.dumps(result)))
+        response=jsonify(frontend_response(path, result))
         c.commit()
-        return jsonify(frontend_response(path, result))
+        return response
     except Exception:
         c.rollback()
         raise
@@ -2729,51 +2691,38 @@ ORIGINAL_FRONTEND = ROOT / 'public' / 'original'
 
 @app.get('/')
 def index():
-    if os.getenv('BG_FRONTEND') == 'original':
-        return original_frontend()
-    return legacy_frontend()
+    return original_frontend()
 
 
 @app.get('/modded', strict_slashes=False)
 def legacy_mode():
     section = request.args.get('section')
-    original_entry = '/' if os.getenv('BG_FRONTEND') == 'original' else '/preview'
+    original_entry = '/'
     mode = '#/mod/' + section if section in ('mines', 'crash', 'pass', 'owner', 'square') else '#/'
-    response = redirect(original_entry + mode)
+    response = redirect(original_entry + ('#/mines' if section=='mines' else mode))
     response.headers['Cache-Control'] = 'no-store'
     return response
 
 
-def legacy_frontend():
-    html=(ROOT/'public'/'index.html').read_text(encoding='utf-8').replace('__BG_BUILD__',FRONTEND_BUILD)
-    return Response(html,mimetype='text/html',headers={'Cache-Control':'no-store'})
-
-
-@app.get(EXPERIMENT_PATH, strict_slashes=False)
-def experiment_frontend():
-    return original_frontend(experiment=True)
-
-
 @app.get('/preview')
-def original_frontend(experiment=False):
+def original_frontend():
     html = (ORIGINAL_FRONTEND / 'index.html').read_text(encoding='utf-8')
     html = html.replace('href="/styles.css', 'href="/original/styles.css')
     html = html.replace('src="/og-sound.js"', 'src="/original/og-sound.js"')
     html = html.replace('src="/app.js', 'src="/original/app.js')
     html = html.replace('src="https://telegram.org/js/telegram-web-app.js"', 'src="/telegram-web-app.js"')
+    html = html.replace('</head>', f'<script src="/controls.js?v={FRONTEND_BUILD}"></script></head>')
     html = html.replace('</head>', f'<link rel="stylesheet" href="/modded.css?v={FRONTEND_BUILD}"></head>')
-    adapter = '/experiment/modded.js' if experiment else '/modded.js'
-    build = EXPERIMENT_BUILD if experiment else FRONTEND_BUILD
+    adapter = '/modded.js'
+    build = FRONTEND_BUILD
     html = html.replace('<script src="/original/app.js',
                         f'<script src="{adapter}?v={build}"></script><script src="/original/app.js')
     html = re.sub(r'<meta name="bg-build" content="[^"]*">', f'<meta name="bg-build" content="{build}">', html)
     html = re.sub(r'(/original/[a-z.-]+)(?:[?]v=[^"]*)?(?=")', rf'\1?v={build}', html)
-    if experiment:
-        html = re.sub(r'<script src="(/(?:original|experiment)/[^"]+)"></script>',
-                      lambda match: f'<script type="application/json" data-experiment-script="{match[1]}"></script>', html)
-        html = html.replace('</body>', f'<script src="/experiment/bootstrap.js?v={build}"></script></body>')
+
+
     response = Response(html, mimetype='text/html', headers={'Cache-Control': 'no-store'})
-    if not experiment and not request.cookies.get('sandbox_id'):
+    if not request.cookies.get('sandbox_id'):
         g.uid = 'guest:' + secrets.token_hex(16)
     return response
 

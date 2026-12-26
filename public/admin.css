@@ -68,3 +68,15 @@ button{transition:background .16s,border-color .16s,opacity .16s,transform .16s}
   .account-summary div { padding:9px; }
   .admin-tabs button { padding:9px 6px; font-size:13px; }
 }
+
+.event-editor { grid-column:1/-1; }
+.event-card { padding:16px; min-width:0; border-radius:16px; border:1px solid var(--ridge,#394c48); background:var(--cave,#101817); }
+.event-card h3 { font-size:17px; margin:0 0 12px; }
+.event-card form { display:grid; gap:12px; margin-bottom:12px; }
+.event-card label { display:grid; gap:6px; font-size:14px; min-width:0; }
+.event-card :is(input,select) { min-width:0; max-width:100%; width:100%; box-sizing:border-box; padding:10px; color:inherit; background:var(--stone,#172522); border:1px solid var(--ridge,#354f47); border-radius:10px; font-size:16px; }
+.event-card [hidden] { display:none!important; }
+.event-card small { color:var(--crystal-hi,#91f4dc); }
+.event-card input[type=checkbox] { width:22px; height:22px; }
+.event-card + .event-card { margin-top:12px; }
+#panel-events > p { grid-column:1/-1; }

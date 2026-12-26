@@ -14,13 +14,13 @@ import sqlite3
 import threading
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 log = logging.getLogger('brainrot.telegram')
 DEFAULT_APP_URL = 'https://brainrotgradermodded.bothost.tech/'
-EXPERIMENT_PATH = '/experiment'
-EXPERIMENT_USER_IDS = frozenset({5863082477, 1821268346})
+
+
 CHANNEL_USERNAME = '@rodomitsssab'
 CHANNEL_URL = 'https://t.me/' + CHANNEL_USERNAME[1:]
 
@@ -97,10 +97,10 @@ def welcome(token, app_url, message, database_path, bot_key):
     sender = message.get('from', {})
     name = escape(sender.get('first_name') or 'игрок')
     keyboard = [[{'text': '🎮 Играть', 'web_app': {'url': app_url}}]]
-    if sender.get('id') in EXPERIMENT_USER_IDS:
-        parsed = urlsplit(app_url)
-        experiment_url = urlunsplit((parsed.scheme, parsed.netloc, EXPERIMENT_PATH, '', ''))
-        keyboard.append([{'text': '🚀 Играть в тест версию', 'web_app': {'url': experiment_url}}])
+
+
+
+
     keyboard.append([{'text': '📢 Наш Telegram-канал', 'url': CHANNEL_URL}])
     payload = {
         'chat_id': chat_id,

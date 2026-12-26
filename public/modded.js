@@ -55,7 +55,7 @@
 
   const modes = document.createElement('dialog');
   modes.className = 'modded-admin-dialog modded-modes-dialog';
-  modes.innerHTML = `<header><h2>Режимы мода</h2><button class="icon-btn" type="button" aria-label="Закрыть">×</button></header>
+  modes.innerHTML = `<header><h2>Дополнительные режимы</h2><button class="icon-btn" type="button" aria-label="Закрыть">×</button></header>
     <div class="modded-mode-list">
       <div class="set-row modded-custom-row">
         <b>Кастомный контент</b>
@@ -116,7 +116,7 @@
   const admin = document.createElement('dialog');
   admin.className = 'modded-admin-dialog';
   admin.innerHTML = `<header><h2>Админка</h2><button class="icon-btn" type="button" aria-label="Закрыть админку">×</button></header>
-    <iframe title="Управление моддедом"></iframe>`;
+    <iframe title="Управление"></iframe>`;
   document.body.append(admin);
   const frame = admin.querySelector('iframe');
   let balanceChanged = false;
@@ -126,6 +126,7 @@
     else frame.contentWindow?.postMessage({type:'bg-admin-open'}, location.origin);
     admin.showModal();
   }
+  window.openPersonalAdmin = openAdmin;
   admin.querySelector('button').addEventListener('click', () => admin.close());
   admin.addEventListener('close', () => {
     // Refresh the original client's in-memory balance as well as the header.
@@ -142,7 +143,7 @@
   });
 
   document.addEventListener('click', event => {
-    if (event.target.closest('#topup, #menuTopup')) {
+    if (event.target.closest('#topup, #menuTopup, #pTopup')) {
       event.preventDefault();
       event.stopImmediatePropagation();
       event.target.closest('.menu')?.querySelector('#menuX')?.click();
@@ -160,7 +161,7 @@
     group.innerHTML = `<div class="menu-sep"></div>
       ${account?.isAdmin && readModdedSettings().showAdmin !== false ? '<button type="button" class="menu-item" data-admin>Админка</button>' : ''}
       ${account?.isOwner && readModdedSettings().showOwnerAdmin !== false ? '<a class="menu-item" href="#/mod/owner">Овнерка</a>' : ''}
-      <button type="button" class="menu-item" data-modes>Режимы мода</button>`;
+      <button type="button" class="menu-item" data-modes>Дополнительные режимы</button>`;
     group.addEventListener('click', event => {
       const control = event.target.closest('button, a');
       if (!control) return;
@@ -173,6 +174,7 @@
     list.append(group);
   }
 
+  if (location.hash === '#/mod/mines') history.replaceState(null, '', '#/mines');
   const view = document.querySelector('#view');
   const modeShell = document.createElement('section');
   modeShell.id = 'modded-mode-shell';
@@ -180,7 +182,7 @@
   modeShell.innerHTML = '<a class="back" href="#/">‹ К кейсам</a><div id="modded-mode-view"></div>';
   view.after(modeShell);
   const modeView = modeShell.querySelector('#modded-mode-view');
-  const modeNames = new Set(['mines', 'crash', 'square', 'pass', 'owner']);
+  const modeNames = new Set(['crash', 'square', 'pass', 'owner']);
   let runtimePromise;
   let presenceStarted = false;
   let routeVersion = 0;
@@ -193,7 +195,7 @@
       element.onload = resolve;
       element.onerror = () => {
         element.remove();
-        reject(new Error('Не удалось загрузить режим мода.'));
+        reject(new Error('Не удалось загрузить режим.'));
       };
       document.head.append(element);
     });
@@ -209,7 +211,7 @@
       addModeAsset(style, '/modded-modes.css', 'href'),
       window.BGCreateAudio ? Promise.resolve() : addModeAsset(document.createElement('script'), '/ui-audio.js', 'src'),
     ]).then(() => addModeAsset(script, '/app.js', 'src')).then(() => {
-      if (!window.BGModeRuntime) throw new Error('Режимы мода не запустились.');
+      if (!window.BGModeRuntime) throw new Error('Дополнительные режимы не запустились.');
       return window.BGModeRuntime;
     }).catch(error => {
       style.remove();
@@ -235,7 +237,7 @@
 
   async function showMode() {
     const version = ++routeVersion;
-    if (location.hash === '#/mines') history.replaceState(null, '', '#/mod/mines');
+
     const mode = location.hash.slice('#/mod/'.length);
     if (!location.hash.startsWith('#/mod/') || !modeNames.has(mode)) {
       if (!currentMode) return;
@@ -257,7 +259,7 @@
     modeView.innerHTML = '<div class="skeleton"></div>';
     window.scrollTo(0, 0);
     if (['crash', 'square'].includes(mode) && readModdedSettings().customContent !== true) {
-      modeError('Включи кастомный контент в меню «Режимы мода».');
+      modeError('Включи кастомный контент в меню «Дополнительные режимы».');
       return;
     }
 
@@ -287,7 +289,7 @@
       event.stopImmediatePropagation();
       return;
     }
-    if (location.hash === '#/mines' || (location.hash.startsWith('#/mod/') && modeNames.has(location.hash.slice('#/mod/'.length)))) {
+    if ((location.hash.startsWith('#/mod/') && modeNames.has(location.hash.slice('#/mod/'.length)))) {
       if (document.body.classList.contains('locked') && !currentMode) return;
       event.stopImmediatePropagation();
     }

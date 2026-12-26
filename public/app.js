@@ -1087,8 +1087,11 @@
         <summary>Импорт данных оригинала</summary>
         <form method="post" data-original-import>
           <p data-import-status role="status">Проверяю…</p>
-          <label>Файл bg-modded-export.json
-            <input type="file" name="snapshot" accept=".json,application/json" required>
+          <label>Вставьте JSON из буфера обмена
+            <textarea name="snapshotText" rows="3" spellcheck="false"></textarea>
+          </label>
+          <label>Или выберите файл bg-modded-export.json
+            <input type="file" name="snapshot" accept=".json,application/json">
           </label>
           <button class="btn" type="submit">Импортировать для всех</button>
         </form>
@@ -1135,7 +1138,10 @@
       $('.owner-roster', page), card('[data-reminder]'), videoCard,
       card('[data-drop-form]'), card('[data-original-import]'),
     );
+    const events = h('<div class="owner-card event-editor"></div>');
+    page.append(events);
     const sections = new Map([
+      ['События', [events]],
       ['Обзор', [$('.owner-dashboard', page), card('[data-online]')]],
       ['Игроки', [$('.owner-roster', page), card('[data-reminder]')]],
       ['Дропы', [card('[data-drop-form]')]],
@@ -1144,6 +1150,9 @@
     const tabs = h('<nav class="owner-tabs" aria-label="Разделы владельца"></nav>');
     function selectSection(name) {
       const visible = sections.get(name);
+      if (visible.includes(events) && !events.childElementCount) {
+        window.mountEventControls(events,true,(path,body)=>api('/api/'+path,body?{method:'POST',body:{...body,key:newKey()}}:{}));
+      }
       for (const tab of tabs.children) tab.setAttribute('aria-pressed', String(tab.textContent === name));
       for (const panel of page.children) panel.hidden = !visible.includes(panel);
       if (visible[0].matches('details')) visible[0].open = true;
@@ -1241,7 +1250,9 @@
     }).finally(() => { importButton.disabled = false; });
     importForm.onsubmit = async event => {
       event.preventDefault();
-      const file = importForm.elements.snapshot.files[0];
+      const pasted = importForm.elements.snapshotText.value.trim();
+      const file = pasted ? new Blob([pasted]) : importForm.elements.snapshot.files[0];
+      if (!file) importStatus.textContent = 'Вставьте JSON или выберите файл';
       if (!file || importButton.disabled) return;
       if (file.size > 5 * 1024 * 1024) {
         importStatus.textContent = 'Файл превышает 5 МБ';

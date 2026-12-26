@@ -48,3 +48,15 @@
 @media (min-width: 1340px) {
   #modded-mode-shell { width: min(1110px, calc(100% - 300px)); margin-left: max(274px, calc((100% - 1110px + 252px) / 2)); }
 }
+
+.event-editor { grid-column:1/-1; }
+.event-card { padding:16px; min-width:0; border-radius:16px; border:1px solid var(--ridge,#394c48); background:var(--cave,#101817); }
+.event-card h3 { font-size:17px; margin:0 0 12px; }
+.event-card form { display:grid; gap:12px; margin-bottom:12px; }
+.event-card label { display:grid; gap:6px; font-size:14px; min-width:0; }
+.event-card :is(input,select) { min-width:0; max-width:100%; width:100%; box-sizing:border-box; padding:10px; color:inherit; background:var(--stone,#172522); border:1px solid var(--ridge,#354f47); border-radius:10px; font-size:16px; }
+.event-card [hidden] { display:none!important; }
+.event-card small { color:var(--crystal-hi,#91f4dc); }
+.event-card input[type=checkbox] { width:22px; height:22px; }
+.event-card + .event-card { margin-top:12px; }
+#panel-events > p { grid-column:1/-1; }
