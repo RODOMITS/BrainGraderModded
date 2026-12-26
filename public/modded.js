@@ -61,7 +61,6 @@
         <b>Кастомный контент</b>
         <button type="button" class="sw" role="switch" aria-label="Кастомный контент" data-custom-toggle><i></i></button>
       </div>
-      <a class="btn ghost" href="#/mod/mines" data-custom-mode>Мины</a>
       <a class="btn ghost" href="#/mod/crash" data-custom-mode>Краш</a>
       <a class="btn ghost" href="#/mod/square" data-custom-mode>Квадратный апгрейдер</a>
       <a class="btn ghost" href="#/mod/pass">Grader Pass</a>
@@ -124,6 +123,7 @@
   function openAdmin() {
     if (admin.open || document.body.classList.contains('locked')) return;
     if (!frame.hasAttribute('src')) frame.src = '/admin?embed=1';
+    else frame.contentWindow?.postMessage({type:'bg-admin-open'}, location.origin);
     admin.showModal();
   }
   admin.querySelector('button').addEventListener('click', () => admin.close());
@@ -134,7 +134,11 @@
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     if (event.data?.type === 'bg-admin-close' && admin.open) admin.close();
-    if (event.data?.type === 'bg-admin-balance' && Number.isFinite(event.data.balance)) balanceChanged = true;
+    if (event.data?.type === 'bg-admin-refresh') balanceChanged = true;
+    if (event.data?.type === 'bg-admin-balance' && Number.isFinite(event.data.balance)) {
+      balanceChanged = true;
+      balance.textContent = event.data.balance.toLocaleString('ru-RU');
+    }
   });
 
   document.addEventListener('click', event => {
@@ -231,6 +235,7 @@
 
   async function showMode() {
     const version = ++routeVersion;
+    if (location.hash === '#/mines') history.replaceState(null, '', '#/mod/mines');
     const mode = location.hash.slice('#/mod/'.length);
     if (!location.hash.startsWith('#/mod/') || !modeNames.has(mode)) {
       if (!currentMode) return;
@@ -251,7 +256,7 @@
     view.hidden = true;
     modeView.innerHTML = '<div class="skeleton"></div>';
     window.scrollTo(0, 0);
-    if (['mines', 'crash', 'square'].includes(mode) && readModdedSettings().customContent !== true) {
+    if (['crash', 'square'].includes(mode) && readModdedSettings().customContent !== true) {
       modeError('Включи кастомный контент в меню «Режимы мода».');
       return;
     }
@@ -282,7 +287,7 @@
       event.stopImmediatePropagation();
       return;
     }
-    if (location.hash.startsWith('#/mod/') && modeNames.has(location.hash.slice('#/mod/'.length))) {
+    if (location.hash === '#/mines' || (location.hash.startsWith('#/mod/') && modeNames.has(location.hash.slice('#/mod/'.length)))) {
       if (document.body.classList.contains('locked') && !currentMode) return;
       event.stopImmediatePropagation();
     }

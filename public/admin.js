@@ -37,6 +37,9 @@ async function api(path, body) {
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.message || 'Не удалось выполнить действие');
+  if (body && window.parent !== window && ['admin/grant', 'admin/catalog', 'admin/catalog/reset', 'admin/custom-item', 'admin/pass'].includes(path)) {
+    window.parent.postMessage({type:'bg-admin-refresh'}, location.origin);
+  }
   return data;
 }
 function option(value, text) {
@@ -76,6 +79,8 @@ async function load(catalog = true) {
   loadPending = (async () => {
     const data = await api('admin/state?compact=1' + (catalog ? '' : '&catalog=0'));
     setBalanceDisplay(data.me.balance, catalog);
+    $('inventoryCount').textContent = data.inventoryCount.toLocaleString('ru-RU');
+    $('rigTotal').textContent = Object.values(data.nextResults).reduce((n, rig) => n + (rig.remaining ?? 1), 0);
     if (catalog) for (const id of ['balance','balancePreset','balanceSave']) $(id).disabled = false;
     if (data.catalog) {
       adminCatalog = [...data.catalog.items].sort((a, b) => a.price - b.price || a.id - b.id);
@@ -99,6 +104,12 @@ function bind(form, action) {
     finally { button.disabled = false; }
   };
 }
+for (const button of document.querySelectorAll('[data-add]')) {
+  button.onclick = () => {
+    const field = $('balance');
+    if (!field.disabled) field.value = Math.min(Number(field.max), Number(field.value) + Number(button.dataset.add)).toFixed(2);
+  };
+}
 $('balancePreset').onclick = () => {
   $('balance').value = 10000;
   if (window.parent !== window) window.parent.postMessage({type:'bg-admin-preset'}, location.origin);
@@ -108,7 +119,10 @@ bind('balanceForm', async () => {
   setBalanceDisplay(balance, true);
   if (window.parent !== window) window.parent.postMessage({type:'bg-admin-balance', balance}, location.origin);
 });
-bind('grantForm', () => api('admin/grant', {itemId:Number($('item').value), qty:Number($('qty').value)}));
+bind('grantForm', async () => {
+  await api('admin/grant', {itemId:Number($('item').value), qty:Number($('qty').value)});
+  await load(false);
+});
 
 function updateRigFields() {
   const game = $('rigGame').value;
@@ -202,6 +216,6 @@ if (window.parent !== window) {
 window.addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'bg-admin-open') return;
   if (event.data.guide) selectPanel('quick');
-  if (adminSnapshot) load(false).catch(error => notice(error.message, true));
+  if (adminSnapshot) load(false).then(() => setBalanceDisplay(adminSnapshot.me.balance, true)).catch(error => notice(error.message, true));
 });
 window.sandboxReady.then(() => load()).catch(error => notice(error.message, true));

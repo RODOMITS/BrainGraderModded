@@ -1,5 +1,6 @@
 """Public sandbox backend for the saved Brainrot Grader client. No real payments."""
 import hashlib
+from functools import lru_cache
 import base64
 import binascii
 import hmac
@@ -28,12 +29,11 @@ STREAK_VERSION=hashlib.sha256(STREAK_SOURCE).hexdigest()[:12]
 DEFAULT_TOWER = json.loads((ROOT / 'source_tower.json').read_text(encoding='utf-8'))
 NEW_CASE_IDS = frozenset({64, 65, 66, 67})
 FRONTEND_BUILD = hashlib.sha256(b''.join(
-    (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','modded.js','modded.css','modded-modes.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','ui-audio.js','telegram-web-app.js')
+    (ROOT/'public'/name).read_bytes() for name in ('index.html','app.js','styles.css','modded.js','modded.css','modded-modes.css','sandbox.js','admin.html','admin.js','admin.css','admin-visual.js','admin-pass.js','original/app.js','original/styles.css','original/index.html','original/og-sound.js','ui-audio.js','telegram-web-app.js')
     if (ROOT/'public'/name).is_file()
 )).hexdigest()[:12]
 EXPERIMENT_BUILD = hashlib.sha256(FRONTEND_BUILD.encode() + b''.join(
     (ROOT / 'public' / name).read_bytes() for name in (
-        'original/index.html', 'original/app.js', 'original/styles.css', 'original/og-sound.js',
         'experiment/bootstrap.js', 'experiment/modded.js', 'experiment/pet-palette.json',
         'experiment/griffin-case.mp4',
     )
@@ -245,6 +245,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS inventory(id INTEGER PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id),
           item TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'owned', test INTEGER NOT NULL DEFAULT 0,
           source TEXT NOT NULL, created REAL NOT NULL);
+        CREATE INDEX IF NOT EXISTS mines_recent ON mines_games(created,user_id,status);
         CREATE INDEX IF NOT EXISTS inventory_created ON inventory(created);
         CREATE TABLE IF NOT EXISTS drop_stakes(
           inventory_id INTEGER PRIMARY KEY REFERENCES inventory(id) ON DELETE CASCADE,
@@ -369,6 +370,14 @@ def init_db():
         c.commit()
 
 
+@lru_cache(maxsize=1)
+def bundled_catalog(source, modified):
+    # Keep the cache immutable. Each request gets its own mutable catalog.
+    data = json.loads(source.read_text(encoding='utf-8-sig'))
+    validate_catalog(data)
+    return json.dumps(apply_case_rarity_weights(data), ensure_ascii=False)
+
+
 def base_catalog():
     personal = db().execute('SELECT value FROM user_catalogs WHERE user_id=?', (g.uid,)).fetchone()
     if personal:
@@ -379,9 +388,9 @@ def base_catalog():
         return dict(items=list(g.original_catalog['items']), cases=g.original_catalog['cases'])
     source = ROOT / 'source_catalog.json'
     if source.exists():
-        data = json.loads(source.read_text(encoding='utf-8-sig'))
-        validate_catalog(data)
-        return apply_case_rarity_weights(data)
+        if 'bundled_catalog' not in g:
+            g.bundled_catalog = json.loads(bundled_catalog(source, source.stat().st_mtime_ns))
+        return dict(items=list(g.bundled_catalog['items']), cases=g.bundled_catalog['cases'])
     return json.loads(db().execute("SELECT value FROM settings WHERE key='catalog'").fetchone()[0])
 
 
@@ -1442,7 +1451,7 @@ def dispatch(path, body):
             record_pass_play('visit', 0)
         return me()
     if path=='config':
-        return dict(config(), dragonExchange=dragon_exchange_config(), tower={'enabled': tower_config()['enabled']},
+        return dict(config(), dragonExchange=dragon_exchange_config(), mines={'enabled': True}, tower={'enabled': tower_config()['enabled']},
                     **{'pass': {'enabled': True}})
     if path == 'pass' and not post:
         return pass_view()
@@ -1458,8 +1467,6 @@ def dispatch(path, body):
         row=mines_current()
         return dict(game=mines_view(row) if row else None)
     if path=='mines/start' and post:
-        if not custom_content_enabled():
-            raise Problem('Включи кастомный контент в настройках', 'custom_content_disabled', 403)
         if mines_current(): raise Problem('Сначала заверши текущую игру')
         count=integer(body.get('mines'),1,24); rows=selected(body)
         if len(rows)!=1: raise Problem('Выбери одного брейнрота для ставки')
@@ -1495,7 +1502,6 @@ def dispatch(path, body):
         return dict(game=mines_view(row),balance=user()['balance'])
     if path == 'ping': return dict(ok=True, build=current_frontend_build())
     if path == 'diag': return dict(ok=True)
-    if path=='avatar': raise Problem('Нет аватара','not_found',404)
     if path=='inventory' and not post: return [item for item in inventory() if not item['test']]
     if path=='cases' and not post:
         cat = catalog()
@@ -1804,7 +1810,8 @@ def dispatch(path, body):
                       (g.uid, reward, time.time()))
         return dict(type='coins',kind='coins',reward=reward,balance=user()['balance'])
     if path=='admin/state' and not post:
-        result = dict(me=me(), nextResults={}, buttonModes=button_modes())
+        result = dict(me=me(), nextResults={}, buttonModes=button_modes(),
+                      inventoryCount=c.execute("SELECT count(*) FROM inventory WHERE user_id=? AND status='owned' AND test=0 AND json_extract(item,'$.customSession') IS NULL", (g.uid,)).fetchone()[0])
         if request.args.get('compact') != '1':
             promos = c.execute('SELECT p.*, o.case_id AS caseId FROM promos p LEFT JOIN promo_options o USING(code)')
             result.update(promos=[dict(r) for r in promos], live=live_settings(), referralProfile=referral_profile(),
@@ -2261,7 +2268,10 @@ def owner_stats():
             members = call(token, 'getChatMemberCount', {'chat_id': CHANNEL_USERNAME}, timeout=3)
         except TelegramError:
             pass
-    return jsonify(**dict(players), online=online, active24h=active,
+    mines = c.execute("""SELECT COUNT(*) AS rounds,
+        COALESCE(SUM(status='cashed'),0) AS cashed FROM mines_games
+        WHERE created>=? AND user_id GLOB 'tg:*'""", (now - 86400,)).fetchone()
+    return jsonify(**dict(players), online=online, active24h=active, mines24h=dict(mines),
                    channelMembers=members, channel=CHANNEL_USERNAME,
                    averageOnline=average, daytimeOnline=daytime_average)
 
@@ -2595,6 +2605,8 @@ def experiment_access():
 
 @app.route('/api/<path:path>',methods=['GET','POST'])
 def api(path):
+    if path == 'avatar' and request.method == 'GET':
+        return Response(status=204)
     if path == 'test' or path.startswith('test/'):
         raise Problem('Тестовый режим отключён', 'test_disabled', 404)
     body=request.get_json(silent=True) if request.method=='POST' else {}
@@ -2699,8 +2711,7 @@ def health():
 
 @app.get('/img/<path:name>')
 def image(name):
-    if name in ('logo.svg', 'coin.webp', 'custom/horseman.webp', 'sticker-luck.webp',
-                'up-wing.webp', 'tower/nest.webp', 'tower/egg.webp', 'tower/egg-broken.webp', 'tower/wing.webp'):
+    if '..' not in name and re.fullmatch(r'[A-Za-z0-9_./-]+', name) and (ROOT/'public'/'img'/name).is_file():
         return send_from_directory(ROOT/'public'/'img',name)
     if '..' in name or any(ch not in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_-.' for ch in name):
         raise Problem('Неверный путь',status=404)
@@ -2755,8 +2766,9 @@ def original_frontend(experiment=False):
     build = EXPERIMENT_BUILD if experiment else FRONTEND_BUILD
     html = html.replace('<script src="/original/app.js',
                         f'<script src="{adapter}?v={build}"></script><script src="/original/app.js')
+    html = re.sub(r'<meta name="bg-build" content="[^"]*">', f'<meta name="bg-build" content="{build}">', html)
+    html = re.sub(r'(/original/[a-z.-]+)(?:[?]v=[^"]*)?(?=")', rf'\1?v={build}', html)
     if experiment:
-        html = re.sub(r'<meta name="bg-build" content="[^"]*">', f'<meta name="bg-build" content="{build}">', html)
         html = re.sub(r'<script src="(/(?:original|experiment)/[^"]+)"></script>',
                       lambda match: f'<script type="application/json" data-experiment-script="{match[1]}"></script>', html)
         html = html.replace('</body>', f'<script src="/experiment/bootstrap.js?v={build}"></script></body>')

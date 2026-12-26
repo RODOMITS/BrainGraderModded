@@ -546,7 +546,7 @@
         { id: 'tower', label: 'Гнездо Грифона', href: '#/tower', icon: 'gift', badge: 'NEW', show: () => !!state.cfg?.tower?.enabled },
         { id: 'dice', label: 'Колор Дайс', href: '#/dice', icon: 'dice', show: () => !!state.cfg?.dice?.enabled },
         { id: 'pass', label: 'Grader Pass', href: '#/pass', icon: 'pass', badge: 'NEW' },
-        { id: 'mines', label: 'Мины', href: '#/mines', icon: 'mines', badge: 'NEW', show: () => prefs.customContent },
+        { id: 'mines', label: 'Мины', href: '#/mines', icon: 'mines' },
         { id: 'crash', label: 'Краш', href: '#/crash', icon: 'crash', badge: 'NEW', show: () => prefs.customContent },
         { id: 'giveaways', label: 'Розыгрыши', href: '#/giveaways', icon: 'gift' },
       ],
@@ -802,7 +802,7 @@
         <section class="set-group">
           <div class="set-row"><div class="grow"><b>Админка</b><p>Показывать «Админку» в меню.</p></div>${sw('showAdmin', prefs.showAdmin, 'Админка')}</div>
           ${state.me?.isOwner ? `<div class="set-row"><div class="grow"><b>Овнерская админка</b><p>Показывать панель владельца в меню</p></div>${sw('showOwnerAdmin', prefs.showOwnerAdmin, 'Овнерская админка')}</div>` : ''}
-          <div class="set-row"><div class="grow"><b>Кастомный контент</b><p>Мины, Headless Horseman и кейс RODOMITS</p></div>${sw('customContent', prefs.customContent, 'Кастомный контент')}</div>
+          <div class="set-row"><div class="grow"><b>Кастомный контент</b><p>Краш и Headless Horseman</p></div>${sw('customContent', prefs.customContent, 'Кастомный контент')}</div>
           <div class="set-row"><div class="grow"><b>Квадратный апгрейдер</b><p>Две зоны и метка с отскоками от стенок</p></div>${sw('squareUpgrade', prefs.squareUpgrade, 'Квадратный апгрейдер')}</div>
         </section>
         ${legalLinks()}
@@ -837,7 +837,7 @@
         if (state.guideActive) dispatchEvent(new Event('bg-guide-custom'));
         adminHost?.remove();
         adminHost = null;
-        if (!prefs.customContent && ['mines', 'crash'].includes(currentSection())) location.hash = '#/';
+        if (!prefs.customContent && currentSection() === 'crash') location.hash = '#/';
         else route();
       }
       if (k === 'sound' && on) sfx.tick();
@@ -862,6 +862,7 @@
 
   // ---------- Маршруты ----------
   let adminHost = null;
+  let refreshAfterAdmin = false;
   function openAdmin() {
     if (!adminHost) {
       adminHost = h(`<dialog id="adminHost" aria-labelledby="adminTitle">
@@ -879,6 +880,11 @@
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
       };
       dialog.onclose = () => {
+        if (refreshAfterAdmin && !state.guideActive) {
+          refreshAfterAdmin = false;
+          state.cases = null;
+          route();
+        }
         if (!dialog.open && state.currentHash === '#/') TG?.BackButton?.hide();
       };
       document.body.append(dialog);
@@ -896,6 +902,7 @@
   }
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin||event.source!==adminHost?.querySelector('iframe')?.contentWindow)return;
+    if (event.data?.type === 'bg-admin-refresh') refreshAfterAdmin = true;
     if (event.data?.type === 'bg-admin-balance' && Number.isFinite(event.data.balance)) {
       setBalance(event.data.balance);
       if (state.guideActive) dispatchEvent(new CustomEvent('bg-guide-balance', {detail:event.data.balance}));
@@ -1128,7 +1135,29 @@
       $('.owner-roster', page), card('[data-reminder]'), videoCard,
       card('[data-drop-form]'), card('[data-original-import]'),
     );
-    $('.owner-dialog-scroll', dialog).append(page);
+    const sections = new Map([
+      ['Обзор', [$('.owner-dashboard', page), card('[data-online]')]],
+      ['Игроки', [$('.owner-roster', page), card('[data-reminder]')]],
+      ['Дропы', [card('[data-drop-form]')]],
+      ['Управление', [card('[data-maintenance]'), card('[data-original-import]'), videoCard]],
+    ]);
+    const tabs = h('<nav class="owner-tabs" aria-label="Разделы владельца"></nav>');
+    function selectSection(name) {
+      const visible = sections.get(name);
+      for (const tab of tabs.children) tab.setAttribute('aria-pressed', String(tab.textContent === name));
+      for (const panel of page.children) panel.hidden = !visible.includes(panel);
+      if (visible[0].matches('details')) visible[0].open = true;
+      scroll.scrollTop = 0;
+    }
+    const scroll = $('.owner-dialog-scroll', dialog);
+    for (const name of sections.keys()) {
+      const tab = h('<button type="button" class="btn ghost small"></button>');
+      tab.textContent = name;
+      tab.onclick = () => selectSection(name);
+      tabs.append(tab);
+    }
+    scroll.append(tabs, page);
+    selectSection('Обзор');
     document.body.append(dialog);
     ownerDialog = dialog;
     $('[data-owner-close]', dialog).onclick = () => dialog.close();
@@ -1303,6 +1332,8 @@
           ['Средний онлайн · 09:00–21:00 МСК', s.daytimeOnline == null ? '—' : fmt(Math.round(s.daytimeOnline * 10) / 10)],
           [`Участников ${s.channel}`, s.channelMembers ?? '—'],
           ...subscriptionRows,
+          ['Мины · раунды за 24 ч', s.mines24h.rounds],
+          ['Из них с выплатой', s.mines24h.cashed],
           ['Открыто кейсов', s.cases], ['Апгрейдов', s.upgrades],
         ].map(([title, value]) => `<div><b>${esc(typeof value === 'number' ? fmt(value) : value)}</b><small>${esc(title)}</small></div>`).join('')}</div>`;
       } catch (error) {
@@ -1479,6 +1510,7 @@
     async function refresh() {
       if (!page.isConnected) return;
       try {
+        if (document.hidden) return;
         const { total, players } = await api('/api/owner/online');
         if (!page.isConnected) return;
         $('[data-online]', page).textContent = total;
@@ -1537,6 +1569,7 @@
       lockedNotice();
       return;
     }
+    if (location.hash === '#/mod/mines') history.replaceState(null, '', '#/mines');
     const hash = location.hash.slice(1) || '/';
     const [path, qs] = hash.split('?');
     if (path === '/admin') {
@@ -4055,10 +4088,6 @@
   })();
 
   async function renderMines() {
-    if (!prefs.customContent) {
-      view.innerHTML='<div class="empty">Включи «Кастомный контент» в настройках</div>';
-      return;
-    }
     const t=state.render;
     view.innerHTML='<div class="skeleton"></div>';
     try {
@@ -4193,9 +4222,9 @@
     if (!reward && item) reward = previewItemReward(minesUI.pool, item.price);
     $('#minesCount').disabled=active||minesUI.busy;
     $('#minesMult').textContent='×'+fmt(game&&!minesUI.selected?game.multiplier:1);
-    $('#minesReward').innerHTML=reward?`${reward.item?`<div class="mines-prize">${itemPicture(reward.item)}<span>${esc(reward.item.name)}</span></div>`:''}<b>${price(reward.total)}</b>${reward.coins>0?`<small>+ ${fmt(reward.coins)} BG доплатой</small>`:''}`:'<span class="muted">Выбери ставку</span>';
+    $('#minesReward').innerHTML=reward?`${reward.item?`<div class="mines-prize">${itemPicture(reward.item)}<span>${esc(reward.item.name)}</span></div>`:''}<b>${price(reward.total)}</b>${reward.item && reward.coins>0?`<small>+ ${fmt(reward.coins)} BG доплатой</small>`:''}`:'<span class="muted">Выбери ставку</span>';
     $('#minesStake').innerHTML=item?`Ставка: <b>${esc(item.name)}</b> · ${price(item.price)}`:'';
-    $('#minesStatus').textContent=active?`Открыто ${game.revealed.length} из ${25-game.mines}`:game?.status==='lost'?'Мина — ставка проиграна':game?.status==='cashed'?'Награда в инвентаре':'Выбери ставку';
+    $('#minesStatus').textContent=active?`Открыто ${game.revealed.length} из ${25-game.mines}`:game?.status==='lost'?'Мина — ставка проиграна':game?.status==='cashed'?(game.payout?.item?'Награда в инвентаре':'BG зачислены на баланс'):'Выбери ставку';
     const go=$('#minesGo');go.textContent=minesUI.busy?'Подожди':active?'Забрать '+fmt(game.reward.total)+' BG':game?'Начать новую игру':'Начать';
     const n=Number($('#minesCount').value);
     go.disabled=minesUI.busy||(!active&&(!item||!Number.isInteger(n)||n<1||n>24));
@@ -4220,7 +4249,7 @@
           try{ogFx.build(reduced ? 0 : (prefs.fast ? 0.65 : 1.2),anchor);await sleep(reduced?0:prefs.fast?650:1200);await ogFx.boom(anchor);}
           finally{lockNav(false);}
         }else{sfx.upWin();}
-        if(!stale(t)){minesFx.win(anchor);toast('Получено '+fmt(r.game.payout.total)+' BG предметом и доплатой');}
+        if(!stale(t)){minesFx.win(anchor);toast('Получено '+fmt(r.game.payout.total)+' BG'+(r.game.payout.item ? (r.game.payout.coins ? ' предметом и доплатой' : ' предметом') : ' на баланс'));}
       }else if(!stale(t))tick();
       minesUI.inv=(await api('/api/inventory')).filter(i=>i.status==='owned'&&!i.test);
     }catch(e){fail(e);try{minesUI.game=(await api('/api/mines/current')).game;}catch{}}
@@ -6498,7 +6527,7 @@
       };
       if (step === 7) {
         const board = $('#minesBoard');
-        return {text:'Вот тут теперь есть мины, которых ещё нет в оригинале.',
+        return {text:'Мины доступны всегда, даже с выключенным кастомным контентом.',
           instruction:board ? '' : state.currentHash === '#/mines' ? 'Загружаю поле…' : 'Открой «Мины» в навигации.',
           target:board || (state.currentHash === '#/mines' ? null : navigation('a[href="#/mines"]')), locked:Boolean(board),
           button:board ? 'Дальше' : null,
